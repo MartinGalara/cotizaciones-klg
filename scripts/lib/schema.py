@@ -1,0 +1,70 @@
+"""Modelos Pydantic para configuracion y agent-output.json."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, Field, model_validator
+
+
+class Config(BaseModel):
+    rate_klg_usd: float = Field(gt=0)
+    costo_klg_usd: float = Field(gt=0)
+    margen_partner_sugerido: list[float] = Field(min_length=1)
+    viabilidad_margen_min: float = Field(ge=0, le=1)
+    endpoints: dict[str, str]
+    fx_cache_max_days: int = Field(ge=1)
+    schema_version: int = Field(ge=1)
+
+
+class Tarea(BaseModel):
+    desc: str = Field(min_length=1)
+    perfil: str = Field(min_length=1)
+    horas_bajo: float = Field(gt=0)
+    horas_alto: float = Field(gt=0)
+    ai_agilizable_pct: float = Field(ge=0, le=100)
+    ai_notas: str = ""
+
+    @model_validator(mode="after")
+    def _bajo_menor_o_igual_alto(self) -> "Tarea":
+        if self.horas_bajo > self.horas_alto:
+            raise ValueError(
+                f"horas_bajo ({self.horas_bajo}) no puede ser mayor que horas_alto ({self.horas_alto})"
+            )
+        return self
+
+
+class Modulo(BaseModel):
+    nombre: str = Field(min_length=1)
+    tareas: list[Tarea] = Field(min_length=1)
+
+
+class Viabilidad(BaseModel):
+    veredicto: Literal["viable", "ajustado", "no-viable"]
+    razones: str = ""
+    sugerencias: str = ""
+
+
+class AgentOutput(BaseModel):
+    schema_version: int = Field(ge=1)
+    cliente: str = Field(min_length=1)
+    moneda_original: Literal["USD", "ARS", "UF"]
+    resumen_ejecutivo: str = Field(min_length=1)
+    modulos: list[Modulo] = Field(min_length=1)
+    supuestos: list[str] = []
+    riesgos: list[str] = []
+    viabilidad: Viabilidad
+
+
+def load_config(path: Path) -> Config:
+    with path.open(encoding="utf-8") as fh:
+        raw = yaml.safe_load(fh)
+    return Config.model_validate(raw)
+
+
+def parse_agent_output(raw: str | dict) -> AgentOutput:
+    if isinstance(raw, str):
+        raw = json.loads(raw)
+    return AgentOutput.model_validate(raw)

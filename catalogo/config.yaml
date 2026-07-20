@@ -1,0 +1,20 @@
+# Parametros de negocio KLG
+rate_klg_usd: 20.0
+costo_klg_usd: 13.0
+
+# Margenes sugeridos al partner (%) — se muestran los tres en el output interno
+margen_partner_sugerido: [0.15, 0.20, 0.25]
+
+# Margen minimo (rate - costo) / rate para considerar la licitacion viable
+viabilidad_margen_min: 0.25
+
+# Endpoints de FX
+endpoints:
+  ars_dolarapi: "https://dolarapi.com/v1/dolares"
+  uf_mindicador: "https://mindicador.cl/api/uf"
+
+# Antiguedad maxima aceptable del cache FX (dias)
+fx_cache_max_days: 7
+
+# Version del schema del agent-output (para migraciones futuras)
+schema_version: 1

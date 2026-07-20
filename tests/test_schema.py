@@ -1,0 +1,195 @@
+from pathlib import Path
+import pytest
+from pydantic import ValidationError
+
+from scripts.lib.schema import (
+    load_config,
+    parse_agent_output,
+    Config,
+    AgentOutput,
+    Modulo,
+    Tarea,
+    Viabilidad,
+)
+
+
+def test_load_config_reads_yaml(tmp_path):
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text(
+        "rate_klg_usd: 20.0\n"
+        "costo_klg_usd: 13.0\n"
+        "margen_partner_sugerido: [0.15, 0.20, 0.25]\n"
+        "viabilidad_margen_min: 0.25\n"
+        "endpoints:\n"
+        "  ars_dolarapi: 'https://dolarapi.com/v1/dolares'\n"
+        "  uf_mindicador: 'https://mindicador.cl/api/uf'\n"
+        "fx_cache_max_days: 7\n"
+        "schema_version: 1\n",
+        encoding="utf-8",
+    )
+    cfg = load_config(cfg_file)
+    assert cfg.rate_klg_usd == 20.0
+    assert cfg.costo_klg_usd == 13.0
+    assert cfg.margen_partner_sugerido == [0.15, 0.20, 0.25]
+    assert cfg.viabilidad_margen_min == 0.25
+    assert cfg.fx_cache_max_days == 7
+
+
+def test_load_config_missing_field_fails(tmp_path):
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text("rate_klg_usd: 20.0\n", encoding="utf-8")
+    with pytest.raises(ValidationError):
+        load_config(cfg_file)
+
+
+def test_parse_agent_output_minimal_valid():
+    raw = {
+        "schema_version": 1,
+        "cliente": "acme",
+        "moneda_original": "USD",
+        "resumen_ejecutivo": "Portal de clientes con auth y dashboards.",
+        "modulos": [
+            {
+                "nombre": "Auth",
+                "tareas": [
+                    {
+                        "desc": "Login SSO",
+                        "perfil": "backend-sr",
+                        "horas_bajo": 24,
+                        "horas_alto": 40,
+                        "ai_agilizable_pct": 30,
+                        "ai_notas": "boilerplate",
+                    }
+                ],
+            }
+        ],
+        "supuestos": ["Se asume OAuth existente"],
+        "riesgos": ["Integracion con AD legacy"],
+        "viabilidad": {
+            "veredicto": "viable",
+            "razones": "Modulos estandar",
+            "sugerencias": "",
+        },
+    }
+    out = parse_agent_output(raw)
+    assert out.cliente == "acme"
+    assert out.moneda_original == "USD"
+    assert len(out.modulos) == 1
+    assert out.modulos[0].tareas[0].horas_bajo == 24
+    assert out.viabilidad.veredicto == "viable"
+
+
+def test_parse_agent_output_bajo_mayor_que_alto_falla():
+    raw_dict = {
+        "schema_version": 1,
+        "cliente": "acme",
+        "moneda_original": "USD",
+        "resumen_ejecutivo": "x",
+        "modulos": [
+            {
+                "nombre": "M1",
+                "tareas": [
+                    {
+                        "desc": "t",
+                        "perfil": "backend-sr",
+                        "horas_bajo": 50,
+                        "horas_alto": 40,
+                        "ai_agilizable_pct": 0,
+                        "ai_notas": "",
+                    }
+                ],
+            }
+        ],
+        "supuestos": [],
+        "riesgos": [],
+        "viabilidad": {"veredicto": "viable", "razones": "", "sugerencias": ""},
+    }
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw_dict)
+
+
+def test_parse_agent_output_veredicto_invalido_falla():
+    raw_dict = {
+        "schema_version": 1,
+        "cliente": "acme",
+        "moneda_original": "USD",
+        "resumen_ejecutivo": "x",
+        "modulos": [
+            {
+                "nombre": "M1",
+                "tareas": [
+                    {
+                        "desc": "t",
+                        "perfil": "backend-sr",
+                        "horas_bajo": 10,
+                        "horas_alto": 20,
+                        "ai_agilizable_pct": 0,
+                        "ai_notas": "",
+                    }
+                ],
+            }
+        ],
+        "supuestos": [],
+        "riesgos": [],
+        "viabilidad": {"veredicto": "quiza", "razones": "", "sugerencias": ""},
+    }
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw_dict)
+
+
+def test_parse_agent_output_moneda_invalida_falla():
+    raw_dict = {
+        "schema_version": 1,
+        "cliente": "acme",
+        "moneda_original": "EUR",
+        "resumen_ejecutivo": "x",
+        "modulos": [
+            {
+                "nombre": "M1",
+                "tareas": [
+                    {
+                        "desc": "t",
+                        "perfil": "backend-sr",
+                        "horas_bajo": 10,
+                        "horas_alto": 20,
+                        "ai_agilizable_pct": 0,
+                        "ai_notas": "",
+                    }
+                ],
+            }
+        ],
+        "supuestos": [],
+        "riesgos": [],
+        "viabilidad": {"veredicto": "viable", "razones": "", "sugerencias": ""},
+    }
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw_dict)
+
+
+def test_parse_agent_output_ai_pct_fuera_de_rango_falla():
+    raw_dict = {
+        "schema_version": 1,
+        "cliente": "acme",
+        "moneda_original": "USD",
+        "resumen_ejecutivo": "x",
+        "modulos": [
+            {
+                "nombre": "M1",
+                "tareas": [
+                    {
+                        "desc": "t",
+                        "perfil": "backend-sr",
+                        "horas_bajo": 10,
+                        "horas_alto": 20,
+                        "ai_agilizable_pct": 150,
+                        "ai_notas": "",
+                    }
+                ],
+            }
+        ],
+        "supuestos": [],
+        "riesgos": [],
+        "viabilidad": {"veredicto": "viable", "razones": "", "sugerencias": ""},
+    }
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw_dict)

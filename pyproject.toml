@@ -1,0 +1,39 @@
+[project]
+name = "cotizaciones-klg"
+version = "0.1.0"
+description = "Agente de estimacion de licitaciones de software - KLG S.A."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{name = "Martin Galara", email = "martin.galara@klgsa.com"}]
+dependencies = [
+    "pdfplumber>=0.11.0",
+    "python-docx>=1.1.0",
+    "openpyxl>=3.1.0",
+    "jinja2>=3.1.0",
+    "pyyaml>=6.0",
+    "requests>=2.31.0",
+    "pydantic>=2.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+    "pytest-mock>=3.12.0",
+    "reportlab>=4.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["scripts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=scripts/lib --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["scripts/lib"]
+omit = ["scripts/lib/__init__.py"]

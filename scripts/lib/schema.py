@@ -39,6 +39,7 @@ class Tarea(BaseModel):
 class Modulo(BaseModel):
     nombre: str = Field(min_length=1)
     tareas: list[Tarea] = Field(min_length=1)
+    compromiso_horas: float | None = Field(default=None, gt=0)
 
 
 class Viabilidad(BaseModel):
@@ -47,14 +48,21 @@ class Viabilidad(BaseModel):
     sugerencias: str = ""
 
 
+ModeloComercial = Literal["proyecto", "bolsa-de-horas", "staff-augmentation"]
+
+
 class AgentOutput(BaseModel):
-    schema_version: int = Field(ge=1)
+    schema_version: int = Field(ge=1, le=2)
     cliente: str = Field(min_length=1)
     moneda_original: Literal["USD", "ARS", "UF"]
+    modelo_comercial: ModeloComercial = "proyecto"
+    bolsa_total_horas: float | None = Field(default=None, gt=0)
     resumen_ejecutivo: str = Field(min_length=1)
     modulos: list[Modulo] = Field(min_length=1)
     supuestos: list[str] = []
     riesgos: list[str] = []
+    supuestos_internos: list[str] = []
+    riesgos_internos: list[str] = []
     viabilidad: Viabilidad
 
 

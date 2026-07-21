@@ -1,37 +1,46 @@
 # Estimacion — {{ output.cliente }}
 
 **Fecha:** {{ hoy }}
-**Resumen:** {{ output.resumen_ejecutivo }}
 
-## Desglose de esfuerzo
+## Resumen
 
-Rango de horas hombre por modulo y tarea:
+{{ output.resumen_ejecutivo }}
+
+## Compromiso de esfuerzo por modulo
+
+{% if output.bolsa_total_horas -%}
+_Distribucion propuesta sobre la bolsa fija de **{{ "%.0f"|format(output.bolsa_total_horas) }} h** definida por el pliego._
+{%- endif %}
+
+| Modulo | Horas | Perfiles asignados |
+|--------|-------|--------------------|
+{% for tm in totales.por_modulo -%}
+| {{ tm.nombre }} | {{ "%.0f"|format(tm.compromiso_horas) }} | {{ tm.perfiles|join(", ") }} |
+{% endfor %}
+| **Total** | **{{ "%.0f"|format(totales.por_modulo|sum(attribute="compromiso_horas")) }}** | |
+
+## Alcance por modulo
 
 {% for modulo in output.modulos %}
 ### {{ modulo.nombre }}
 
-| Tarea | Perfil | Horas (bajo) | Horas (alto) |
-|-------|--------|--------------|--------------|
 {% for t in modulo.tareas -%}
-| {{ t.desc }} | {{ t.perfil }} | {{ "%.0f"|format(t.horas_bajo) }} | {{ "%.0f"|format(t.horas_alto) }} |
+- {{ t.desc }}
 {% endfor %}
 {% endfor %}
 
-## Totales
-
-| | Horas |
-|---|---|
-| Rango bajo | {{ "%.0f"|format(totales.horas_bajo) }} |
-| Rango alto | {{ "%.0f"|format(totales.horas_alto) }} |
-
+{% if output.supuestos -%}
 ## Supuestos
 
 {% for s in output.supuestos -%}
 - {{ s }}
 {% endfor %}
+{%- endif %}
 
+{% if output.riesgos -%}
 ## Riesgos
 
 {% for r in output.riesgos -%}
 - {{ r }}
 {% endfor %}
+{%- endif %}

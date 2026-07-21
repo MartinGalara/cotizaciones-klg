@@ -24,6 +24,8 @@ class TotalesModulo:
     horas_alto: float
     horas_con_ia_bajo: float
     horas_con_ia_alto: float
+    compromiso_horas: float  # numero unico para el partner: modulo.compromiso_horas si esta seteado, sino horas_bajo (conservador)
+    perfiles: list[str]  # perfiles unicos asignados en las tareas del modulo
 
 
 @dataclass
@@ -64,12 +66,19 @@ def calcular_totales(output: AgentOutput, config: Config) -> Totales:
         m_alto = sum(t.horas_alto for t in modulo.tareas)
         m_ia_bajo = sum(_horas_con_ia(t.horas_bajo, t.ai_agilizable_pct) for t in modulo.tareas)
         m_ia_alto = sum(_horas_con_ia(t.horas_alto, t.ai_agilizable_pct) for t in modulo.tareas)
+        compromiso = modulo.compromiso_horas if modulo.compromiso_horas is not None else m_bajo
+        perfiles_unicos: list[str] = []
+        for t in modulo.tareas:
+            if t.perfil not in perfiles_unicos:
+                perfiles_unicos.append(t.perfil)
         por_modulo.append(TotalesModulo(
             nombre=modulo.nombre,
             horas_bajo=m_bajo,
             horas_alto=m_alto,
             horas_con_ia_bajo=m_ia_bajo,
             horas_con_ia_alto=m_ia_alto,
+            compromiso_horas=compromiso,
+            perfiles=perfiles_unicos,
         ))
         horas_bajo_total += m_bajo
         horas_alto_total += m_alto

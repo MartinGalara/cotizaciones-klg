@@ -62,6 +62,28 @@ def test_totales_por_modulo_suma_horas():
     assert m1.horas_alto == 60
 
 
+def test_compromiso_horas_default_es_horas_bajo():
+    totales = calcular_totales(_output_dos_modulos(), _cfg())
+    m1 = totales.por_modulo[0]
+    m2 = totales.por_modulo[1]
+    assert m1.compromiso_horas == 30
+    assert m2.compromiso_horas == 8
+
+
+def test_compromiso_horas_usa_valor_explicito_del_modulo():
+    output = _output_dos_modulos()
+    output.modulos[0].compromiso_horas = 45
+    totales = calcular_totales(output, _cfg())
+    assert totales.por_modulo[0].compromiso_horas == 45
+    assert totales.por_modulo[1].compromiso_horas == 8
+
+
+def test_perfiles_unicos_por_modulo_preserva_orden():
+    totales = calcular_totales(_output_dos_modulos(), _cfg())
+    assert totales.por_modulo[0].perfiles == ["backend-sr", "frontend-ssr"]
+    assert totales.por_modulo[1].perfiles == ["qa"]
+
+
 def test_totales_globales_suman_todos_los_modulos():
     totales = calcular_totales(_output_dos_modulos(), _cfg())
     assert totales.horas_bajo == 38

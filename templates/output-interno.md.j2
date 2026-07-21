@@ -1,6 +1,7 @@
 # Estimacion interna KLG — {{ output.cliente }}
 
 **Fecha:** {{ hoy }}
+**Modelo comercial detectado:** {{ output.modelo_comercial }}
 **Moneda original de la licitacion:** {{ output.moneda_original }}
 **Tipo de cambio usado:** {{ fx.fecha }}{% if fx.stale_days > 0 %} (⚠ {{ fx.stale_days }} dias de antiguedad){% endif %}
 
@@ -8,16 +9,28 @@
 
 {{ output.resumen_ejecutivo }}
 
-## Totales
+## Totales estimados por KLG
 
-| Concepto | Bajo | Alto |
-|---|---|---|
-| Horas hombre | {{ "%.0f"|format(totales.horas_bajo) }} | {{ "%.0f"|format(totales.horas_alto) }} |
-| Horas con IA | {{ "%.0f"|format(totales.horas_con_ia_bajo) }} | {{ "%.0f"|format(totales.horas_con_ia_alto) }} |
-| USD KLG al partner | ${{ "%.2f"|format(totales.usd_klg_bajo) }} | ${{ "%.2f"|format(totales.usd_klg_alto) }} |
-| Costo interno estimado | ${{ "%.2f"|format(totales.costo_bajo) }} | ${{ "%.2f"|format(totales.costo_alto) }} |
-{% if monto_moneda_original_bajo is not none %}
-| Monto en {{ output.moneda_original }} | {{ "%.2f"|format(monto_moneda_original_bajo) }} | {{ "%.2f"|format(monto_moneda_original_alto) }} |
+| Concepto | Bajo | Alto | Compromiso al partner |
+|---|---|---|---|
+| Horas hombre | {{ "%.0f"|format(totales.horas_bajo) }} | {{ "%.0f"|format(totales.horas_alto) }} | {{ "%.0f"|format(totales.por_modulo|sum(attribute="compromiso_horas")) }} |
+| Horas con IA | {{ "%.0f"|format(totales.horas_con_ia_bajo) }} | {{ "%.0f"|format(totales.horas_con_ia_alto) }} | — |
+| USD KLG al partner | ${{ "%.2f"|format(totales.usd_klg_bajo) }} | ${{ "%.2f"|format(totales.usd_klg_alto) }} | — |
+| Costo interno estimado | ${{ "%.2f"|format(totales.costo_bajo) }} | ${{ "%.2f"|format(totales.costo_alto) }} | — |
+{% if monto_moneda_original_bajo is not none -%}
+| Monto en {{ output.moneda_original }} (a TC blue) | {{ "%.2f"|format(monto_moneda_original_bajo) }} | {{ "%.2f"|format(monto_moneda_original_alto) }} | — |
+{% endif %}
+
+{% if output.bolsa_total_horas -%}
+## Comparacion con la bolsa del pliego
+
+Bolsa fija definida por el pliego: **{{ "%.0f"|format(output.bolsa_total_horas) }} h**.
+
+| Escenario | Horas KLG | vs. bolsa | Status |
+|---|---|---|---|
+| Rango bajo | {{ "%.0f"|format(totales.horas_bajo) }} | {{ "%+.0f"|format(totales.horas_bajo - output.bolsa_total_horas) }} h | {% if totales.horas_bajo <= output.bolsa_total_horas %}dentro{% else %}excede{% endif %} |
+| Rango alto | {{ "%.0f"|format(totales.horas_alto) }} | {{ "%+.0f"|format(totales.horas_alto - output.bolsa_total_horas) }} h | {% if totales.horas_alto <= output.bolsa_total_horas %}dentro{% else %}excede{% endif %} |
+| Compromiso propuesto | {{ "%.0f"|format(totales.por_modulo|sum(attribute="compromiso_horas")) }} | {{ "%+.0f"|format((totales.por_modulo|sum(attribute="compromiso_horas")) - output.bolsa_total_horas) }} h | {% if (totales.por_modulo|sum(attribute="compromiso_horas")) <= output.bolsa_total_horas %}dentro{% else %}excede{% endif %} |
 {% endif %}
 
 ## Ahorro por IA (tareas agilizables)
@@ -32,6 +45,17 @@
 
 Reduccion total estimada: **{{ "%.0f"|format(totales.horas_bajo - totales.horas_con_ia_bajo) }}h** (bajo) / **{{ "%.0f"|format(totales.horas_alto - totales.horas_con_ia_alto) }}h** (alto).
 
+{% if output.modelo_comercial == "bolsa-de-horas" and output.bolsa_total_horas -%}
+## Gap para el partner (pliego con precio fijo)
+
+Como el pliego fija monto total y el partner cobra ese monto al cliente, el "margen" del partner es la diferencia entre lo que factura al cliente y lo que le paga a KLG.
+
+USD que KLG cobra al partner (rango): **${{ "%.2f"|format(totales.usd_klg_bajo) }} – ${{ "%.2f"|format(totales.usd_klg_alto) }}**.
+
+Compromiso KLG (unico numero para el partner): **{{ "%.0f"|format(totales.por_modulo|sum(attribute="compromiso_horas")) }} h × USD 20/h = ${{ "%.2f"|format((totales.por_modulo|sum(attribute="compromiso_horas")) * 20) }}**.
+
+_Nota: El monto que el partner factura al cliente (segun pliego) hay que compararlo manualmente contra estos numeros — depende de la bolsa ({{ "%.0f"|format(output.bolsa_total_horas) }} h) por el valor unitario fijado en el pliego._
+{% else -%}
 ## Sugerencias de precio al partner
 
 Rangos en USD sobre el precio base KLG:
@@ -41,24 +65,45 @@ Rangos en USD sobre el precio base KLG:
 {% for s in totales.sugerencias_partner -%}
 | +{{ (s.margen_pct * 100)|int }}% | ${{ "%.2f"|format(s.usd_final_bajo) }} | ${{ "%.2f"|format(s.usd_final_alto) }} |
 {% endfor %}
+{%- endif %}
 
 ## Viabilidad
 
 - **Numerica (rate vs costo):** {{ totales.viabilidad_numerica }}
 - **Cualitativa (subagent):** {{ output.viabilidad.veredicto }}
   - Razones: {{ output.viabilidad.razones }}
-  {% if output.viabilidad.sugerencias %}
+  {% if output.viabilidad.sugerencias -%}
   - Sugerencias: {{ output.viabilidad.sugerencias }}
   {% endif %}
 
-## Supuestos
+{% if output.supuestos -%}
+## Supuestos (visibles al partner)
 
 {% for s in output.supuestos -%}
 - {{ s }}
 {% endfor %}
+{%- endif %}
 
-## Riesgos
+{% if output.supuestos_internos -%}
+## Supuestos internos KLG (no compartidos)
+
+{% for s in output.supuestos_internos -%}
+- {{ s }}
+{% endfor %}
+{%- endif %}
+
+{% if output.riesgos -%}
+## Riesgos (visibles al partner)
 
 {% for r in output.riesgos -%}
 - {{ r }}
 {% endfor %}
+{%- endif %}
+
+{% if output.riesgos_internos -%}
+## Riesgos internos KLG (no compartidos)
+
+{% for r in output.riesgos_internos -%}
+- {{ r }}
+{% endfor %}
+{%- endif %}

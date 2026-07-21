@@ -193,3 +193,86 @@ def test_parse_agent_output_ai_pct_fuera_de_rango_falla():
     }
     with pytest.raises(ValidationError):
         parse_agent_output(raw_dict)
+
+
+def _minimal_raw(**overrides):
+    base = {
+        "schema_version": 2,
+        "cliente": "acme",
+        "moneda_original": "USD",
+        "resumen_ejecutivo": "test",
+        "modulos": [
+            {
+                "nombre": "M1",
+                "tareas": [
+                    {
+                        "desc": "t",
+                        "perfil": "backend-sr",
+                        "horas_bajo": 10,
+                        "horas_alto": 20,
+                        "ai_agilizable_pct": 0,
+                        "ai_notas": "",
+                    }
+                ],
+            }
+        ],
+        "supuestos": [],
+        "riesgos": [],
+        "viabilidad": {"veredicto": "viable", "razones": "", "sugerencias": ""},
+    }
+    base.update(overrides)
+    return base
+
+
+def test_parse_agent_output_v1_sigue_siendo_valido():
+    """Backwards-compat: schema_version=1 sin campos nuevos parsea con defaults."""
+    raw = _minimal_raw(schema_version=1)
+    out = parse_agent_output(raw)
+    assert out.schema_version == 1
+    assert out.modelo_comercial == "proyecto"
+    assert out.bolsa_total_horas is None
+    assert out.supuestos_internos == []
+    assert out.riesgos_internos == []
+    assert out.modulos[0].compromiso_horas is None
+
+
+def test_parse_agent_output_v2_con_bolsa_de_horas():
+    raw = _minimal_raw(
+        schema_version=2,
+        modelo_comercial="bolsa-de-horas",
+        bolsa_total_horas=5760,
+        supuestos_internos=["KLG cubre el equipo minimo"],
+        riesgos_internos=["Costo de oportunidad"],
+    )
+    raw["modulos"][0]["compromiso_horas"] = 15
+    out = parse_agent_output(raw)
+    assert out.modelo_comercial == "bolsa-de-horas"
+    assert out.bolsa_total_horas == 5760
+    assert out.modulos[0].compromiso_horas == 15
+    assert out.supuestos_internos == ["KLG cubre el equipo minimo"]
+    assert out.riesgos_internos == ["Costo de oportunidad"]
+
+
+def test_parse_agent_output_modelo_comercial_invalido_falla():
+    raw = _minimal_raw(schema_version=2, modelo_comercial="bolsa-magica")
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw)
+
+
+def test_parse_agent_output_bolsa_total_horas_negativo_falla():
+    raw = _minimal_raw(schema_version=2, bolsa_total_horas=-100)
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw)
+
+
+def test_parse_agent_output_schema_version_mayor_a_2_falla():
+    raw = _minimal_raw(schema_version=3)
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw)
+
+
+def test_parse_agent_output_compromiso_horas_negativo_falla():
+    raw = _minimal_raw(schema_version=2)
+    raw["modulos"][0]["compromiso_horas"] = -1
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw)

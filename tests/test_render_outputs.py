@@ -75,18 +75,29 @@ def test_render_genera_dos_archivos(tmp_path):
     externo = (est / "estimacion-externa.md").read_text(encoding="utf-8")
     interno = (est / "estimacion-interna.md").read_text(encoding="utf-8")
 
+    # Externo: compromiso unico por modulo, no rango.
     assert "Autenticacion" in externo
     assert "Login SSO" in externo
     assert "Horas" in externo
+    # Compromiso M1 (Auth) = suma horas_bajo = 20+16 = 36
+    # Compromiso M2 (Dashboards) = 40
+    # Total = 76
     assert "76" in externo
-    assert "144" in externo
+    # El rango alto (144) NO debe aparecer en el externo — solo en el interno.
+    assert "144" not in externo
+    # Perfiles listados por modulo, no por tarea.
+    assert "backend-sr" in externo
+    assert "frontend-ssr" in externo
 
+    # Interno: totales completos con rango + USD + costos.
     assert "USD KLG" in interno
     assert "Ahorro por IA" in interno
     assert "Viabilidad" in interno
     assert "1200" in interno or "ARS" in interno
     assert "1520" in interno
     assert "2880" in interno
+    # Rango alto sigue en interno.
+    assert "144" in interno
 
 
 def test_render_falla_si_agent_output_malformado(tmp_path):

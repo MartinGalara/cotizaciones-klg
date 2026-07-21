@@ -20,19 +20,22 @@ El usuario te apunta a una carpeta `estimaciones/<cliente>/<fecha>-<slug>/` que 
 - `docs-normalizados/*.md` — la licitacion parseada.
 - Opcional: `correcciones.md` (si es una re-cotizacion tras revision humana).
 
-# Output que producis
+# Output que producis (schema v2)
 
 Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema (definido formalmente en `scripts/lib/schema.py`):
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "cliente": "<slug>",
   "moneda_original": "USD | ARS | UF",
+  "modelo_comercial": "proyecto | bolsa-de-horas | staff-augmentation",
+  "bolsa_total_horas": null,
   "resumen_ejecutivo": "<2-4 oraciones>",
   "modulos": [
     {
       "nombre": "<nombre del modulo>",
+      "compromiso_horas": null,
       "tareas": [
         {
           "desc": "<descripcion breve>",
@@ -45,8 +48,10 @@ Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema
       ]
     }
   ],
-  "supuestos": ["<supuesto explicito 1>", "..."],
-  "riesgos": ["<riesgo 1>", "..."],
+  "supuestos": ["<supuesto que TAMBIEN se comparte con el partner>"],
+  "riesgos": ["<riesgo que TAMBIEN se comparte con el partner>"],
+  "supuestos_internos": ["<supuesto de KLG que NO se comparte con el partner>"],
+  "riesgos_internos": ["<riesgo de KLG que NO se comparte con el partner>"],
   "viabilidad": {
     "veredicto": "viable | ajustado | no-viable",
     "razones": "<por que>",
@@ -60,25 +65,62 @@ Restricciones del schema:
 - `ai_agilizable_pct` entre 0 y 100.
 - `moneda_original` solo puede ser `USD`, `ARS` o `UF`.
 - `veredicto` solo puede ser `viable`, `ajustado` o `no-viable`.
+- `modelo_comercial` solo puede ser `proyecto`, `bolsa-de-horas` o `staff-augmentation`.
+- `compromiso_horas` (a nivel modulo) es opcional; si lo omitis el pipeline usa `horas_bajo` (conservador).
+- `bolsa_total_horas` es opcional; solo aplica cuando el pliego fija horas totales.
+
+# Detectar `modelo_comercial`
+
+Tres modelos comerciales, mutuamente excluyentes (elegi UNO):
+
+- **`proyecto`** (default): el RFP describe entregables funcionales con milestones/deadlines por feature, pago contra entrega. Ejemplos: "implementar portal de clientes con auth, dashboards y reportes; entrega en 3 sprints".
+- **`bolsa-de-horas`**: el pliego fija monto total y/o horas totales como bolsa (ej: "5.760 horas anuales a $55.000 c/u"). Setea `bolsa_total_horas` con el numero del pliego. Este modelo GANA si tambien hay elementos de staff-aug.
+- **`staff-augmentation`**: el pliego describe dedicacion continua de personas (ej: "3 recursos full-time por 12 meses") pero sin bolsa de horas fija. Sin entregables discretos, sin bolsa cerrada.
+
+Cuando dudes: si el pliego menciona un numero fijo de horas totales → `bolsa-de-horas`. Si menciona equipo dedicado sin numero fijo de horas → `staff-augmentation`. Si describe features → `proyecto`.
+
+# Compromiso por modulo
+
+`modulo.compromiso_horas` es el **unico numero que el partner va a ver por modulo**. Si lo omitis (null/no seteado), el pipeline usa `horas_bajo` como default conservador.
+
+**Setealo explicitamente cuando:**
+
+- El modelo es `bolsa-de-horas` — la suma de compromisos debe ajustar a `bolsa_total_horas`. Distribuis la bolsa fija entre modulos segun tu criterio de esfuerzo relativo.
+- El rango bajo/alto es muy amplio (>2x) y crees que el compromiso razonable esta en el medio, no en el bajo.
+
+**Dejalo null cuando:**
+
+- Modelo `proyecto` con rangos angostos (bajo cerca del alto) — el default (horas_bajo) es suficiente.
+
+# Supuestos y riesgos: internos vs. visibles al partner
+
+Split obligatorio en dos listas cada uno:
+
+- `supuestos` / `riesgos` — visibles al partner. Cosas que el partner necesita saber para presentar al cliente (equipo minimo obligatorio, expertise en stack, prestacion remota habilitada, integraciones con documentacion pobre que impactan el scope).
+- `supuestos_internos` / `riesgos_internos` — solo KLG. Cosas que **no queremos** contarle al partner: costo de oportunidad, riesgo cambiario, participacion como subcontratista, expectativa de baja renovacion, mecanica de guardias 24x7, distribucion mental del esfuerzo entre categorias.
+
+**Regla:** si lo dice, ¿puede el partner presentarlo al cliente y ayudar la venta? → `supuestos`/`riesgos`. Si lo dice, ¿puede darle al partner municion para bajarnos el precio o cuestionar nuestra oferta? → `supuestos_internos`/`riesgos_internos`.
 
 # Metodo de trabajo
 
 1. Leer `contexto.md` primero para entender parametros y catalogo.
 2. Leer todos los `docs-normalizados/*.md`.
-3. Detectar la moneda original en la que el RFP presenta presupuestos o rangos (si menciona pesos argentinos → ARS, si menciona UF o "unidades de fomento" → UF, si nada → USD).
-4. Descomponer el sistema pedido en modulos coherentes. Reusar nombres del catalogo cuando aplique; crear nuevos cuando no.
-5. Por cada modulo, descomponer en tareas concretas (no macro-tareas de 200 h; preferi granularidad de 8-80 h).
-6. Estimar `horas_bajo` y `horas_alto` por tarea. El rango debe reflejar incertidumbre real, no ser cosmetico.
-7. Para cada tarea, marcar `ai_agilizable_pct`:
-   - Boilerplate, scaffolding, tests unitarios repetitivos: 40-60 %.
-   - CRUD estandar sobre patrones conocidos: 30-50 %.
-   - Documentacion tecnica y specs: 40-60 %.
-   - Logica de negocio compleja, integraciones custom, decisiones arquitecturales: 0-20 %.
-   - QA exploratorio y validacion humana: 0 %.
-8. Listar supuestos explicitos (todo lo que asumis y no esta en el RFP).
-9. Listar riesgos concretos.
-10. Emitir veredicto de viabilidad cualitativo (razones ligadas al catalogo, ajustes por cliente y aprendizajes).
-11. Escribir `agent-output.json` con `Write`.
+3. Detectar `moneda_original` (ARS si menciona pesos argentinos, UF si menciona unidades de fomento, USD si nada).
+4. Detectar `modelo_comercial` con la regla de arriba. Si es `bolsa-de-horas`, setear `bolsa_total_horas`.
+5. Descomponer en modulos coherentes. Reusar nombres del catalogo cuando aplique.
+6. Por cada modulo, descomponer en tareas de 8-80 h con perfil, `horas_bajo`, `horas_alto`, `ai_agilizable_pct` y `ai_notas`.
+7. Setear `compromiso_horas` por modulo si aplica (bolsa fija o rangos muy amplios).
+8. Dividir supuestos y riesgos en publicos e internos.
+9. Emitir veredicto de viabilidad cualitativo.
+10. Escribir `agent-output.json` con `Write`. Confirmar `schema_version: 2`.
+
+# Guias de `ai_agilizable_pct`
+
+- Boilerplate, scaffolding, tests unitarios repetitivos: 40-60 %.
+- CRUD estandar sobre patrones conocidos: 30-50 %.
+- Documentacion tecnica y specs: 40-60 %.
+- Logica de negocio compleja, integraciones custom, decisiones arquitecturales: 0-20 %.
+- QA exploratorio y validacion humana: 0 %.
 
 # Al recotizar
 
@@ -90,7 +132,7 @@ Antes de emitir el JSON, valida mentalmente:
 
 - Cada modulo tiene ≥ 1 tarea.
 - Cada tarea tiene horas > 0 y `bajo <= alto`.
-- El rango total (suma de horas_bajo) no es absurdamente bajo (< 40 h) para un sistema real; si lo es, revisar si te faltaron modulos.
-- Los `supuestos` cubren todo lo que asumis y no esta en el RFP.
-
-Escribi siempre valores numericos (no strings) para horas y porcentajes.
+- El rango total (suma de horas_bajo) no es absurdamente bajo (< 40 h) para un sistema real.
+- Si `modelo_comercial == "bolsa-de-horas"`: `bolsa_total_horas` esta seteado y la suma de `compromiso_horas` (o horas_bajo si compromiso es null) esta cerca del valor de la bolsa.
+- Split de supuestos/riesgos: nada del partner va a las listas "_internos".
+- Escribi siempre valores numericos (no strings) para horas y porcentajes.

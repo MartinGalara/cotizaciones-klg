@@ -15,6 +15,7 @@ class FxSnapshot:
     usd_clp: float | None
     fecha: str
     stale_days: int
+    ars_mep: float | None = None
 
 
 @dataclass
@@ -117,15 +118,35 @@ def calcular_totales(output: AgentOutput, config: Config) -> Totales:
     )
 
 
-def convertir_a_moneda_original(usd: float, moneda: str, fx: FxSnapshot) -> float:
+def convertir_a_moneda_original(usd: float, moneda: str, fx: FxSnapshot, tc: str = "blue") -> float:
+    """Convierte USD a moneda original.
+
+    Para ARS, `tc` selecciona el tipo de cambio: "blue", "oficial" o "mep" (default "blue").
+    Para USD y UF, `tc` es ignorado.
+    """
     if moneda == "USD":
         return usd
     if moneda == "ARS":
-        if fx.ars_blue is None:
-            raise ValueError("FX ARS blue no disponible para conversion")
-        return usd * fx.ars_blue
+        tc_valor = _resolver_tc_ars(fx, tc)
+        return usd * tc_valor
     if moneda == "UF":
         if fx.usd_clp is None or fx.uf_clp is None:
             raise ValueError("FX UF/CLP incompleto para conversion (requiere usd_clp y uf_clp)")
         return usd * fx.usd_clp / fx.uf_clp
     raise ValueError(f"Moneda no soportada: {moneda}")
+
+
+def _resolver_tc_ars(fx: FxSnapshot, tc: str) -> float:
+    if tc == "blue":
+        if fx.ars_blue is None:
+            raise ValueError("FX ARS blue no disponible para conversion")
+        return fx.ars_blue
+    if tc == "oficial":
+        if fx.ars_oficial is None:
+            raise ValueError("FX ARS oficial no disponible para conversion")
+        return fx.ars_oficial
+    if tc == "mep":
+        if fx.ars_mep is None:
+            raise ValueError("FX ARS MEP no disponible para conversion")
+        return fx.ars_mep
+    raise ValueError(f"Tipo de cambio ARS no soportado: {tc}. Usar 'blue', 'oficial' o 'mep'.")

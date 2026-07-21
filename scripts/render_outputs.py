@@ -30,11 +30,21 @@ def _fx_from_cache(cache_path: Path, today: str, max_days: int) -> FxSnapshot:
     return FxSnapshot(
         ars_blue=data.get("ars_blue"),
         ars_oficial=data.get("ars_oficial"),
+        ars_mep=data.get("ars_mep"),
         uf_clp=data.get("uf_clp"),
         usd_clp=data.get("usd_clp"),
         fecha=data["fecha"],
         stale_days=age,
     )
+
+
+def _montos_ars(usd_bajo: float, usd_alto: float, fx: FxSnapshot) -> dict:
+    """Devuelve dict con los 3 TC disponibles y sus conversiones bajo/alto."""
+    out: dict = {}
+    for tc, valor in (("oficial", fx.ars_oficial), ("blue", fx.ars_blue), ("mep", fx.ars_mep)):
+        if valor is not None:
+            out[tc] = {"tc": valor, "bajo": usd_bajo * valor, "alto": usd_alto * valor}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,14 +66,27 @@ def main(argv: list[str] | None = None) -> int:
         cfg = load_config(args.config)
         raw = json.loads(agent_json.read_text(encoding="utf-8"))
         output = parse_agent_output(raw)
+        if output.schema_version != cfg.schema_version:
+            print(
+                f"WARNING: agent-output es schema v{output.schema_version}, config es v{cfg.schema_version}. "
+                "Puede haber campos faltantes o comportamiento inesperado.",
+                file=sys.stderr,
+            )
         fx = _fx_from_cache(
             args.catalogo_dir / "fx-cache.json", args.hoy, cfg.fx_cache_max_days
         )
         totales = calcular_totales(output, cfg)
 
+        montos_ars = {}
         if output.moneda_original == "USD":
             m_bajo = None
             m_alto = None
+        elif output.moneda_original == "ARS":
+            montos_ars = _montos_ars(totales.usd_klg_bajo, totales.usd_klg_alto, fx)
+            # Compatibilidad con templates anteriores: monto principal = blue si esta, sino primer TC disponible.
+            preferido = montos_ars.get("blue") or next(iter(montos_ars.values()), None)
+            m_bajo = preferido["bajo"] if preferido else None
+            m_alto = preferido["alto"] if preferido else None
         else:
             m_bajo = convertir_a_moneda_original(totales.usd_klg_bajo, output.moneda_original, fx)
             m_alto = convertir_a_moneda_original(totales.usd_klg_alto, output.moneda_original, fx)
@@ -84,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         hoy=args.hoy,
         monto_moneda_original_bajo=m_bajo,
         monto_moneda_original_alto=m_alto,
+        montos_ars=montos_ars,
     )
     externo = env.get_template("output-externo.md.j2").render(**ctx)
     interno = env.get_template("output-interno.md.j2").render(**ctx)

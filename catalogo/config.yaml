@@ -12,9 +12,10 @@ viabilidad_margen_min: 0.25
 endpoints:
   ars_dolarapi: "https://dolarapi.com/v1/dolares"
   uf_mindicador: "https://mindicador.cl/api/uf"
+  dolar_mindicador: "https://mindicador.cl/api/dolar"
 
 # Antiguedad maxima aceptable del cache FX (dias)
 fx_cache_max_days: 7
 
 # Version del schema del agent-output (para migraciones futuras)
-schema_version: 1
+schema_version: 2

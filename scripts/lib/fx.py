@@ -31,6 +31,7 @@ def save_cached_fx(cache_path: Path, snapshot: FxSnapshot) -> None:
             "fecha": snapshot.fecha,
             "ars_blue": snapshot.ars_blue,
             "ars_oficial": snapshot.ars_oficial,
+            "ars_mep": snapshot.ars_mep,
             "uf_clp": snapshot.uf_clp,
             "usd_clp": snapshot.usd_clp,
         }, indent=2),
@@ -44,11 +45,13 @@ def _days_between(iso_from: str, iso_to: str) -> int:
     return (d2 - d1).days
 
 
-def _fetch_ars(url: str, http_get: Callable) -> tuple[float, float]:
+def _fetch_ars(url: str, http_get: Callable) -> tuple[float, float, float]:
+    """Devuelve (blue, oficial, mep). El 'casa: bolsa' en dolarapi es MEP."""
     data = http_get(url)
     blue = next(d["venta"] for d in data if d["casa"] == "blue")
     oficial = next(d["venta"] for d in data if d["casa"] == "oficial")
-    return float(blue), float(oficial)
+    mep = next(d["venta"] for d in data if d["casa"] == "bolsa")
+    return float(blue), float(oficial), float(mep)
 
 
 def _fetch_uf(url: str, http_get: Callable) -> float:
@@ -56,8 +59,8 @@ def _fetch_uf(url: str, http_get: Callable) -> float:
     return float(data["serie"][0]["valor"])
 
 
-def _fetch_dolar_clp(http_get: Callable) -> float:
-    data = http_get("https://mindicador.cl/api/dolar")
+def _fetch_dolar_clp(url: str, http_get: Callable) -> float:
+    data = http_get(url)
     return float(data["serie"][0]["valor"])
 
 
@@ -71,11 +74,12 @@ def fetch_fx_snapshot(
     cached = load_cached_fx(cache_path)
 
     if cached and cached.get("fecha") == today and all(
-        cached.get(k) is not None for k in ("ars_blue", "ars_oficial", "uf_clp", "usd_clp")
+        cached.get(k) is not None for k in ("ars_blue", "ars_oficial", "ars_mep", "uf_clp", "usd_clp")
     ):
         return FxSnapshot(
             ars_blue=cached["ars_blue"],
             ars_oficial=cached["ars_oficial"],
+            ars_mep=cached["ars_mep"],
             uf_clp=cached["uf_clp"],
             usd_clp=cached["usd_clp"],
             fecha=cached["fecha"],
@@ -83,12 +87,13 @@ def fetch_fx_snapshot(
         )
 
     try:
-        blue, oficial = _fetch_ars(config.endpoints["ars_dolarapi"], http)
+        blue, oficial, mep = _fetch_ars(config.endpoints["ars_dolarapi"], http)
         uf_clp = _fetch_uf(config.endpoints["uf_mindicador"], http)
-        usd_clp = _fetch_dolar_clp(http)
+        usd_clp = _fetch_dolar_clp(config.endpoints["dolar_mindicador"], http)
         snap = FxSnapshot(
             ars_blue=blue,
             ars_oficial=oficial,
+            ars_mep=mep,
             uf_clp=uf_clp,
             usd_clp=usd_clp,
             fecha=today,
@@ -103,6 +108,7 @@ def fetch_fx_snapshot(
                 return FxSnapshot(
                     ars_blue=cached.get("ars_blue"),
                     ars_oficial=cached.get("ars_oficial"),
+                    ars_mep=cached.get("ars_mep"),
                     uf_clp=cached.get("uf_clp"),
                     usd_clp=cached.get("usd_clp"),
                     fecha=cached["fecha"],

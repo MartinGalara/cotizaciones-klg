@@ -13,7 +13,34 @@ from scripts.lib.schema import (
 )
 
 
+def _config_yaml_completo() -> str:
+    return (
+        "rate_klg_usd: 20.0\n"
+        "costo_klg_usd: 13.0\n"
+        "margen_partner_sugerido: [0.15, 0.20, 0.25]\n"
+        "viabilidad_margen_min: 0.25\n"
+        "endpoints:\n"
+        "  ars_dolarapi: 'https://dolarapi.com/v1/dolares'\n"
+        "  uf_mindicador: 'https://mindicador.cl/api/uf'\n"
+        "  dolar_mindicador: 'https://mindicador.cl/api/dolar'\n"
+        "fx_cache_max_days: 7\n"
+        "schema_version: 2\n"
+    )
+
+
 def test_load_config_reads_yaml(tmp_path):
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text(_config_yaml_completo(), encoding="utf-8")
+    cfg = load_config(cfg_file)
+    assert cfg.rate_klg_usd == 20.0
+    assert cfg.costo_klg_usd == 13.0
+    assert cfg.margen_partner_sugerido == [0.15, 0.20, 0.25]
+    assert cfg.viabilidad_margen_min == 0.25
+    assert cfg.fx_cache_max_days == 7
+    assert cfg.endpoints["dolar_mindicador"] == "https://mindicador.cl/api/dolar"
+
+
+def test_load_config_falla_si_falta_endpoint_requerido(tmp_path):
     cfg_file = tmp_path / "config.yaml"
     cfg_file.write_text(
         "rate_klg_usd: 20.0\n"
@@ -24,15 +51,18 @@ def test_load_config_reads_yaml(tmp_path):
         "  ars_dolarapi: 'https://dolarapi.com/v1/dolares'\n"
         "  uf_mindicador: 'https://mindicador.cl/api/uf'\n"
         "fx_cache_max_days: 7\n"
-        "schema_version: 1\n",
+        "schema_version: 2\n",
         encoding="utf-8",
     )
-    cfg = load_config(cfg_file)
-    assert cfg.rate_klg_usd == 20.0
-    assert cfg.costo_klg_usd == 13.0
-    assert cfg.margen_partner_sugerido == [0.15, 0.20, 0.25]
-    assert cfg.viabilidad_margen_min == 0.25
-    assert cfg.fx_cache_max_days == 7
+    with pytest.raises(ValidationError, match="dolar_mindicador"):
+        load_config(cfg_file)
+
+
+def test_load_config_schema_version_mayor_al_soportado_falla(tmp_path):
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text(_config_yaml_completo().replace("schema_version: 2", "schema_version: 3"), encoding="utf-8")
+    with pytest.raises(ValidationError):
+        load_config(cfg_file)
 
 
 def test_load_config_missing_field_fails(tmp_path):

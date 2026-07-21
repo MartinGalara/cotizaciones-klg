@@ -39,6 +39,7 @@ def _sample_fx_cache():
         "fecha": "2026-07-20",
         "ars_blue": 1200.0,
         "ars_oficial": 900.0,
+        "ars_mep": 1050.0,
         "uf_clp": 37000.0,
         "usd_clp": 950.0,
     }

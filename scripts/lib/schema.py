@@ -9,6 +9,11 @@ import yaml
 from pydantic import BaseModel, Field, model_validator
 
 
+MAX_SUPPORTED_SCHEMA_VERSION = 2
+
+REQUIRED_ENDPOINTS = frozenset({"ars_dolarapi", "uf_mindicador", "dolar_mindicador"})
+
+
 class Config(BaseModel):
     rate_klg_usd: float = Field(gt=0)
     costo_klg_usd: float = Field(gt=0)
@@ -16,7 +21,17 @@ class Config(BaseModel):
     viabilidad_margen_min: float = Field(ge=0, le=1)
     endpoints: dict[str, str]
     fx_cache_max_days: int = Field(ge=1)
-    schema_version: int = Field(ge=1)
+    schema_version: int = Field(ge=1, le=MAX_SUPPORTED_SCHEMA_VERSION)
+
+    @model_validator(mode="after")
+    def _endpoints_requeridos(self) -> "Config":
+        missing = REQUIRED_ENDPOINTS - set(self.endpoints)
+        if missing:
+            raise ValueError(
+                f"config.yaml: faltan endpoints requeridos: {sorted(missing)}. "
+                f"Requeridos: {sorted(REQUIRED_ENDPOINTS)}"
+            )
+        return self
 
 
 class Tarea(BaseModel):

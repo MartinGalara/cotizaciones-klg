@@ -33,11 +33,16 @@ def main(argv: list[str] | None = None) -> int:
 
     for doc in docs:
         try:
-            shutil.copy2(doc, dest / "docs-originales" / doc.name)
+            # Flatten subdir path -> "subdir_name.ext" para evitar colisiones
+            # entre archivos con mismo nombre en distintas subcarpetas del inbox.
+            rel = doc.relative_to(args.inbox)
+            flat_name = "_".join(rel.parts)
+            flat_stem = "_".join(rel.with_suffix("").parts)
+            shutil.copy2(doc, dest / "docs-originales" / flat_name)
             normalized = parse_document(doc)
-            out = dest / "docs-normalizados" / f"{doc.stem}.md"
+            out = dest / "docs-normalizados" / f"{flat_stem}.md"
             out.write_text(normalized, encoding="utf-8")
-            print(f"OK: {doc.name} -> {out.name}")
+            print(f"OK: {rel.as_posix()} -> {out.name}")
         except Exception as e:
             print(f"ERROR procesando {doc.name}: {e}", file=sys.stderr)
             return 1

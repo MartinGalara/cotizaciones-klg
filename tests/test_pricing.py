@@ -21,9 +21,9 @@ def _cfg():
         costo_klg_usd=13.0,
         margen_partner_sugerido=[0.15, 0.20, 0.25],
         viabilidad_margen_min=0.25,
-        endpoints={"ars_dolarapi": "x", "uf_mindicador": "y"},
+        endpoints={"ars_dolarapi": "x", "uf_mindicador": "y", "dolar_mindicador": "z"},
         fx_cache_max_days=7,
-        schema_version=1,
+        schema_version=2,
     )
 
 
@@ -159,3 +159,36 @@ def test_convertir_uf_falta_usd_clp_falla():
     fx = FxSnapshot(ars_blue=None, ars_oficial=None, uf_clp=37000.0, usd_clp=None, fecha="2026-07-20", stale_days=0)
     with pytest.raises(ValueError):
         convertir_a_moneda_original(100.0, "UF", fx)
+
+
+def test_convertir_ars_con_tc_oficial():
+    fx = FxSnapshot(ars_blue=1200.0, ars_oficial=900.0, ars_mep=1050.0, uf_clp=None, usd_clp=None, fecha="2026-07-20", stale_days=0)
+    assert convertir_a_moneda_original(100.0, "ARS", fx, tc="oficial") == pytest.approx(90000.0)
+
+
+def test_convertir_ars_con_tc_mep():
+    fx = FxSnapshot(ars_blue=1200.0, ars_oficial=900.0, ars_mep=1050.0, uf_clp=None, usd_clp=None, fecha="2026-07-20", stale_days=0)
+    assert convertir_a_moneda_original(100.0, "ARS", fx, tc="mep") == pytest.approx(105000.0)
+
+
+def test_convertir_ars_con_tc_default_es_blue():
+    fx = FxSnapshot(ars_blue=1200.0, ars_oficial=900.0, ars_mep=1050.0, uf_clp=None, usd_clp=None, fecha="2026-07-20", stale_days=0)
+    assert convertir_a_moneda_original(100.0, "ARS", fx) == pytest.approx(120000.0)
+
+
+def test_convertir_ars_tc_invalido_falla():
+    fx = FxSnapshot(ars_blue=1200.0, ars_oficial=900.0, ars_mep=1050.0, uf_clp=None, usd_clp=None, fecha="2026-07-20", stale_days=0)
+    with pytest.raises(ValueError, match="Tipo de cambio"):
+        convertir_a_moneda_original(100.0, "ARS", fx, tc="ccl")
+
+
+def test_convertir_ars_mep_sin_valor_falla():
+    fx = FxSnapshot(ars_blue=1200.0, ars_oficial=900.0, ars_mep=None, uf_clp=None, usd_clp=None, fecha="2026-07-20", stale_days=0)
+    with pytest.raises(ValueError, match="MEP"):
+        convertir_a_moneda_original(100.0, "ARS", fx, tc="mep")
+
+
+def test_convertir_ars_oficial_sin_valor_falla():
+    fx = FxSnapshot(ars_blue=1200.0, ars_oficial=None, ars_mep=None, uf_clp=None, usd_clp=None, fecha="2026-07-20", stale_days=0)
+    with pytest.raises(ValueError, match="oficial"):
+        convertir_a_moneda_original(100.0, "ARS", fx, tc="oficial")

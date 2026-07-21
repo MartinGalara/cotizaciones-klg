@@ -17,9 +17,13 @@
 | Horas con IA | {{ "%.0f"|format(totales.horas_con_ia_bajo) }} | {{ "%.0f"|format(totales.horas_con_ia_alto) }} | — |
 | USD KLG al partner | ${{ "%.2f"|format(totales.usd_klg_bajo) }} | ${{ "%.2f"|format(totales.usd_klg_alto) }} | — |
 | Costo interno estimado | ${{ "%.2f"|format(totales.costo_bajo) }} | ${{ "%.2f"|format(totales.costo_alto) }} | — |
-{% if monto_moneda_original_bajo is not none -%}
-| Monto en {{ output.moneda_original }} (a TC blue) | {{ "%.2f"|format(monto_moneda_original_bajo) }} | {{ "%.2f"|format(monto_moneda_original_alto) }} | — |
-{% endif %}
+{% if montos_ars -%}
+{% for tc_nombre, m in montos_ars.items() -%}
+| Monto en ARS a TC {{ tc_nombre }} ({{ "%.0f"|format(m.tc) }}) | {{ "%.2f"|format(m.bajo) }} | {{ "%.2f"|format(m.alto) }} | — |
+{% endfor -%}
+{% elif monto_moneda_original_bajo is not none -%}
+| Monto en {{ output.moneda_original }} | {{ "%.2f"|format(monto_moneda_original_bajo) }} | {{ "%.2f"|format(monto_moneda_original_alto) }} | — |
+{%- endif %}
 
 {% if output.bolsa_total_horas -%}
 ## Comparacion con la bolsa del pliego

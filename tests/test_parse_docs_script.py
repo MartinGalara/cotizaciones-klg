@@ -12,6 +12,33 @@ def _run(cmd, cwd):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
 
 
+def test_parse_docs_flatten_evita_colision_por_nombres_repetidos(tmp_path):
+    """Dos docs con el mismo stem en subcarpetas distintas del inbox no deben pisarse."""
+    inbox = tmp_path / "inbox" / "acme" / "portal"
+    (inbox / "anexo-1").mkdir(parents=True)
+    (inbox / "anexo-2").mkdir(parents=True)
+    shutil.copy(FIX / "sample.md", inbox / "anexo-1" / "req.md")
+    shutil.copy(FIX / "sample.md", inbox / "anexo-2" / "req.md")
+
+    result = _run(
+        [
+            sys.executable, "-m", "scripts.parse_docs",
+            str(inbox),
+            "--cliente", "acme",
+            "--slug", "portal",
+            "--hoy", "2026-07-20",
+            "--out-root", str(tmp_path / "estimaciones"),
+        ],
+        cwd=str(ROOT),
+    )
+    assert result.returncode == 0, result.stderr
+    dest = tmp_path / "estimaciones" / "acme" / "2026-07-20-portal"
+    assert (dest / "docs-originales" / "anexo-1_req.md").exists()
+    assert (dest / "docs-originales" / "anexo-2_req.md").exists()
+    assert (dest / "docs-normalizados" / "anexo-1_req.md").exists()
+    assert (dest / "docs-normalizados" / "anexo-2_req.md").exists()
+
+
 def test_parse_docs_crea_estructura_y_normaliza(tmp_path):
     inbox = tmp_path / "inbox" / "acme" / "portal"
     inbox.mkdir(parents=True)

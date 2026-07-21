@@ -1,0 +1,118 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _sample_agent_output():
+    return {
+        "schema_version": 1,
+        "cliente": "acme",
+        "moneda_original": "ARS",
+        "resumen_ejecutivo": "Portal de clientes con auth, dashboards y reportes.",
+        "modulos": [
+            {
+                "nombre": "Autenticacion",
+                "tareas": [
+                    {"desc": "Login SSO", "perfil": "backend-sr", "horas_bajo": 20, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "boilerplate"},
+                    {"desc": "RBAC", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": ""},
+                ],
+            },
+            {
+                "nombre": "Dashboards",
+                "tareas": [
+                    {"desc": "Widgets", "perfil": "frontend-ssr", "horas_bajo": 40, "horas_alto": 80, "ai_agilizable_pct": 40, "ai_notas": "scaffolding con IA"},
+                ],
+            },
+        ],
+        "supuestos": ["Se asume infra AWS provista"],
+        "riesgos": ["Integracion con AD legacy"],
+        "viabilidad": {"veredicto": "viable", "razones": "modulos estandar", "sugerencias": ""},
+    }
+
+
+def _sample_fx_cache():
+    return {
+        "fecha": "2026-07-20",
+        "ars_blue": 1200.0,
+        "ars_oficial": 900.0,
+        "uf_clp": 37000.0,
+        "usd_clp": 950.0,
+    }
+
+
+def test_render_genera_dos_archivos(tmp_path):
+    est = tmp_path / "estimaciones" / "acme" / "2026-07-20-portal"
+    est.mkdir(parents=True)
+    (est / "agent-output.json").write_text(json.dumps(_sample_agent_output()), encoding="utf-8")
+
+    cat = tmp_path / "catalogo"
+    cat.mkdir()
+    (cat / "config.yaml").write_text(
+        (ROOT / "catalogo" / "config.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (cat / "fx-cache.json").write_text(json.dumps(_sample_fx_cache()), encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "scripts.render_outputs",
+            str(est),
+            "--hoy", "2026-07-20",
+            "--config", str(cat / "config.yaml"),
+            "--catalogo-dir", str(cat),
+            "--templates-dir", str(ROOT / "templates"),
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+    externo = (est / "estimacion-externa.md").read_text(encoding="utf-8")
+    interno = (est / "estimacion-interna.md").read_text(encoding="utf-8")
+
+    assert "Autenticacion" in externo
+    assert "Login SSO" in externo
+    assert "Horas" in externo
+    assert "76" in externo
+    assert "144" in externo
+
+    assert "USD KLG" in interno
+    assert "Ahorro por IA" in interno
+    assert "Viabilidad" in interno
+    assert "1200" in interno or "ARS" in interno
+    assert "1520" in interno
+    assert "2880" in interno
+
+
+def test_render_falla_si_agent_output_malformado(tmp_path):
+    est = tmp_path / "estimaciones" / "acme" / "2026-07-20-portal"
+    est.mkdir(parents=True)
+    (est / "agent-output.json").write_text('{"cliente": "x"}', encoding="utf-8")
+
+    cat = tmp_path / "catalogo"
+    cat.mkdir()
+    (cat / "config.yaml").write_text(
+        (ROOT / "catalogo" / "config.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (cat / "fx-cache.json").write_text(json.dumps(_sample_fx_cache()), encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "scripts.render_outputs",
+            str(est),
+            "--hoy", "2026-07-20",
+            "--config", str(cat / "config.yaml"),
+            "--catalogo-dir", str(cat),
+            "--templates-dir", str(ROOT / "templates"),
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1

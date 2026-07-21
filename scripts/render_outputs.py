@@ -1,0 +1,92 @@
+"""Renderiza los dos entregables (externo e interno) desde agent-output.json."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+from scripts.lib.fx import load_cached_fx
+from scripts.lib.pricing import (
+    FxSnapshot,
+    calcular_totales,
+    convertir_a_moneda_original,
+)
+from scripts.lib.schema import load_config, parse_agent_output
+
+
+def _fx_from_cache(cache_path: Path) -> FxSnapshot:
+    data = load_cached_fx(cache_path)
+    if not data:
+        raise RuntimeError(f"Sin cache FX en {cache_path}. Corre fetch_fx primero.")
+    return FxSnapshot(
+        ars_blue=data.get("ars_blue"),
+        ars_oficial=data.get("ars_oficial"),
+        uf_clp=data.get("uf_clp"),
+        usd_clp=data.get("usd_clp"),
+        fecha=data["fecha"],
+        stale_days=0,
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("estimacion_dir", type=Path)
+    ap.add_argument("--hoy", required=True)
+    ap.add_argument("--config", type=Path, default=Path("catalogo/config.yaml"))
+    ap.add_argument("--catalogo-dir", type=Path, default=Path("catalogo"))
+    ap.add_argument("--templates-dir", type=Path, default=Path("templates"))
+    args = ap.parse_args(argv)
+
+    est = args.estimacion_dir
+    agent_json = est / "agent-output.json"
+    if not agent_json.exists():
+        print(f"ERROR: no existe {agent_json}", file=sys.stderr)
+        return 1
+
+    try:
+        cfg = load_config(args.config)
+        raw = json.loads(agent_json.read_text(encoding="utf-8"))
+        output = parse_agent_output(raw)
+        fx = _fx_from_cache(args.catalogo_dir / "fx-cache.json")
+        totales = calcular_totales(output, cfg)
+
+        if output.moneda_original == "USD":
+            m_bajo = None
+            m_alto = None
+        else:
+            m_bajo = convertir_a_moneda_original(totales.usd_klg_bajo, output.moneda_original, fx)
+            m_alto = convertir_a_moneda_original(totales.usd_klg_alto, output.moneda_original, fx)
+    except Exception as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+
+    env = Environment(
+        loader=FileSystemLoader(str(args.templates_dir)),
+        undefined=StrictUndefined,
+        trim_blocks=False,
+        lstrip_blocks=False,
+    )
+    ctx = dict(
+        output=output,
+        totales=totales,
+        fx=fx,
+        hoy=args.hoy,
+        monto_moneda_original_bajo=m_bajo,
+        monto_moneda_original_alto=m_alto,
+    )
+    externo = env.get_template("output-externo.md.j2").render(**ctx)
+    interno = env.get_template("output-interno.md.j2").render(**ctx)
+
+    (est / "estimacion-externa.md").write_text(externo, encoding="utf-8")
+    (est / "estimacion-interna.md").write_text(interno, encoding="utf-8")
+
+    print(f"OK: externo -> {est / 'estimacion-externa.md'}")
+    print(f"OK: interno -> {est / 'estimacion-interna.md'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

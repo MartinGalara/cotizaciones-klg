@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pdfplumber
 from docx import Document
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 from openpyxl import load_workbook
 
 
@@ -72,30 +74,52 @@ def _parse_pdf(path: Path) -> str:
     return "\n".join(texts)
 
 
+def _iter_block_items(doc: Document):
+    body = doc.element.body
+    for child in body.iterchildren():
+        if child.tag.endswith("}p"):
+            yield Paragraph(child, doc)
+        elif child.tag.endswith("}tbl"):
+            yield Table(child, doc)
+
+
 def _parse_docx(path: Path) -> str:
     try:
         doc = Document(str(path))
     except Exception as e:
         raise CorruptDocumentError(f"DOCX corrupto: {path.name}: {e}") from e
-    lines: list[str] = []
-    for p in doc.paragraphs:
-        text = p.text.strip()
-        if not text:
-            continue
-        style = (p.style.name or "").lower()
-        if style.startswith("heading 1"):
-            lines.append(f"# {text}")
-        elif style.startswith("heading 2"):
-            lines.append(f"## {text}")
-        elif style.startswith("heading 3"):
-            lines.append(f"### {text}")
-        elif "list" in style:
-            lines.append(f"- {text}")
-        else:
-            lines.append(text)
-    if not lines:
+    chunks: list[str] = []
+    for block in _iter_block_items(doc):
+        if isinstance(block, Paragraph):
+            text = block.text.strip()
+            if not text:
+                continue
+            style = (block.style.name or "").lower()
+            if style.startswith("heading 1"):
+                chunks.append(f"# {text}")
+            elif style.startswith("heading 2"):
+                chunks.append(f"## {text}")
+            elif style.startswith("heading 3"):
+                chunks.append(f"### {text}")
+            elif "list" in style:
+                chunks.append(f"- {text}")
+            else:
+                chunks.append(text)
+        else:  # Table
+            rows = [
+                [cell.text.strip().replace("\n", " ") for cell in row.cells]
+                for row in block.rows
+            ]
+            if not rows:
+                continue
+            header = rows[0]
+            chunks.append("| " + " | ".join(header) + " |")
+            chunks.append("| " + " | ".join(["---"] * len(header)) + " |")
+            for row in rows[1:]:
+                chunks.append("| " + " | ".join(row) + " |")
+    if not chunks:
         raise EmptyDocumentError(f"DOCX sin texto: {path.name}")
-    return "\n\n".join(lines) + "\n"
+    return "\n\n".join(chunks) + "\n"
 
 
 def _parse_xlsx(path: Path) -> str:

@@ -1,4 +1,4 @@
-﻿# Capability: aprender-de-correcciones
+# Capability: aprender-de-correcciones
 
 ## Purpose
 

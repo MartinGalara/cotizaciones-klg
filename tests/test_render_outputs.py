@@ -116,3 +116,68 @@ def test_render_falla_si_agent_output_malformado(tmp_path):
         text=True,
     )
     assert result.returncode == 1
+
+
+def test_render_marca_staleness_en_interno_cuando_cache_es_vieja(tmp_path):
+    est = tmp_path / "estimaciones" / "acme" / "2026-07-25-portal"
+    est.mkdir(parents=True)
+    (est / "agent-output.json").write_text(json.dumps(_sample_agent_output()), encoding="utf-8")
+
+    cat = tmp_path / "catalogo"
+    cat.mkdir()
+    (cat / "config.yaml").write_text(
+        (ROOT / "catalogo" / "config.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    # Cache 5 dias vieja
+    stale = dict(_sample_fx_cache())
+    stale["fecha"] = "2026-07-20"
+    (cat / "fx-cache.json").write_text(json.dumps(stale), encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "scripts.render_outputs",
+            str(est),
+            "--hoy", "2026-07-25",
+            "--config", str(cat / "config.yaml"),
+            "--catalogo-dir", str(cat),
+            "--templates-dir", str(ROOT / "templates"),
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    interno = (est / "estimacion-interna.md").read_text(encoding="utf-8")
+    assert "5 dias de antiguedad" in interno
+
+
+def test_render_aborta_cuando_cache_excede_max_days(tmp_path):
+    est = tmp_path / "estimaciones" / "acme" / "2026-07-25-portal"
+    est.mkdir(parents=True)
+    (est / "agent-output.json").write_text(json.dumps(_sample_agent_output()), encoding="utf-8")
+
+    cat = tmp_path / "catalogo"
+    cat.mkdir()
+    (cat / "config.yaml").write_text(
+        (ROOT / "catalogo" / "config.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    stale = dict(_sample_fx_cache())
+    stale["fecha"] = "2026-06-01"  # ~54 dias
+    (cat / "fx-cache.json").write_text(json.dumps(stale), encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "scripts.render_outputs",
+            str(est),
+            "--hoy", "2026-07-25",
+            "--config", str(cat / "config.yaml"),
+            "--catalogo-dir", str(cat),
+            "--templates-dir", str(ROOT / "templates"),
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1

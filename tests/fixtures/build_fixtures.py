@@ -28,6 +28,14 @@ def build_docx():
     doc.add_heading("Modulos", level=2)
     doc.add_paragraph("Auth", style="List Bullet")
     doc.add_paragraph("Reportes", style="List Bullet")
+    doc.add_heading("Requerimientos", level=2)
+    table = doc.add_table(rows=3, cols=2)
+    table.rows[0].cells[0].text = "ID"
+    table.rows[0].cells[1].text = "Descripcion"
+    table.rows[1].cells[0].text = "R1"
+    table.rows[1].cells[1].text = "Login MFA"
+    table.rows[2].cells[0].text = "R2"
+    table.rows[2].cells[1].text = "Export CSV"
     doc.save(str(path))
 
 

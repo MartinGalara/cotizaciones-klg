@@ -8,7 +8,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-from scripts.lib.fx import load_cached_fx
+from scripts.lib.fx import _days_between, load_cached_fx
 from scripts.lib.pricing import (
     FxSnapshot,
     calcular_totales,
@@ -17,17 +17,23 @@ from scripts.lib.pricing import (
 from scripts.lib.schema import load_config, parse_agent_output
 
 
-def _fx_from_cache(cache_path: Path) -> FxSnapshot:
+def _fx_from_cache(cache_path: Path, today: str, max_days: int) -> FxSnapshot:
     data = load_cached_fx(cache_path)
     if not data:
         raise RuntimeError(f"Sin cache FX en {cache_path}. Corre fetch_fx primero.")
+    age = _days_between(data["fecha"], today)
+    if age > max_days:
+        raise RuntimeError(
+            f"Cache FX vencida: {age} dias de antiguedad (maximo {max_days}). "
+            "Corre fetch_fx primero."
+        )
     return FxSnapshot(
         ars_blue=data.get("ars_blue"),
         ars_oficial=data.get("ars_oficial"),
         uf_clp=data.get("uf_clp"),
         usd_clp=data.get("usd_clp"),
         fecha=data["fecha"],
-        stale_days=0,
+        stale_days=age,
     )
 
 
@@ -50,7 +56,9 @@ def main(argv: list[str] | None = None) -> int:
         cfg = load_config(args.config)
         raw = json.loads(agent_json.read_text(encoding="utf-8"))
         output = parse_agent_output(raw)
-        fx = _fx_from_cache(args.catalogo_dir / "fx-cache.json")
+        fx = _fx_from_cache(
+            args.catalogo_dir / "fx-cache.json", args.hoy, cfg.fx_cache_max_days
+        )
         totales = calcular_totales(output, cfg)
 
         if output.moneda_original == "USD":

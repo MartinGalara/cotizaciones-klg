@@ -1,4 +1,4 @@
-﻿# Capability: calcular-precio
+# Capability: calcular-precio
 
 ## Purpose
 

@@ -1,4 +1,4 @@
-﻿# Capability: renderizar-entregables
+# Capability: renderizar-entregables
 
 ## Purpose
 

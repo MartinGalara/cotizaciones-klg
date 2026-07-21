@@ -37,6 +37,13 @@ def test_parse_docx_extrae_headings_y_bullets():
     assert "Reportes" in out
 
 
+def test_parse_docx_extrae_tablas():
+    out = parse_document(FIX / "sample.docx")
+    assert "| ID | Descripcion |" in out
+    assert "| R1 | Login MFA |" in out
+    assert "| R2 | Export CSV |" in out
+
+
 def test_parse_xlsx_convierte_a_tabla_markdown():
     out = parse_document(FIX / "sample.xlsx")
     assert "Requerimientos" in out

@@ -16,7 +16,7 @@ _Distribucion propuesta sobre la bolsa fija de **{{ "%.0f"|format(output.bolsa_t
 |--------|-------|--------------------|
 {% for tm in totales.por_modulo -%}
 | {{ tm.nombre }} | {{ "%.0f"|format(tm.compromiso_horas) }} | {{ tm.perfiles|join(", ") }} |
-{% endfor %}
+{% endfor -%}
 | **Total** | **{{ "%.0f"|format(totales.por_modulo|sum(attribute="compromiso_horas")) }}** | |
 
 ## Alcance por modulo

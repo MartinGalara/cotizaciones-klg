@@ -1,0 +1,37 @@
+# Estimacion — {{ output.cliente }}
+
+**Fecha:** {{ hoy }}
+**Resumen:** {{ output.resumen_ejecutivo }}
+
+## Desglose de esfuerzo
+
+Rango de horas hombre por modulo y tarea:
+
+{% for modulo in output.modulos %}
+### {{ modulo.nombre }}
+
+| Tarea | Perfil | Horas (bajo) | Horas (alto) |
+|-------|--------|--------------|--------------|
+{% for t in modulo.tareas -%}
+| {{ t.desc }} | {{ t.perfil }} | {{ "%.0f"|format(t.horas_bajo) }} | {{ "%.0f"|format(t.horas_alto) }} |
+{% endfor %}
+{% endfor %}
+
+## Totales
+
+| | Horas |
+|---|---|
+| Rango bajo | {{ "%.0f"|format(totales.horas_bajo) }} |
+| Rango alto | {{ "%.0f"|format(totales.horas_alto) }} |
+
+## Supuestos
+
+{% for s in output.supuestos -%}
+- {{ s }}
+{% endfor %}
+
+## Riesgos
+
+{% for r in output.riesgos -%}
+- {{ r }}
+{% endfor %}

@@ -1,0 +1,64 @@
+# Estimacion interna KLG — {{ output.cliente }}
+
+**Fecha:** {{ hoy }}
+**Moneda original de la licitacion:** {{ output.moneda_original }}
+**Tipo de cambio usado:** {{ fx.fecha }}{% if fx.stale_days > 0 %} (⚠ {{ fx.stale_days }} dias de antiguedad){% endif %}
+
+## Resumen ejecutivo
+
+{{ output.resumen_ejecutivo }}
+
+## Totales
+
+| Concepto | Bajo | Alto |
+|---|---|---|
+| Horas hombre | {{ "%.0f"|format(totales.horas_bajo) }} | {{ "%.0f"|format(totales.horas_alto) }} |
+| Horas con IA | {{ "%.0f"|format(totales.horas_con_ia_bajo) }} | {{ "%.0f"|format(totales.horas_con_ia_alto) }} |
+| USD KLG al partner | ${{ "%.2f"|format(totales.usd_klg_bajo) }} | ${{ "%.2f"|format(totales.usd_klg_alto) }} |
+| Costo interno estimado | ${{ "%.2f"|format(totales.costo_bajo) }} | ${{ "%.2f"|format(totales.costo_alto) }} |
+{% if monto_moneda_original_bajo is not none %}
+| Monto en {{ output.moneda_original }} | {{ "%.2f"|format(monto_moneda_original_bajo) }} | {{ "%.2f"|format(monto_moneda_original_alto) }} |
+{% endif %}
+
+## Ahorro por IA (tareas agilizables)
+
+{% for m in output.modulos -%}
+{% for t in m.tareas -%}
+{% if t.ai_agilizable_pct > 0 -%}
+- **{{ m.nombre }} / {{ t.desc }}**: {{ t.ai_agilizable_pct }}% agilizable — {{ t.ai_notas }}
+{% endif -%}
+{% endfor -%}
+{% endfor %}
+
+Reduccion total estimada: **{{ "%.0f"|format(totales.horas_bajo - totales.horas_con_ia_bajo) }}h** (bajo) / **{{ "%.0f"|format(totales.horas_alto - totales.horas_con_ia_alto) }}h** (alto).
+
+## Sugerencias de precio al partner
+
+Rangos en USD sobre el precio base KLG:
+
+| Margen | USD bajo | USD alto |
+|---|---|---|
+{% for s in totales.sugerencias_partner -%}
+| +{{ (s.margen_pct * 100)|int }}% | ${{ "%.2f"|format(s.usd_final_bajo) }} | ${{ "%.2f"|format(s.usd_final_alto) }} |
+{% endfor %}
+
+## Viabilidad
+
+- **Numerica (rate vs costo):** {{ totales.viabilidad_numerica }}
+- **Cualitativa (subagent):** {{ output.viabilidad.veredicto }}
+  - Razones: {{ output.viabilidad.razones }}
+  {% if output.viabilidad.sugerencias %}
+  - Sugerencias: {{ output.viabilidad.sugerencias }}
+  {% endif %}
+
+## Supuestos
+
+{% for s in output.supuestos -%}
+- {{ s }}
+{% endfor %}
+
+## Riesgos
+
+{% for r in output.riesgos -%}
+- {{ r }}
+{% endfor %}

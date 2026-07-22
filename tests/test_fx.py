@@ -20,7 +20,7 @@ def _cfg():
             "dolar_mindicador": "https://mindicador.cl/api/dolar",
         },
         fx_cache_max_days=7,
-        schema_version=2,
+        schema_version=3,
     )
 
 

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "cliente": "gobierno-bsas",
+  "moneda_original": "ARS",
+  "resumen_ejecutivo": "Licitación del GCABA para un servicio de mantenimiento correctivo, preventivo, evolutivo y actualización tecnológica del Módulo de Gestión de Participantes (GP), bajo modalidad de bolsa de horas fija de 5.760 horas a lo largo de 12 meses, a un valor unitario de ARS 55.000/hora fijado por el pliego. El pliego exige un equipo mínimo obligatorio de dedicación exclusiva full-time (1 Desarrollador Sr, 1 Desarrollador Ssr, 1 Líder Técnico), lo que coincide matemáticamente con las 5.760 horas anuales (3 FTE x 160h/mes x 12 meses). No hay entregables discretos sino un servicio continuo de soporte con SLA estrictos (incidentes críticos 24x7x365, 30 minutos de respuesta) sobre un ecosistema .NET 8/Blazor/EF Core/MariaDB fuertemente integrado con SADE, TAD, EE, GEDO y sistemas externos (DO, SSIT, SIPSA).",
+  "modulos": [
+    {
+      "nombre": "Mantenimiento Correctivo (incidencias y consultas)",
+      "tareas": [
+        {
+          "desc": "Atención y resolución de incidentes críticos bajo SLA 24x7x365 (respuesta 30 min, resolución 8h hábiles)",
+          "perfil": "backend-sr",
+          "horas_bajo": 400,
+          "horas_alto": 550,
+          "ai_agilizable_pct": 5,
+          "ai_notas": "Diagnóstico y resolución en producción requiere criterio humano inmediato; IA solo asiste en búsqueda de logs/errores conocidos."
+        },
+        {
+          "desc": "Atención y resolución de incidentes no críticos y consultas técnicas vía mesa de tickets",
+          "perfil": "backend-ssr",
+          "horas_bajo": 700,
+          "horas_alto": 900,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Triage, clasificación y borradores de respuesta a consultas recurrentes son agilizables con IA; la corrección de código sigue siendo manual."
+        },
+        {
+          "desc": "Diagnóstico de performance, análisis de causa raíz y revisión de logs",
+          "perfil": "backend-sr",
+          "horas_bajo": 150,
+          "horas_alto": 250,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "IA puede ayudar a correlacionar logs y sugerir hipótesis, pero la validación de causa raíz requiere conocimiento del dominio SADE."
+        }
+      ]
+    },
+    {
+      "nombre": "Mantenimiento Preventivo",
+      "tareas": [
+        {
+          "desc": "Monitoreo continuo del estado del Módulo GP y detección proactiva de degradaciones",
+          "perfil": "devops",
+          "horas_bajo": 200,
+          "horas_alto": 300,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Configuración de dashboards y alertas es parcialmente scaffoldeable; el análisis de tendencias requiere criterio humano."
+        },
+        {
+          "desc": "Actualizaciones periódicas de componentes conforme estándares ASI para prevenir incidencias futuras",
+          "perfil": "backend-sr",
+          "horas_bajo": 200,
+          "horas_alto": 300,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Aplicación de parches y checklist de cumplimiento son parcialmente automatizables; el testeo de impacto es manual."
+        }
+      ]
+    },
+    {
+      "nombre": "Mantenimiento Evolutivo",
+      "tareas": [
+        {
+          "desc": "Relevamiento y análisis funcional/técnico de requerimientos evolutivos (nuevas funcionalidades, integraciones)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 200,
+          "horas_alto": 300,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Redacción de especificaciones asistida por IA; el relevamiento con stakeholders del GCABA es presencial/manual."
+        },
+        {
+          "desc": "Desarrollo de mejoras y nuevas funcionalidades sobre .NET 8/Blazor/EF Core (GP Web, GP Administración)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 900,
+          "horas_alto": 1200,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Boilerplate de componentes Blazor, formularios CRUD y validaciones son agilizables; lógica de negocio de tratas/perfiles/reglas es custom."
+        },
+        {
+          "desc": "Diseño e implementación de integraciones con ecosistema SADE (TAD, EE, GEDO) y sistemas externos (DO, SSIT, SIPSA) vía Pasarela/ESB",
+          "perfil": "backend-sr",
+          "horas_bajo": 300,
+          "horas_alto": 450,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Integraciones custom sobre ESB con esquema de reintentos propio; baja documentación pública, requiere trabajo manual y validación con el organismo."
+        },
+        {
+          "desc": "Pruebas de aceptación, testing de integración y QA de funcionalidades evolutivas",
+          "perfil": "qa",
+          "horas_bajo": 200,
+          "horas_alto": 300,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Generación de casos de prueba asistida por IA; ejecución y validación funcional con el organismo contratante es manual."
+        }
+      ]
+    },
+    {
+      "nombre": "Actualización Tecnológica",
+      "tareas": [
+        {
+          "desc": "Planificación y ejecución de migraciones/upgrades de frameworks y librerías (.NET, Blazor, EF Core, MariaDB)",
+          "perfil": "backend-sr",
+          "horas_bajo": 250,
+          "horas_alto": 350,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "IA acelera detección de breaking changes y sugerencias de migración; validación de compatibilidad es manual."
+        },
+        {
+          "desc": "Pruebas de regresión y validación técnica/funcional posteriores a cada actualización",
+          "perfil": "qa",
+          "horas_bajo": 100,
+          "horas_alto": 180,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Generación de suites de regresión automatizadas es altamente agilizable con IA."
+        },
+        {
+          "desc": "Monitoreo de vulnerabilidades y gestión de obsolescencia tecnológica",
+          "perfil": "devops",
+          "horas_bajo": 80,
+          "horas_alto": 150,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Escaneo de dependencias y reportes de vulnerabilidades son automatizables; la remediación puede requerir criterio manual."
+        }
+      ]
+    },
+    {
+      "nombre": "Gestión, Documentación y Transferencia de Conocimiento",
+      "tareas": [
+        {
+          "desc": "Coordinación de proyecto, reuniones de seguimiento, informes mensuales de avance y consumo de horas",
+          "perfil": "pm",
+          "horas_bajo": 300,
+          "horas_alto": 400,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Generación de borradores de informes mensuales y minutas es agilizable con IA; la coordinación humana con el organismo no lo es."
+        },
+        {
+          "desc": "Documentación técnica y funcional continua (arquitectura, casos de uso, manuales de usuario/mantenedor, diagramas ER)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 200,
+          "horas_alto": 300,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Documentación técnica estructurada a partir de código y specs es altamente agilizable con IA."
+        },
+        {
+          "desc": "Capacitación técnica y transferencia de conocimiento continua al equipo del GCABA (código, despliegue, configuración, resolución de incidencias)",
+          "perfil": "backend-sr",
+          "horas_bajo": 100,
+          "horas_alto": 180,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Material de capacitación puede prepararse con asistencia de IA, pero el dictado y validación de competencias es presencial/manual."
+        }
+      ]
+    },
+    {
+      "nombre": "Liderazgo Técnico y Arquitectura",
+      "tareas": [
+        {
+          "desc": "Definición de lineamientos de arquitectura, revisión de código y buenas prácticas de desarrollo",
+          "perfil": "backend-sr",
+          "horas_bajo": 300,
+          "horas_alto": 400,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "IA puede asistir en linters y sugerencias de refactor; las decisiones arquitecturales requieren criterio senior."
+        },
+        {
+          "desc": "Supervisión de tareas de mantenimiento, planificación de plan de trabajo (mantenimiento y evolutivos) y priorización Kanban",
+          "perfil": "backend-sr",
+          "horas_bajo": 200,
+          "horas_alto": 300,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Priorización y tableros pueden asistirse con IA; la decisión final de priorización es del líder técnico."
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "La bolsa de horas de 5.760 h anuales coincide con la dedicación full-time exclusiva del equipo mínimo obligatorio (1 Dev Sr + 1 Dev Ssr + 1 Líder Técnico) durante 12 meses (3 FTE x 160h/mes x 12 meses); se asume que KLG cubre exactamente esta dotación mínima sin recursos adicionales.",
+    "El valor unitario de ARS 55.000/hora y el monto total (ARS 316.800.000) están fijados por el propio pliego y no son negociables por el oferente; no se contemplan ajustes por inflación durante los 12 meses del contrato.",
+    "Se asume distribución aproximada del esfuerzo entre correctivo (~30%), preventivo (~10%), evolutivo (~35%), actualización tecnológica (~10%) y gestión/documentación/liderazgo (~15%), ya que el pliego no detalla proporciones exactas entre tipos de mantenimiento.",
+    "Se asume que la disponibilidad 24x7x365 para incidentes críticos y puesta en producción se cubre con guardias rotativas dentro del mismo equipo de 3 personas, sin recursos adicionales de guardia contemplados aparte de la bolsa de horas.",
+    "Se asume prestación 100% remota/virtual (habilitada por el Art. 9°), sin costos de traslado ni presencialidad obligatoria sostenida en oficinas del GCABA.",
+    "Se asume que el equipo de KLG ya cuenta con expertise en .NET 8, Blazor WebAssembly/Server, EF Core y MariaDB, sin curva de aprendizaje adicional relevante en el stack base.",
+    "No se incluye en esta estimación el costo de licencias de software, infraestructura ni conectividad, que según el pliego corren por cuenta exclusiva del adjudicatario.",
+    "Se asume que KLG participa como subcontratista/partner técnico de un oferente/adjudicatario que presenta la oferta económica formal ante el GCABA."
+  ],
+  "riesgos": [
+    "SLA muy estrictos (30 minutos de respuesta a incidentes críticos, 24x7x365) exigen guardia permanente; si la carga real de incidentes críticos supera lo previsto, el equipo mínimo de 3 personas podría no alcanzar sin incurrir en horas extra no compensadas.",
+    "Las integraciones con el ecosistema SADE (TAD, EE, GEDO, Pasarela/ESB) y sistemas externos (DO, SSIT, SIPSA) tienen baja documentación pública disponible; alto riesgo de subestimación de esfuerzo en evolutivos que toquen estas integraciones.",
+    "Dedicación exclusiva y full-time del equipo asignado limita la flexibilidad de KLG para reasignar esos recursos a otros proyectos durante los 12 meses, generando costo de oportunidad.",
+    "El pliego exige transferencia de conocimiento continua y activa hacia el personal del GCABA, orientada a lograr su independencia; esto podría reducir la probabilidad de renovación del contrato a mediano plazo.",
+    "Contrato en pesos argentinos (ARS) a precio fijo por 12 meses sin cláusula de ajuste explícita identificada en el pliego revisado; expone a KLG/partner a riesgo cambiario e inflacionario sobre el período.",
+    "Penalidades contractuales bajo Ley 2.095 y Decreto 129/23 por incumplimiento de SLA o de la transferencia de conocimiento, con posibilidad de no certificación de horas o tickets no conformes.",
+    "El pliego no fija consumo mínimo ni máximo mensual de horas, lo que puede generar picos de demanda no lineales durante el año que compliquen la planificación de capacidad del equipo."
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "El valor unitario definido por el pliego (ARS 55.000/hora) equivale, a tipo de cambio oficial/blue vigente, a un rango aproximado de USD 36-37/hora, sensiblemente por encima del rate estándar de KLG al partner (USD 20/h) y muy por encima del costo interno (USD 13/h), lo que en principio deja margen atractivo. Sin embargo, la naturaleza de bolsa de horas fija con dedicación exclusiva full-time, los SLA 24x7x365 para incidentes críticos, y la exigencia de integraciones complejas y poco documentadas contra el ecosistema SADE introducen riesgo operativo real de sobreconsumo de horas no cubierto por el precio fijo del pliego. La viabilidad depende fuertemente de la estructura comercial con el partner que presenta la oferta y de la disciplina en la gestión de guardias/SLA.",
+    "sugerencias": "Validar con el partner la estructura de reparto de margen antes de confirmar participación; negociar internamente un colchón de horas de guardia fuera de la bolsa fija o un esquema de rotación que minimice el costo de disponibilidad 24x7; profundizar el relevamiento técnico de las integraciones SADE/ESB durante la etapa de oferta para reducir el riesgo de subestimación en evolutivos."
+  }
+}

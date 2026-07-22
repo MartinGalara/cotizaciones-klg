@@ -8,6 +8,13 @@ margen_partner_sugerido: [0.15, 0.20, 0.25]
 # Margen minimo (rate - costo) / rate para considerar la licitacion viable
 viabilidad_margen_min: 0.25
 
+# Reservas sobre el precio total al cliente (cuando el pliego fija monto o KLG propone uno).
+# Se usan en el analisis descendente de viabilidad:
+#   precio_total - impuestos - partner = KLG neto
+# Si la suma llega a 100% o mas, el config falla al cargar.
+impuestos_reserva_pct: 0.20   # IVA + IIBB (aprox del total facturado)
+partner_reserva_pct: 0.30     # margen tipico del partner sobre el total facturado
+
 # Endpoints de FX
 endpoints:
   ars_dolarapi: "https://dolarapi.com/v1/dolares"
@@ -18,4 +25,4 @@ endpoints:
 fx_cache_max_days: 7
 
 # Version del schema del agent-output (para migraciones futuras)
-schema_version: 2
+schema_version: 3

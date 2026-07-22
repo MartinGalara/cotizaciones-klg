@@ -26,11 +26,12 @@ Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema
 
 ```json
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "cliente": "<slug>",
   "moneda_original": "USD | ARS | UF",
   "modelo_comercial": "proyecto | bolsa-de-horas | staff-augmentation",
   "bolsa_total_horas": null,
+  "precio_total_pliego": null,
   "resumen_ejecutivo": "<2-4 oraciones>",
   "modulos": [
     {
@@ -68,6 +69,7 @@ Restricciones del schema:
 - `modelo_comercial` solo puede ser `proyecto`, `bolsa-de-horas` o `staff-augmentation`.
 - `compromiso_horas` (a nivel modulo) es opcional; si lo omitis el pipeline usa `horas_bajo` (conservador).
 - `bolsa_total_horas` es opcional; solo aplica cuando el pliego fija horas totales.
+- `precio_total_pliego` es opcional; setealo con el monto total que el cliente pagara (en la moneda original) cuando el pliego lo fije, o cuando conozcas el precio propuesto por el partner. Habilita el analisis descendente de viabilidad.
 
 # Detectar `modelo_comercial`
 
@@ -106,7 +108,7 @@ Split obligatorio en dos listas cada uno:
 1. Leer `contexto.md` primero para entender parametros y catalogo.
 2. Leer todos los `docs-normalizados/*.md`.
 3. Detectar `moneda_original` (ARS si menciona pesos argentinos, UF si menciona unidades de fomento, USD si nada).
-4. Detectar `modelo_comercial` con la regla de arriba. Si es `bolsa-de-horas`, setear `bolsa_total_horas`.
+4. Detectar `modelo_comercial` con la regla de arriba. Si es `bolsa-de-horas`, setear `bolsa_total_horas`. Si el pliego fija un monto total al cliente (moneda × horas fijas, precio maximo, etc.), setear tambien `precio_total_pliego` en esa moneda.
 5. Descomponer en modulos coherentes. Reusar nombres del catalogo cuando aplique.
 6. Por cada modulo, descomponer en tareas de 8-80 h con perfil, `horas_bajo`, `horas_alto`, `ai_agilizable_pct` y `ai_notas`.
 7. Setear `compromiso_horas` por modulo si aplica (bolsa fija o rangos muy amplios).

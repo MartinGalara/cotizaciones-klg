@@ -2,6 +2,7 @@ import pytest
 
 from scripts.lib.pricing import (
     calcular_totales,
+    calcular_viabilidad_reserva,
     convertir_a_moneda_original,
     FxSnapshot,
     TotalesModulo,
@@ -23,7 +24,7 @@ def _cfg():
         viabilidad_margen_min=0.25,
         endpoints={"ars_dolarapi": "x", "uf_mindicador": "y", "dolar_mindicador": "z"},
         fx_cache_max_days=7,
-        schema_version=2,
+        schema_version=3,
     )
 
 
@@ -192,3 +193,88 @@ def test_convertir_ars_oficial_sin_valor_falla():
     fx = FxSnapshot(ars_blue=1200.0, ars_oficial=None, ars_mep=None, uf_clp=None, usd_clp=None, fecha="2026-07-20", stale_days=0)
     with pytest.raises(ValueError, match="oficial"):
         convertir_a_moneda_original(100.0, "ARS", fx, tc="oficial")
+
+
+# ---------------------------------------------------------------------------
+# calcular_viabilidad_reserva
+# ---------------------------------------------------------------------------
+
+
+def _fx_ars_completa():
+    return FxSnapshot(
+        ars_blue=1540.0, ars_oficial=1500.0, ars_mep=1515.0,
+        uf_clp=None, usd_clp=None, fecha="2026-07-21", stale_days=0,
+    )
+
+
+def test_reserva_ars_calcula_klg_neto_correctamente():
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.20, "partner_reserva_pct": 0.30})
+    fx = _fx_ars_completa()
+    # Precio pliego ARS 316.800.000, 20% imp + 30% partner = 50%. KLG neto ARS = 158.400.000.
+    # A TC blue 1540 → USD 102.857,14.
+    r = calcular_viabilidad_reserva(
+        precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=60_000, costo_klg_usd_alto=90_000,
+    )
+    assert r.reserva_impuestos_ars_o_moneda == pytest.approx(63_360_000)
+    assert r.reserva_partner_ars_o_moneda == pytest.approx(95_040_000)
+    assert r.klg_neto_moneda_original == pytest.approx(158_400_000)
+    assert r.klg_neto_usd == pytest.approx(158_400_000 / 1540)
+    assert r.tc_usado == 1540.0
+
+
+def test_reserva_veredicto_viable_cuando_margen_peor_caso_supera_min():
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.20, "partner_reserva_pct": 0.30, "viabilidad_margen_min": 0.25})
+    fx = _fx_ars_completa()
+    # KLG neto USD ~ 102857. Costo alto 60000 → margen = (102857-60000)/102857 = 41,7%.
+    r = calcular_viabilidad_reserva(
+        precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=40_000, costo_klg_usd_alto=60_000,
+    )
+    assert r.veredicto == "viable"
+
+
+def test_reserva_veredicto_ajustado_cuando_peor_caso_no_alcanza_pero_mejor_si():
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.20, "partner_reserva_pct": 0.30, "viabilidad_margen_min": 0.25})
+    fx = _fx_ars_completa()
+    # KLG neto USD ~ 102857.
+    # Con costo_alto=90000: margen peor = 12,5% (< 25%). Con costo_bajo=70000: margen mejor = 32% (> 25%). → ajustado.
+    r = calcular_viabilidad_reserva(
+        precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=70_000, costo_klg_usd_alto=90_000,
+    )
+    assert r.veredicto == "ajustado"
+
+
+def test_reserva_veredicto_no_viable_cuando_ni_mejor_caso_alcanza():
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.20, "partner_reserva_pct": 0.30, "viabilidad_margen_min": 0.25})
+    fx = _fx_ars_completa()
+    # Costo alto = 100000 y bajo = 95000. Margen mejor = (102857-95000)/102857 = 7,6% < 25%.
+    r = calcular_viabilidad_reserva(
+        precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=95_000, costo_klg_usd_alto=100_000,
+    )
+    assert r.veredicto == "no-viable"
+
+
+def test_reserva_usd_no_convierte():
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.20, "partner_reserva_pct": 0.30})
+    fx = FxSnapshot(ars_blue=None, ars_oficial=None, ars_mep=None, uf_clp=None, usd_clp=None, fecha="2026-07-20", stale_days=0)
+    r = calcular_viabilidad_reserva(
+        precio_total=200_000, moneda="USD", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=40_000, costo_klg_usd_alto=60_000,
+    )
+    # 200k - 20% - 30% = 100k USD
+    assert r.klg_neto_usd == pytest.approx(100_000)
+    assert r.tc_usado is None
+
+
+def test_reserva_klg_neto_negativo_falla_viabilidad():
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.60, "partner_reserva_pct": 0.30})
+    fx = _fx_ars_completa()
+    r = calcular_viabilidad_reserva(
+        precio_total=100_000_000, moneda="ARS", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=50_000, costo_klg_usd_alto=60_000,
+    )
+    # 100M ARS - 60% - 30% = 10M ARS KLG neto = ~6493 USD, contra costo 60k → margen negativo.
+    assert r.veredicto == "no-viable"

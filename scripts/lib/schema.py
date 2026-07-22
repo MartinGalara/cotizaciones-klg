@@ -9,7 +9,7 @@ import yaml
 from pydantic import BaseModel, Field, model_validator
 
 
-MAX_SUPPORTED_SCHEMA_VERSION = 2
+MAX_SUPPORTED_SCHEMA_VERSION = 3
 
 REQUIRED_ENDPOINTS = frozenset({"ars_dolarapi", "uf_mindicador", "dolar_mindicador"})
 
@@ -19,6 +19,8 @@ class Config(BaseModel):
     costo_klg_usd: float = Field(gt=0)
     margen_partner_sugerido: list[float] = Field(min_length=1)
     viabilidad_margen_min: float = Field(ge=0, le=1)
+    impuestos_reserva_pct: float = Field(default=0.20, ge=0, le=1)
+    partner_reserva_pct: float = Field(default=0.30, ge=0, le=1)
     endpoints: dict[str, str]
     fx_cache_max_days: int = Field(ge=1)
     schema_version: int = Field(ge=1, le=MAX_SUPPORTED_SCHEMA_VERSION)
@@ -30,6 +32,16 @@ class Config(BaseModel):
             raise ValueError(
                 f"config.yaml: faltan endpoints requeridos: {sorted(missing)}. "
                 f"Requeridos: {sorted(REQUIRED_ENDPOINTS)}"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _reservas_no_superan_100(self) -> "Config":
+        total = self.impuestos_reserva_pct + self.partner_reserva_pct
+        if total >= 1:
+            raise ValueError(
+                f"config.yaml: impuestos_reserva_pct + partner_reserva_pct = {total:.0%} "
+                "deja 0% o menos para KLG. Reducir uno o ambos."
             )
         return self
 
@@ -67,11 +79,12 @@ ModeloComercial = Literal["proyecto", "bolsa-de-horas", "staff-augmentation"]
 
 
 class AgentOutput(BaseModel):
-    schema_version: int = Field(ge=1, le=2)
+    schema_version: int = Field(ge=1, le=MAX_SUPPORTED_SCHEMA_VERSION)
     cliente: str = Field(min_length=1)
     moneda_original: Literal["USD", "ARS", "UF"]
     modelo_comercial: ModeloComercial = "proyecto"
     bolsa_total_horas: float | None = Field(default=None, gt=0)
+    precio_total_pliego: float | None = Field(default=None, gt=0)
     resumen_ejecutivo: str = Field(min_length=1)
     modulos: list[Modulo] = Field(min_length=1)
     supuestos: list[str] = []

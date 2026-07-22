@@ -19,12 +19,14 @@ def _config_yaml_completo() -> str:
         "costo_klg_usd: 13.0\n"
         "margen_partner_sugerido: [0.15, 0.20, 0.25]\n"
         "viabilidad_margen_min: 0.25\n"
+        "impuestos_reserva_pct: 0.20\n"
+        "partner_reserva_pct: 0.30\n"
         "endpoints:\n"
         "  ars_dolarapi: 'https://dolarapi.com/v1/dolares'\n"
         "  uf_mindicador: 'https://mindicador.cl/api/uf'\n"
         "  dolar_mindicador: 'https://mindicador.cl/api/dolar'\n"
         "fx_cache_max_days: 7\n"
-        "schema_version: 2\n"
+        "schema_version: 3\n"
     )
 
 
@@ -60,9 +62,42 @@ def test_load_config_falla_si_falta_endpoint_requerido(tmp_path):
 
 def test_load_config_schema_version_mayor_al_soportado_falla(tmp_path):
     cfg_file = tmp_path / "config.yaml"
-    cfg_file.write_text(_config_yaml_completo().replace("schema_version: 2", "schema_version: 3"), encoding="utf-8")
+    cfg_file.write_text(_config_yaml_completo().replace("schema_version: 3", "schema_version: 4"), encoding="utf-8")
     with pytest.raises(ValidationError):
         load_config(cfg_file)
+
+
+def test_load_config_reservas_que_superan_100_fallan(tmp_path):
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text(
+        _config_yaml_completo()
+        .replace("impuestos_reserva_pct: 0.20", "impuestos_reserva_pct: 0.60")
+        .replace("partner_reserva_pct: 0.30", "partner_reserva_pct: 0.50"),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValidationError, match="deja 0%"):
+        load_config(cfg_file)
+
+
+def test_load_config_reservas_default_20_y_30_cuando_yaml_no_las_incluye(tmp_path):
+    cfg_file = tmp_path / "config.yaml"
+    # YAML sin las nuevas claves — deberian tomar defaults.
+    cfg_file.write_text(
+        "rate_klg_usd: 20.0\n"
+        "costo_klg_usd: 13.0\n"
+        "margen_partner_sugerido: [0.15, 0.20, 0.25]\n"
+        "viabilidad_margen_min: 0.25\n"
+        "endpoints:\n"
+        "  ars_dolarapi: 'x'\n"
+        "  uf_mindicador: 'y'\n"
+        "  dolar_mindicador: 'z'\n"
+        "fx_cache_max_days: 7\n"
+        "schema_version: 3\n",
+        encoding="utf-8",
+    )
+    cfg = load_config(cfg_file)
+    assert cfg.impuestos_reserva_pct == 0.20
+    assert cfg.partner_reserva_pct == 0.30
 
 
 def test_load_config_missing_field_fails(tmp_path):
@@ -295,8 +330,8 @@ def test_parse_agent_output_bolsa_total_horas_negativo_falla():
         parse_agent_output(raw)
 
 
-def test_parse_agent_output_schema_version_mayor_a_2_falla():
-    raw = _minimal_raw(schema_version=3)
+def test_parse_agent_output_schema_version_mayor_al_soportado_falla():
+    raw = _minimal_raw(schema_version=99)
     with pytest.raises(ValidationError):
         parse_agent_output(raw)
 

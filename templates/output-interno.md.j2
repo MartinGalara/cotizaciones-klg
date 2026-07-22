@@ -71,6 +71,29 @@ Rangos en USD sobre el precio base KLG:
 {% endfor %}
 {%- endif %}
 
+{% if totales.viabilidad_reserva -%}
+## Analisis de viabilidad descendente (con reservas)
+
+Del precio al cliente, se reserva un % para impuestos y otro % para el partner. Lo que queda es lo que KLG factura al partner. La viabilidad chequea si eso alcanza a cubrir el costo interno con margen.
+
+| Concepto | Valor |
+|---|---|
+| Precio total al cliente ({{ totales.viabilidad_reserva.moneda_original }}) | {{ "%.2f"|format(totales.viabilidad_reserva.precio_total_moneda_original) }} |
+| Reserva impuestos ({{ (totales.viabilidad_reserva.reserva_impuestos_pct * 100)|round(0)|int }}%) | {{ "%.2f"|format(totales.viabilidad_reserva.reserva_impuestos_ars_o_moneda) }} |
+| Reserva partner ({{ (totales.viabilidad_reserva.reserva_partner_pct * 100)|round(0)|int }}%) | {{ "%.2f"|format(totales.viabilidad_reserva.reserva_partner_ars_o_moneda) }} |
+| **KLG neto ({{ totales.viabilidad_reserva.moneda_original }})** | **{{ "%.2f"|format(totales.viabilidad_reserva.klg_neto_moneda_original) }}** |
+| **KLG neto (USD)** | **${{ "%.2f"|format(totales.viabilidad_reserva.klg_neto_usd) }}** |
+| Costo interno KLG (rango) | ${{ "%.2f"|format(totales.viabilidad_reserva.klg_costo_usd_bajo) }} – ${{ "%.2f"|format(totales.viabilidad_reserva.klg_costo_usd_alto) }} |
+| Margen KLG (peor caso) | {{ (totales.viabilidad_reserva.margen_klg_bajo * 100)|round(1) }}% |
+| Margen KLG (mejor caso) | {{ (totales.viabilidad_reserva.margen_klg_alto * 100)|round(1) }}% |
+| **Veredicto** | **{{ totales.viabilidad_reserva.veredicto|upper }}** |
+
+{%- if totales.viabilidad_reserva.tc_usado %}
+
+_TC usado para la conversion a USD: {{ "%.2f"|format(totales.viabilidad_reserva.tc_usado) }}._
+{% endif %}
+{% endif %}
+
 ## Viabilidad
 
 - **Numerica (rate vs costo):** {{ totales.viabilidad_numerica }}

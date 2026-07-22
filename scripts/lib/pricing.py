@@ -37,6 +37,26 @@ class SugerenciaPartner:
 
 
 @dataclass
+class ViabilidadReserva:
+    """Analisis descendente: desde el precio al cliente, reservando impuestos y partner,
+    lo que queda para KLG y si cubre su costo con margen."""
+    precio_total_moneda_original: float
+    moneda_original: str
+    tc_usado: float | None  # None si moneda es USD
+    reserva_impuestos_pct: float
+    reserva_partner_pct: float
+    reserva_impuestos_ars_o_moneda: float
+    reserva_partner_ars_o_moneda: float
+    klg_neto_moneda_original: float
+    klg_neto_usd: float
+    klg_costo_usd_bajo: float
+    klg_costo_usd_alto: float
+    margen_klg_bajo: float  # peor caso: usa costo_alto
+    margen_klg_alto: float  # mejor caso: usa costo_bajo
+    veredicto: str  # "viable" | "ajustado" | "no-viable"
+
+
+@dataclass
 class Totales:
     por_modulo: list[TotalesModulo]
     horas_bajo: float
@@ -49,10 +69,81 @@ class Totales:
     costo_alto: float
     viabilidad_numerica: str  # "viable" | "no-viable"
     sugerencias_partner: list[SugerenciaPartner] = field(default_factory=list)
+    viabilidad_reserva: ViabilidadReserva | None = None
 
 
 def _horas_con_ia(horas: float, pct: float) -> float:
     return horas * (1 - pct / 100)
+
+
+def calcular_viabilidad_reserva(
+    precio_total: float,
+    moneda: str,
+    fx: FxSnapshot,
+    tc_ars: str,
+    config: Config,
+    costo_klg_usd_bajo: float,
+    costo_klg_usd_alto: float,
+) -> ViabilidadReserva:
+    """Analisis descendente de viabilidad.
+
+    Reserva impuestos_reserva_pct y partner_reserva_pct sobre el precio total al cliente.
+    Lo que queda (klg_neto) se convierte a USD y se compara contra el costo interno KLG.
+    Un margen (klg_neto - costo) / klg_neto por debajo del minimo → no-viable;
+    dentro de 0.10 de holgura → ajustado; por encima → viable.
+    """
+    imp_pct = config.impuestos_reserva_pct
+    partner_pct = config.partner_reserva_pct
+
+    reserva_imp = precio_total * imp_pct
+    reserva_partner = precio_total * partner_pct
+    klg_neto = precio_total - reserva_imp - reserva_partner
+
+    if moneda == "USD":
+        klg_neto_usd = klg_neto
+        tc_valor: float | None = None
+    elif moneda == "ARS":
+        tc_valor = _resolver_tc_ars(fx, tc_ars)
+        klg_neto_usd = klg_neto / tc_valor
+    elif moneda == "UF":
+        if fx.usd_clp is None or fx.uf_clp is None:
+            raise ValueError("FX UF/CLP incompleto para conversion")
+        # 1 UF vale uf_clp CLP; 1 USD vale usd_clp CLP; entonces 1 UF vale (uf_clp / usd_clp) USD.
+        tc_valor = fx.uf_clp / fx.usd_clp
+        klg_neto_usd = klg_neto * tc_valor
+    else:
+        raise ValueError(f"Moneda no soportada: {moneda}")
+
+    if klg_neto_usd <= 0:
+        margen_bajo = margen_alto = -1.0
+    else:
+        margen_bajo = (klg_neto_usd - costo_klg_usd_alto) / klg_neto_usd  # peor caso
+        margen_alto = (klg_neto_usd - costo_klg_usd_bajo) / klg_neto_usd  # mejor caso
+
+    min_margen = config.viabilidad_margen_min
+    if margen_bajo >= min_margen:
+        veredicto = "viable"
+    elif margen_alto >= min_margen:
+        veredicto = "ajustado"
+    else:
+        veredicto = "no-viable"
+
+    return ViabilidadReserva(
+        precio_total_moneda_original=precio_total,
+        moneda_original=moneda,
+        tc_usado=tc_valor,
+        reserva_impuestos_pct=imp_pct,
+        reserva_partner_pct=partner_pct,
+        reserva_impuestos_ars_o_moneda=reserva_imp,
+        reserva_partner_ars_o_moneda=reserva_partner,
+        klg_neto_moneda_original=klg_neto,
+        klg_neto_usd=klg_neto_usd,
+        klg_costo_usd_bajo=costo_klg_usd_bajo,
+        klg_costo_usd_alto=costo_klg_usd_alto,
+        margen_klg_bajo=margen_bajo,
+        margen_klg_alto=margen_alto,
+        veredicto=veredicto,
+    )
 
 
 def calcular_totales(output: AgentOutput, config: Config) -> Totales:

@@ -11,6 +11,7 @@ from openpyxl import load_workbook
 
 
 SUPPORTED_EXTS = {".pdf", ".docx", ".md", ".txt", ".xlsx"}
+SCANNED_PDF_MARKER = "__SCANNED_PDF__"
 
 
 class ParseError(Exception):
@@ -68,9 +69,7 @@ def _parse_pdf(path: Path) -> str:
     except Exception as e:
         raise CorruptDocumentError(f"PDF corrupto: {path.name}: {e}") from e
     if not texts:
-        raise EmptyDocumentError(
-            f"PDF sin texto: {path.name}. Convertir a texto antes de reintentar (OCR fuera de scope)."
-        )
+        return SCANNED_PDF_MARKER
     return "\n".join(texts)
 
 

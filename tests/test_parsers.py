@@ -51,9 +51,23 @@ def test_parse_xlsx_convierte_a_tabla_markdown():
     assert "|" in out
 
 
-def test_parse_pdf_vacio_falla():
-    with pytest.raises(EmptyDocumentError):
-        parse_document(FIX / "empty.pdf")
+def test_parse_pdf_vacio_retorna_marker():
+    """PDFs sin texto extraible ya no lanzan EmptyDocumentError, retornan marker."""
+    from scripts.lib.parsers import SCANNED_PDF_MARKER
+    out = parse_document(FIX / "empty.pdf")
+    assert out == SCANNED_PDF_MARKER
+
+
+def test_parse_scanned_pdf_tambien_retorna_marker():
+    from scripts.lib.parsers import SCANNED_PDF_MARKER
+    out = parse_document(FIX / "sample_scanned.pdf")
+    assert out == SCANNED_PDF_MARKER
+
+
+def test_parse_pdf_con_texto_sigue_devolviendo_string():
+    """El PDF con texto real debe seguir dando texto normalizado."""
+    out = parse_document(FIX / "sample.pdf")
+    assert "Licitacion de prueba" in out or "Login SSO" in out
 
 
 def test_parse_extension_no_soportada_falla(tmp_path):

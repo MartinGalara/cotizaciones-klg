@@ -12,18 +12,18 @@ El Servicio Nacional de Aduanas (Chile) licita, bajo el Convenio Marco 2239-19-L
 
 | Modulo | Horas | Perfiles asignados |
 |--------|-------|--------------------|
-| Gestion del Proyecto y Coordinacion | 400 | pm |
-| Arquitectura de Solucion y Diseno Tecnico | 400 | backend-sr |
-| Administracion de Sellos | 440 | backend-ssr, backend-sr, frontend-ssr |
-| Consultar y Precintar | 420 | backend-sr, frontend-ssr, backend-ssr |
-| Auditoria de Acciones | 220 | backend-sr, frontend-ssr, backend-ssr, qa |
-| Notificaciones y Alertas por Correo | 100 | backend-ssr, qa |
-| Integracion con Sistemas Legados de Aduanas | 360 | backend-sr, backend-ssr |
-| Gestion de Usuarios y Seguridad | 210 | backend-sr, frontend-ssr, qa |
-| QA, Testing y Aseguramiento de Calidad | 540 | qa |
-| Documentacion Tecnica, Transferencia de Codigo y Handover | 140 | backend-ssr, devops, pm |
-| Garantia Tecnica Post-Produccion | 160 | backend-ssr, devops, pm |
-| **Total** | **3390** | |
+| Gestion del Proyecto y Coordinacion | 412 | pm |
+| Arquitectura de Solucion y Diseno Tecnico | 404 | backend-sr |
+| Administracion de Sellos | 484 | backend-ssr, backend-sr, frontend-ssr |
+| Consultar y Precintar | 448 | backend-sr, frontend-ssr, backend-ssr |
+| Auditoria de Acciones | 236 | backend-sr, frontend-ssr, backend-ssr, qa |
+| Notificaciones y Alertas por Correo | 112 | backend-ssr, qa |
+| Integracion con Sistemas Legados de Aduanas | 376 | backend-sr, backend-ssr |
+| Gestion de Usuarios y Seguridad | 228 | backend-sr, frontend-ssr, qa |
+| QA, Testing y Aseguramiento de Calidad | 592 | qa |
+| Documentacion Tecnica, Transferencia de Codigo y Handover | 148 | backend-ssr, devops, pm |
+| Garantia Tecnica Post-Produccion | 168 | backend-ssr, devops, pm |
+| **Total** | **3608** | |
 
 ## Alcance por modulo
 

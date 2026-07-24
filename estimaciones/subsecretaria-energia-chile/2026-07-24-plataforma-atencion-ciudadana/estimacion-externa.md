@@ -12,22 +12,22 @@ Licitacion bajo Convenio Marco Chilecompra 2239-19-LR23 para desarrollar e imple
 
 | Modulo | Horas | Perfiles asignados |
 |--------|-------|--------------------|
-| Levantamiento funcional y tecnico | 107 | pm, fullstack-sr |
-| Portal de Atencion Ciudadana | 160 | ux, frontend-sr, frontend-ssr, fullstack-ssr, qa |
-| Catalogo de Tramites y Servicios | 96 | pm, ux, backend-ssr, frontend-ssr |
-| Gestion de Requerimientos Ciudadanos | 184 | pm, ux, fullstack-sr, backend-sr, qa |
-| Gestion SAIP (Ley 20.285) | 144 | pm, ux, backend-sr, backend-ssr, qa |
-| Gestion de Oficios Parlamentarios | 112 | pm, ux, backend-sr, qa |
-| Seguimiento Ciudadano, Notificaciones y Encuestas | 128 | backend-ssr, fullstack-ssr, qa |
-| Gestion Documental, Bandejas y Parametrizacion de Flujos | 152 | backend-sr, backend-ssr, qa |
-| Administracion de Usuarios, Seguridad y Auditoria | 136 | backend-sr, backend-ssr, qa |
-| Reporteria, Interoperabilidad y Gestion de Conocimiento | 152 | frontend-ssr, backend-ssr, backend-sr, qa |
-| QA, Pruebas Integrales y Puesta en Marcha | 168 | qa, fullstack-sr, devops |
-| Documentacion, Capacitacion y Transferencia de Codigo Fuente | 99 | pm, backend-ssr, fullstack-sr |
-| Soporte y Garantia Post-Produccion (6 meses) | 152 | backend-ssr, devops, pm |
-| Infraestructura y DevOps | 80 | devops, backend-sr |
-| PM y Coordinacion Transversal | 80 | pm |
-| **Total** | **1950** | |
+| Levantamiento funcional y tecnico | 140 | pm, fullstack-sr |
+| Portal de Atencion Ciudadana | 204 | ux, frontend-sr, frontend-ssr, fullstack-ssr, qa |
+| Catalogo de Tramites y Servicios | 124 | pm, ux, backend-ssr, frontend-ssr |
+| Gestion de Requerimientos Ciudadanos | 232 | pm, ux, fullstack-sr, backend-sr, qa |
+| Gestion SAIP (Ley 20.285) | 184 | pm, ux, backend-sr, backend-ssr, qa |
+| Gestion de Oficios Parlamentarios | 140 | pm, ux, backend-sr, qa |
+| Seguimiento Ciudadano, Notificaciones y Encuestas | 164 | backend-ssr, fullstack-ssr, qa |
+| Gestion Documental, Bandejas y Parametrizacion de Flujos | 200 | backend-sr, backend-ssr, qa |
+| Administracion de Usuarios, Seguridad y Auditoria | 172 | backend-sr, backend-ssr, qa |
+| Reporteria, Interoperabilidad y Gestion de Conocimiento | 200 | frontend-ssr, backend-ssr, backend-sr, qa |
+| QA, Pruebas Integrales y Puesta en Marcha | 224 | qa, fullstack-sr, devops |
+| Documentacion, Capacitacion y Transferencia de Codigo Fuente | 135 | pm, backend-ssr, fullstack-sr |
+| Soporte y Garantia Post-Produccion (6 meses) | 192 | backend-ssr, devops, pm |
+| Infraestructura y DevOps | 104 | devops, backend-sr |
+| PM y Coordinacion Transversal | 100 | pm |
+| **Total** | **2515** | |
 
 ## Alcance por modulo
 

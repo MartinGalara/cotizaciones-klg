@@ -76,15 +76,18 @@ def test_render_genera_dos_archivos(tmp_path):
     externo = (est / "estimacion-externa.md").read_text(encoding="utf-8")
     interno = (est / "estimacion-interna.md").read_text(encoding="utf-8")
 
-    # Externo: compromiso unico por modulo, no rango.
+    # Externo: promedio unico por modulo (coherente con analisis competitivo).
     assert "Autenticacion" in externo
     assert "Login SSO" in externo
     assert "Horas" in externo
-    # Compromiso M1 (Auth) = suma horas_bajo = 20+16 = 36
-    # Compromiso M2 (Dashboards) = 40
-    # Total = 76
-    assert "76" in externo
-    # El rango alto (144) NO debe aparecer en el externo — solo en el interno.
+    # Promedio M1 (Auth) = (36+64)/2 = 50
+    # Promedio M2 (Dashboards) = (40+80)/2 = 60
+    # Total = (76+144)/2 = 110
+    assert "| 50 |" in externo
+    assert "| 60 |" in externo
+    assert "**110**" in externo
+    # Ni el bajo (76) ni el alto (144) deben aparecer en el externo.
+    assert "76" not in externo
     assert "144" not in externo
     # Perfiles listados por modulo, no por tarea.
     assert "backend-sr" in externo

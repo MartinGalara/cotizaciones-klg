@@ -12,13 +12,13 @@ _Distribucion propuesta sobre la bolsa fija de **5760 h** definida por el pliego
 
 | Modulo | Horas | Perfiles asignados |
 |--------|-------|--------------------|
-| Mantenimiento Correctivo (incidencias y consultas) | 1466 | backend-sr, backend-ssr |
-| Mantenimiento Preventivo | 497 | devops, backend-sr |
-| Mantenimiento Evolutivo | 1913 | fullstack-sr, fullstack-ssr, backend-sr, qa |
-| Actualización Tecnológica | 552 | backend-sr, qa, devops |
-| Gestión, Documentación y Transferencia de Conocimiento | 736 | pm, backend-ssr, backend-sr |
-| Liderazgo Técnico y Arquitectura | 596 | backend-sr |
-| **Total** | **5760** | |
+| Mantenimiento Correctivo (incidencias y consultas) | 1475 | backend-sr, backend-ssr |
+| Mantenimiento Preventivo | 500 | devops, backend-sr |
+| Mantenimiento Evolutivo | 1925 | fullstack-sr, fullstack-ssr, backend-sr, qa |
+| Actualización Tecnológica | 555 | backend-sr, qa, devops |
+| Gestión, Documentación y Transferencia de Conocimiento | 740 | pm, backend-ssr, backend-sr |
+| Liderazgo Técnico y Arquitectura | 600 | backend-sr |
+| **Total** | **5795** | |
 
 ## Alcance por modulo
 

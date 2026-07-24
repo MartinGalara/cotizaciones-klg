@@ -12,17 +12,17 @@ El SLEP Chiloé licita el desarrollo integrado de 4 sistemas (Cargas Horarias, C
 
 | Modulo | Horas | Perfiles asignados |
 |--------|-------|--------------------|
-| Plataforma base y seguridad (SSO, RBAC, auditoría, integraciones transversales) | 384 | fullstack-sr, backend-sr, backend-ssr, devops |
-| Sistema de Administración de Cargas Horarias | 528 | backend-ssr, backend-sr, fullstack-sr, frontend-sr, qa |
-| Sistema de Control de Dotación | 440 | backend-sr, backend-ssr, fullstack-sr, frontend-sr, qa |
-| Módulo PIE y Asistentes de la Educación | 304 | backend-sr, backend-ssr, frontend-sr, qa |
-| Sistema de Control de Gestión (SCG / UPCG) | 592 | backend-ssr, backend-sr, frontend-sr, qa |
-| Automatización RPA (Robot SIGE + Robot FUDEI unificado) | 328 | backend-sr, devops, frontend-ssr, backend-ssr, qa |
-| Integraciones transversales (Minga, SharePoint, Power BI, M365) | 152 | fullstack-sr, backend-sr, backend-ssr |
-| Migración de datos históricos | 120 | backend-sr, qa |
-| Documentación, capacitación y transferencia tecnológica | 208 | pm, backend-sr, qa |
-| Gestión de proyecto y aseguramiento de calidad transversal | 284 | pm, ux, qa |
-| **Total** | **3340** | |
+| Plataforma base y seguridad (SSO, RBAC, auditoría, integraciones transversales) | 492 | fullstack-sr, backend-sr, backend-ssr, devops |
+| Sistema de Administración de Cargas Horarias | 644 | backend-ssr, backend-sr, fullstack-sr, frontend-sr, qa |
+| Sistema de Control de Dotación | 552 | backend-sr, backend-ssr, fullstack-sr, frontend-sr, qa |
+| Módulo PIE y Asistentes de la Educación | 380 | backend-sr, backend-ssr, frontend-sr, qa |
+| Sistema de Control de Gestión (SCG / UPCG) | 740 | backend-ssr, backend-sr, frontend-sr, qa |
+| Automatización RPA (Robot SIGE + Robot FUDEI unificado) | 400 | backend-sr, devops, frontend-ssr, backend-ssr, qa |
+| Integraciones transversales (Minga, SharePoint, Power BI, M365) | 188 | fullstack-sr, backend-sr, backend-ssr |
+| Migración de datos históricos | 152 | backend-sr, qa |
+| Documentación, capacitación y transferencia tecnológica | 270 | pm, backend-sr, qa |
+| Gestión de proyecto y aseguramiento de calidad transversal | 358 | pm, ux, qa |
+| **Total** | **4176** | |
 
 ## Alcance por modulo
 

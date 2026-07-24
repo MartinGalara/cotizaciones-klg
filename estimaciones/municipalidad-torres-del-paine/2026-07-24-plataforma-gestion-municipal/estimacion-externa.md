@@ -12,28 +12,28 @@ Licitacion publica (LE, sin Convenio Marco) de la Municipalidad de Torres del Pa
 
 | Modulo | Horas | Perfiles asignados |
 |--------|-------|--------------------|
-| Infraestructura y arquitectura base | 144 | devops |
-| Seguridad, autenticacion y auditoria | 136 | backend-sr, backend-ssr, devops |
-| Gestion documental | 296 | frontend-sr, backend-sr, backend-ssr |
-| Expediente electronico | 104 | backend-ssr, backend-sr |
-| Correspondencia y oficina de partes | 88 | backend-ssr, backend-sr |
-| Gestion de DTE, facturas y boletas | 88 | backend-sr, backend-ssr |
-| Solicitudes de compra y control de pago de facturas | 48 | backend-ssr |
-| Viajes, cometidos, decretos y flota | 72 | backend-ssr |
-| Modulos de recursos humanos | 128 | backend-ssr, backend-sr, fullstack-ssr |
-| Portal ciudadano | 208 | backend-sr, fullstack-sr, fullstack-ssr, backend-ssr, frontend-sr |
-| Oficina OIRS | 32 | backend-ssr |
-| Reportabilidad | 88 | backend-sr, backend-ssr, frontend-ssr |
-| Control horario | 48 | backend-sr, backend-ssr |
-| Control y seguimiento PMG | 48 | backend-ssr |
-| Modulo Ley Karin | 32 | backend-sr |
-| Gestion de tareas, calendario institucional y subrogancias | 80 | fullstack-ssr, backend-ssr |
-| Migracion de datos historicos | 104 | backend-sr, backend-ssr |
-| Capacitacion y documentacion | 40 | ux, pm |
-| QA y testing integral | 120 | qa |
-| Gestion de proyecto (24 meses) | 200 | pm |
-| Soporte y mantenimiento (24 meses) | 480 | devops, backend-ssr |
-| **Total** | **2584** | |
+| Infraestructura y arquitectura base | 192 | devops |
+| Seguridad, autenticacion y auditoria | 180 | backend-sr, backend-ssr, devops |
+| Gestion documental | 388 | frontend-sr, backend-sr, backend-ssr |
+| Expediente electronico | 132 | backend-ssr, backend-sr |
+| Correspondencia y oficina de partes | 112 | backend-ssr, backend-sr |
+| Gestion de DTE, facturas y boletas | 112 | backend-sr, backend-ssr |
+| Solicitudes de compra y control de pago de facturas | 60 | backend-ssr |
+| Viajes, cometidos, decretos y flota | 92 | backend-ssr |
+| Modulos de recursos humanos | 164 | backend-ssr, backend-sr, fullstack-ssr |
+| Portal ciudadano | 272 | backend-sr, fullstack-sr, fullstack-ssr, backend-ssr, frontend-sr |
+| Oficina OIRS | 40 | backend-ssr |
+| Reportabilidad | 112 | backend-sr, backend-ssr, frontend-ssr |
+| Control horario | 60 | backend-sr, backend-ssr |
+| Control y seguimiento PMG | 60 | backend-ssr |
+| Modulo Ley Karin | 40 | backend-sr |
+| Gestion de tareas, calendario institucional y subrogancias | 104 | fullstack-ssr, backend-ssr |
+| Migracion de datos historicos | 140 | backend-sr, backend-ssr |
+| Capacitacion y documentacion | 52 | ux, pm |
+| QA y testing integral | 156 | qa |
+| Gestion de proyecto (24 meses) | 260 | pm |
+| Soporte y mantenimiento (24 meses) | 1104 | devops, backend-ssr |
+| **Total** | **3832** | |
 
 ## Alcance por modulo
 

@@ -25,4 +25,4 @@ endpoints:
 fx_cache_max_days: 7
 
 # Version del schema del agent-output (para migraciones futuras)
-schema_version: 3
+schema_version: 4

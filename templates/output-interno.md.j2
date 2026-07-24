@@ -25,8 +25,7 @@
 | Costo interno estimado | ${{ "%.2f"|format(totales.costo_bajo) }} | ${{ "%.2f"|format(totales.costo_alto) }} | — |
 {% if output.moneda_original == "CLP" and monto_moneda_original_bajo is not none -%}
 | Monto en CLP (a TC oficial {{ "%.0f"|format(fx.usd_clp) }}) | {{ "%.2f"|format(monto_moneda_original_bajo) }} | {{ "%.2f"|format(monto_moneda_original_alto) }} | — |
-{% endif -%}
-{% if montos_ars -%}
+{% elif montos_ars -%}
 {% for tc_nombre, m in montos_ars.items() -%}
 | Monto en ARS a TC {{ tc_nombre }} ({{ "%.0f"|format(m.tc) }}) | {{ "%.2f"|format(m.bajo) }} | {{ "%.2f"|format(m.alto) }} | — |
 {% endfor -%}

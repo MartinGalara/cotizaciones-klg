@@ -70,6 +70,20 @@ def build_empty_pdf():
     c.save()
 
 
+def build_scanned_pdf():
+    """PDF escaneado sintético: solo formas geometricas, sin texto extraible."""
+    from reportlab.lib.colors import gray
+
+    path = HERE / "sample_scanned.pdf"
+    c = canvas.Canvas(str(path), pagesize=A4)
+    for i in range(3):
+        c.setFillColor(gray)
+        c.rect(50 + i * 20, 400, 300, 100, fill=1)
+        c.circle(300, 600, 50, fill=1)
+        c.showPage()
+    c.save()
+
+
 if __name__ == "__main__":
     build_pdf()
     build_docx()
@@ -77,4 +91,5 @@ if __name__ == "__main__":
     build_md()
     build_txt()
     build_empty_pdf()
+    build_scanned_pdf()
     print("Fixtures generados en", HERE)

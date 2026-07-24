@@ -109,23 +109,25 @@ Rangos en USD sobre el precio base KLG:
 | +25% | $77800.00 | $102600.00 |
 
 
-## Analisis de viabilidad descendente (con reservas)
+## Descomposicion residual del precio del pliego
 
-Del precio al cliente, se reserva un % para impuestos y otro % para el partner. Lo que queda es lo que KLG factura al partner. La viabilidad chequea si eso alcanza a cubrir el costo interno con margen.
+Modelo: el partner NO reserva un % fijo. Su margen es residual = precio del pliego − impuestos − costo de KLG al rate acordado. Si el residual queda muy alto, la competencia probablemente baje el precio y KLG pierde la licitacion. Si queda muy bajo, el partner no acepta.
 
-| Concepto | Valor |
-|---|---|
-| Precio total al cliente (UF) | 4752.00 |
-| Reserva impuestos (20%) | 950.40 |
-| Reserva partner (30%) | 1425.60 |
-| **KLG neto (UF)** | **2376.00** |
-| **KLG neto (USD)** | **$102560.89** |
-| Costo interno KLG (rango) | $40456.00 – $53352.00 |
-| Margen KLG (peor caso) | 48.0% |
-| Margen KLG (mejor caso) | 60.6% |
-| **Veredicto** | **VIABLE** |
+**Estimacion de desarrollo KLG:** 3112 h – 4104 h equivalente a **1441.90 – 1901.52 UF** al rate KLG × TC vigente. Compromiso propuesto: **3390 h ≡ 1570.70 UF**.
 
-_TC usado para la conversion a USD: 43.17._
+| Concepto | Valor (UF) | % del total |
+|---|---:|---:|
+| Precio total del pliego | 4752.00 | 100% |
+| — Impuestos estimados (20%) | 950.40 | 20% |
+| = Neto disponible (KLG + partner) | 3801.60 | 80% |
+| — KLG (rango horas × rate) | 1441.90 – 1901.52 | 30.3% – 40.0% |
+| = **Partner residual** | **1900.08 – 2359.70** | **40.0% – 49.7%** |
+
+**Semaforo del partner residual:** `AMARILLO_ALTO`
+
+Partner residual comodo (40.0% – 49.7%). Encima del ideal (15%–30%). Evaluar bajar precio o negociar con partner.
+
+_TC USD → UF: 0.0232._
 
 
 

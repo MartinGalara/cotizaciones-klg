@@ -1,9 +1,9 @@
 # Estimacion interna KLG — gobierno-bsas
 
-**Fecha:** 2026-07-22
+**Fecha:** 2026-07-24
 **Modelo comercial detectado:** bolsa-de-horas
 **Moneda original de la licitacion:** ARS
-**Tipo de cambio usado:** 2026-07-21 (⚠ 1 dias de antiguedad)
+**Tipo de cambio usado:** 2026-07-24
 
 ## Resumen ejecutivo
 
@@ -17,9 +17,9 @@ Licitación del GCABA para un servicio de mantenimiento correctivo, preventivo, 
 | Horas con IA | 3624 | 5170 | — |
 | USD KLG al partner | $95600.00 | $136200.00 | — |
 | Costo interno estimado | $62140.00 | $88530.00 | — |
-| Monto en ARS a TC oficial (1500) | 143400000.00 | 204300000.00 | — |
+| Monto en ARS a TC oficial (1510) | 144356000.00 | 205662000.00 | — |
 | Monto en ARS a TC blue (1540) | 147224000.00 | 209748000.00 | — |
-| Monto en ARS a TC mep (1515) | 144805320.00 | 206302140.00 | — |
+| Monto en ARS a TC mep (1526) | 145837800.00 | 207773100.00 | — |
 
 
 ## Comparacion con la bolsa del pliego
@@ -31,6 +31,7 @@ Bolsa fija definida por el pliego: **5760 h**.
 | Rango bajo | 4780 | -980 h | dentro |
 | Rango alto | 6810 | +1050 h | excede |
 | Compromiso propuesto | 5760 | +0 h | dentro |
+
 
 
 ## Ahorro por IA (tareas agilizables)
@@ -67,23 +68,25 @@ Compromiso KLG (unico numero para el partner): **5760 h × USD 20/h = $115200.00
 _Nota: El monto que el partner factura al cliente (segun pliego) hay que compararlo manualmente contra estos numeros — depende de la bolsa (5760 h) por el valor unitario fijado en el pliego._
 
 
-## Analisis de viabilidad descendente (con reservas)
+## Descomposicion residual del precio del pliego
 
-Del precio al cliente, se reserva un % para impuestos y otro % para el partner. Lo que queda es lo que KLG factura al partner. La viabilidad chequea si eso alcanza a cubrir el costo interno con margen.
+Modelo: el partner NO reserva un % fijo. Su margen es residual = precio del pliego − impuestos − costo de KLG al rate acordado. Si el residual queda muy alto, la competencia probablemente baje el precio y KLG pierde la licitacion. Si queda muy bajo, el partner no acepta.
 
-| Concepto | Valor |
-|---|---|
-| Precio total al cliente (ARS) | 316800000.00 |
-| Reserva impuestos (20%) | 63360000.00 |
-| Reserva partner (30%) | 95040000.00 |
-| **KLG neto (ARS)** | **158400000.00** |
-| **KLG neto (USD)** | **$102857.14** |
-| Costo interno KLG (rango) | $62140.00 – $88530.00 |
-| Margen KLG (peor caso) | 13.9% |
-| Margen KLG (mejor caso) | 39.6% |
-| **Veredicto** | **AJUSTADO** |
+**Estimacion de desarrollo KLG:** 4780 h – 6810 h equivalente a **147224000.00 – 209748000.00 ARS** al rate KLG × TC vigente. Compromiso propuesto: **5760 h ≡ 177408000.00 ARS**.
 
-_TC usado para la conversion a USD: 1540.00._
+| Concepto | Valor (ARS) | % del total |
+|---|---:|---:|
+| Precio total del pliego | 316800000.00 | 100% |
+| — Impuestos estimados (20%) | 63360000.00 | 20% |
+| = Neto disponible (KLG + partner) | 253440000.00 | 80% |
+| — KLG (rango horas × rate) | 147224000.00 – 209748000.00 | 46.5% – 66.2% |
+| = **Partner residual** | **43692000.00 – 106216000.00** | **13.8% – 33.5%** |
+
+**Semaforo del partner residual:** `MIXTO`
+
+Partner residual variable (13.8% – 33.5%). Cruza el rango ideal (15%–30%). Depende del escenario real de horas.
+
+_TC USD → ARS: 1540.0000._
 
 
 
@@ -124,3 +127,5 @@ _TC usado para la conversion a USD: 1540.00._
 
 - La dedicación exclusiva y full-time del equipo asignado durante 12 meses limita la flexibilidad de KLG para reasignar esos recursos a otros proyectos, generando un costo de oportunidad relevante a nivel de portfolio.
 - El contrato está denominado en pesos argentinos a precio fijo por 12 meses sin cláusula de ajuste explícita identificada; esto expone a KLG a riesgo cambiario e inflacionario sobre todo el período de ejecución.
+
+

@@ -8,12 +8,25 @@ margen_partner_sugerido: [0.15, 0.20, 0.25]
 # Margen minimo (rate - costo) / rate para considerar la licitacion viable
 viabilidad_margen_min: 0.25
 
-# Reservas sobre el precio total al cliente (cuando el pliego fija monto o KLG propone uno).
-# Se usan en el analisis descendente de viabilidad:
-#   precio_total - impuestos - partner = KLG neto
-# Si la suma llega a 100% o mas, el config falla al cargar.
+# Reserva de impuestos sobre el precio total al cliente (fija por pliego).
+# Se usa en la descomposicion residual:
+#   neto_disponible = precio_total - impuestos
+#   partner_residual = neto_disponible - KLG (horas × rate KLG × TC)
 impuestos_reserva_pct: 0.20   # IVA + IIBB (aprox del total facturado)
-partner_reserva_pct: 0.30     # margen tipico del partner sobre el total facturado
+
+# DEPRECADO: reemplazado por partner_residual_ideal (modelo residual).
+# Se mantiene para backwards compat con estimaciones viejas que usan calcular_viabilidad_reserva.
+partner_reserva_pct: 0.30
+
+# Rango ideal (en % del precio total del pliego) del partner residual.
+# El partner residual es lo que sobra despues de restar impuestos y KLG del precio total.
+# Semaforo:
+#   verde:         rango dentro de [ideal_min, ideal_max]
+#   amarillo_bajo: rango debajo pero cerca (holgura 10pp)
+#   amarillo_alto: rango arriba pero cerca (holgura 15pp)
+#   rojo_bajo:     partner no acepta (residual muy chico)
+#   rojo_alto:     competencia gana con precio menor (residual muy grande)
+partner_residual_ideal: [0.15, 0.30]
 
 # Endpoints de FX
 endpoints:

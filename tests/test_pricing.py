@@ -1,6 +1,7 @@
 import pytest
 
 from scripts.lib.pricing import (
+    calcular_descomposicion_residual,
     calcular_totales,
     calcular_viabilidad_reserva,
     convertir_a_moneda_original,
@@ -348,3 +349,144 @@ def test_reserva_sanity_warning_es_none_cuando_rate_cubre_costo():
         horas_bajo=5000,
     )
     assert r.sanity_warning is None
+
+
+# ---------------------------------------------------------------------------
+# calcular_descomposicion_residual
+# ---------------------------------------------------------------------------
+
+
+def _fx_uf():
+    return FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=40844.79, usd_clp=946.24, fecha="2026-07-24", stale_days=0,
+    )
+
+
+def test_descomposicion_residual_uf_aduanas_partner_amarillo_alto():
+    """Caso real Aduanas: precio 4752 UF, KLG 3112-4104 h → partner residual 40-50% (amarillo_alto)."""
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_residual_ideal": [0.15, 0.30],
+        "rate_klg_usd": 20.0,
+    })
+    d = calcular_descomposicion_residual(
+        precio_total=4752, moneda="UF", fx=_fx_uf(), config=cfg,
+        horas_bajo=3112, horas_alto=4104, horas_compromiso=3390,
+    )
+    # TC USD → UF = usd_clp / uf_clp = 946.24 / 40844.79 ≈ 0.02317
+    assert d.tc_moneda_por_usd == pytest.approx(946.24 / 40844.79, rel=1e-4)
+    assert d.impuestos_moneda == pytest.approx(950.4)  # 4752 * 0.20
+    assert d.neto_disponible_moneda == pytest.approx(3801.6)  # 4752 - 950.4
+    # KLG bajo = 3112 * 20 * 0.02317 ≈ 1441.9 UF
+    assert d.klg_moneda_bajo == pytest.approx(3112 * 20 * (946.24 / 40844.79), rel=1e-3)
+    # Partner residual: bajo = neto - klg_alto (peor caso), alto = neto - klg_bajo (mejor)
+    assert d.partner_residual_moneda_bajo == pytest.approx(d.neto_disponible_moneda - d.klg_moneda_alto)
+    assert d.partner_residual_moneda_alto == pytest.approx(d.neto_disponible_moneda - d.klg_moneda_bajo)
+    # % dentro del rango 40-50 → amarillo_alto (>30% ideal max, pero <45% del holgura alto)
+    assert 0.35 < d.partner_residual_pct_bajo < 0.50
+    assert d.semaforo == "amarillo_alto"
+    assert "comodo" in d.diagnostico.lower() or "encima" in d.diagnostico.lower()
+
+
+def test_descomposicion_residual_ars_partner_verde():
+    """Caso: precio ARS 100M, TC 1000, KLG horas → residual 20-25% (verde)."""
+    fx = FxSnapshot(
+        ars_blue=1000.0, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_residual_ideal": [0.15, 0.30],
+        "rate_klg_usd": 20.0,
+    })
+    # precio 100M ARS, neto = 80M ARS. Necesito KLG entre ~48M y ~56M ARS para partner residual 24-32%.
+    # 48M ARS = 48000 USD = 2400 h. 56M ARS = 56000 USD = 2800 h.
+    d = calcular_descomposicion_residual(
+        precio_total=100_000_000, moneda="ARS", fx=fx, config=cfg,
+        horas_bajo=2400, horas_alto=2800, horas_compromiso=2600,
+    )
+    # KLG bajo = 2400 * 20 * 1000 = 48M; alto = 56M
+    # residual bajo (peor) = 80M - 56M = 24M → 24% del total → verde
+    # residual alto (mejor) = 80M - 48M = 32M → 32% → arriba de 30, amarillo_alto
+    # → mixto (cruza frontera)
+    assert d.semaforo in ("verde", "mixto")
+
+
+def test_descomposicion_residual_partner_rojo_bajo():
+    """Caso: precio muy chico, KLG casi consume todo. Partner residual <5% → rojo_bajo."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=946.24, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_residual_ideal": [0.15, 0.30],
+    })
+    # 30M CLP, KLG ~30k USD ≈ 28M CLP. Partner residual = 30M - 6M imp - 28M = -4M. Rojo (negativo).
+    d = calcular_descomposicion_residual(
+        precio_total=30_000_000, moneda="CLP", fx=fx, config=cfg,
+        horas_bajo=1500, horas_alto=1500, horas_compromiso=1500,
+    )
+    assert d.semaforo == "rojo_bajo"
+    assert d.sanity_warning is not None
+
+
+def test_descomposicion_residual_partner_rojo_alto():
+    """Caso: precio inflado vs KLG chico → partner residual >45% → rojo_alto."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=40844.79, usd_clp=946.24, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_residual_ideal": [0.15, 0.30],
+    })
+    # 10000 UF, KLG 500 h ≈ 232 UF. Partner residual = 10000 - 2000 imp - 232 = 7768 UF ≈ 78%. Rojo alto.
+    d = calcular_descomposicion_residual(
+        precio_total=10_000, moneda="UF", fx=fx, config=cfg,
+        horas_bajo=500, horas_alto=500, horas_compromiso=500,
+    )
+    assert d.semaforo == "rojo_alto"
+
+
+def test_descomposicion_residual_usd_no_convierte():
+    """Con moneda USD, tc_moneda_por_usd = None y todo se calcula en USD."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_residual_ideal": [0.15, 0.30],
+        "rate_klg_usd": 20.0,
+    })
+    d = calcular_descomposicion_residual(
+        precio_total=100_000, moneda="USD", fx=fx, config=cfg,
+        horas_bajo=2000, horas_alto=2000, horas_compromiso=2000,
+    )
+    assert d.tc_moneda_por_usd is None
+    # KLG = 2000 * 20 = 40k. Neto = 80k. Residual = 40k → 40% → amarillo_alto
+    assert d.klg_moneda_bajo == pytest.approx(40_000)
+    assert d.partner_residual_moneda_bajo == pytest.approx(40_000)
+    assert d.partner_residual_pct_bajo == pytest.approx(0.40)
+
+
+def test_descomposicion_residual_sanity_dispara_si_klg_supera_neto():
+    """KLG cost > neto disponible → sanity warning."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_residual_ideal": [0.15, 0.30],
+        "rate_klg_usd": 20.0,
+    })
+    # 10k USD, KLG 1000 h × 20 = 20k. Neto = 8k. Partner residual = 8k - 20k = -12k
+    d = calcular_descomposicion_residual(
+        precio_total=10_000, moneda="USD", fx=fx, config=cfg,
+        horas_bajo=1000, horas_alto=1000, horas_compromiso=1000,
+    )
+    assert d.sanity_warning is not None
+    assert d.partner_residual_moneda_bajo < 0

@@ -5,6 +5,10 @@
 **Moneda original de la licitacion:** UF
 **Tipo de cambio usado:** 2026-07-24
 
+> ⚠ **SANITY CHECK PRESUPUESTO FALLADO**
+>
+> Precio del pliego insuficiente: en el peor caso KLG solo consume 1427.07 UF, dejando -107.07 UF negativos para el partner. Ni siquiera cubre KLG a rate acordado.
+
 ## Resumen ejecutivo
 
 Licitacion bajo Convenio Marco Chilecompra 2239-19-LR23 para desarrollar e implementar una Plataforma Integral de Atencion Ciudadana para la Subsecretaria de Energia (Chile), que centraliza portal ciudadano, catalogo de tramites, gestion de requerimientos ciudadanos, solicitudes SAIP (Ley 20.285) y oficios parlamentarios, con modulos transversales de bandejas, notificaciones, reporteria, interoperabilidad (Clave Unica, AD/Entra ID) y seguridad/auditoria. El desarrollo debe entregarse en 120 dias corridos (3 informes hito) con garantia posterior de 6 meses, stack obligatorio .NET/C# + React 18 + SQL Server, y transferencia completa de codigo fuente e IP al cliente via GitLab institucional. El presupuesto tope de 1.650 UF impuestos incluidos resulta ajustado frente a la amplitud del alcance y al equipo minimo obligatorio muy acotado (Jefe de Proyecto, Lider Tecnico, 1 Full Stack Sr y 1 Junior).
@@ -105,23 +109,25 @@ Rangos en USD sobre el precio base KLG:
 | +25% | $48750.00 | $77000.00 |
 
 
-## Analisis de viabilidad descendente (con reservas)
+## Descomposicion residual del precio del pliego
 
-Del precio al cliente, se reserva un % para impuestos y otro % para el partner. Lo que queda es lo que KLG factura al partner. La viabilidad chequea si eso alcanza a cubrir el costo interno con margen.
+Modelo: el partner NO reserva un % fijo. Su margen es residual = precio del pliego − impuestos − costo de KLG al rate acordado. Si el residual queda muy alto, la competencia probablemente baje el precio y KLG pierde la licitacion. Si queda muy bajo, el partner no acepta.
 
-| Concepto | Valor |
-|---|---|
-| Precio total al cliente (UF) | 1650.00 |
-| Reserva impuestos (20%) | 330.00 |
-| Reserva partner (30%) | 495.00 |
-| **KLG neto (UF)** | **825.00** |
-| **KLG neto (USD)** | **$35611.42** |
-| Costo interno KLG (rango) | $25350.00 – $40040.00 |
-| Margen KLG (peor caso) | -12.4% |
-| Margen KLG (mejor caso) | 28.8% |
-| **Veredicto** | **AJUSTADO** |
+**Estimacion de desarrollo KLG:** 1950 h – 3080 h equivalente a **903.50 – 1427.07 UF** al rate KLG × TC vigente. Compromiso propuesto: **1950 h ≡ 903.50 UF**.
 
-_TC usado para la conversion a USD: 43.17._
+| Concepto | Valor (UF) | % del total |
+|---|---:|---:|
+| Precio total del pliego | 1650.00 | 100% |
+| — Impuestos estimados (20%) | 330.00 | 20% |
+| = Neto disponible (KLG + partner) | 1320.00 | 80% |
+| — KLG (rango horas × rate) | 903.50 – 1427.07 | 54.8% – 86.5% |
+| = **Partner residual** | **-107.07 – 416.50** | **-6.5% – 25.2%** |
+
+**Semaforo del partner residual:** `MIXTO`
+
+Partner residual variable (-6.5% – 25.2%). Cruza el rango ideal (15%–30%). Depende del escenario real de horas.
+
+_TC USD → UF: 0.0232._
 
 
 

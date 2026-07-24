@@ -5,10 +5,10 @@
 **Moneda original de la licitacion:** {{ output.moneda_original }}
 **Tipo de cambio usado:** {{ fx.fecha }}{% if fx.stale_days > 0 %} (⚠ {{ fx.stale_days }} dias de antiguedad){% endif %}
 
-{% if totales.viabilidad_reserva and totales.viabilidad_reserva.sanity_warning -%}
+{% if totales.descomposicion_residual and totales.descomposicion_residual.sanity_warning -%}
 > ⚠ **SANITY CHECK PRESUPUESTO FALLADO**
 >
-> {{ totales.viabilidad_reserva.sanity_warning }}
+> {{ totales.descomposicion_residual.sanity_warning }}
 
 {% endif -%}
 ## Resumen ejecutivo
@@ -92,26 +92,29 @@ Rangos en USD sobre el precio base KLG:
 {% endfor %}
 {%- endif %}
 
-{% if totales.viabilidad_reserva -%}
-## Analisis de viabilidad descendente (con reservas)
+{% if totales.descomposicion_residual -%}
+{%- set dr = totales.descomposicion_residual -%}
+## Descomposicion residual del precio del pliego
 
-Del precio al cliente, se reserva un % para impuestos y otro % para el partner. Lo que queda es lo que KLG factura al partner. La viabilidad chequea si eso alcanza a cubrir el costo interno con margen.
+Modelo: el partner NO reserva un % fijo. Su margen es residual = precio del pliego − impuestos − costo de KLG al rate acordado. Si el residual queda muy alto, la competencia probablemente baje el precio y KLG pierde la licitacion. Si queda muy bajo, el partner no acepta.
 
-| Concepto | Valor |
-|---|---|
-| Precio total al cliente ({{ totales.viabilidad_reserva.moneda_original }}) | {{ "%.2f"|format(totales.viabilidad_reserva.precio_total_moneda_original) }} |
-| Reserva impuestos ({{ (totales.viabilidad_reserva.reserva_impuestos_pct * 100)|round(0)|int }}%) | {{ "%.2f"|format(totales.viabilidad_reserva.reserva_impuestos_ars_o_moneda) }} |
-| Reserva partner ({{ (totales.viabilidad_reserva.reserva_partner_pct * 100)|round(0)|int }}%) | {{ "%.2f"|format(totales.viabilidad_reserva.reserva_partner_ars_o_moneda) }} |
-| **KLG neto ({{ totales.viabilidad_reserva.moneda_original }})** | **{{ "%.2f"|format(totales.viabilidad_reserva.klg_neto_moneda_original) }}** |
-| **KLG neto (USD)** | **${{ "%.2f"|format(totales.viabilidad_reserva.klg_neto_usd) }}** |
-| Costo interno KLG (rango) | ${{ "%.2f"|format(totales.viabilidad_reserva.klg_costo_usd_bajo) }} – ${{ "%.2f"|format(totales.viabilidad_reserva.klg_costo_usd_alto) }} |
-| Margen KLG (peor caso) | {{ (totales.viabilidad_reserva.margen_klg_bajo * 100)|round(1) }}% |
-| Margen KLG (mejor caso) | {{ (totales.viabilidad_reserva.margen_klg_alto * 100)|round(1) }}% |
-| **Veredicto** | **{{ totales.viabilidad_reserva.veredicto|upper }}** |
+**Estimacion de desarrollo KLG:** {{ "%.0f"|format(dr.horas_bajo) }} h – {{ "%.0f"|format(dr.horas_alto) }} h equivalente a **{{ "%.2f"|format(dr.klg_moneda_bajo) }} – {{ "%.2f"|format(dr.klg_moneda_alto) }} {{ dr.moneda_original }}** al rate KLG × TC vigente. Compromiso propuesto: **{{ "%.0f"|format(dr.horas_compromiso) }} h ≡ {{ "%.2f"|format(dr.klg_moneda_compromiso) }} {{ dr.moneda_original }}**.
 
-{%- if totales.viabilidad_reserva.tc_usado %}
+| Concepto | Valor ({{ dr.moneda_original }}) | % del total |
+|---|---:|---:|
+| Precio total del pliego | {{ "%.2f"|format(dr.precio_total_moneda_original) }} | 100% |
+| — Impuestos estimados ({{ (dr.impuestos_pct * 100)|round(0)|int }}%) | {{ "%.2f"|format(dr.impuestos_moneda) }} | {{ (dr.impuestos_pct * 100)|round(0)|int }}% |
+| = Neto disponible (KLG + partner) | {{ "%.2f"|format(dr.neto_disponible_moneda) }} | {{ ((dr.neto_disponible_moneda / dr.precio_total_moneda_original) * 100)|round(0)|int }}% |
+| — KLG (rango horas × rate) | {{ "%.2f"|format(dr.klg_moneda_bajo) }} – {{ "%.2f"|format(dr.klg_moneda_alto) }} | {{ ((dr.klg_moneda_bajo / dr.precio_total_moneda_original) * 100)|round(1) }}% – {{ ((dr.klg_moneda_alto / dr.precio_total_moneda_original) * 100)|round(1) }}% |
+| = **Partner residual** | **{{ "%.2f"|format(dr.partner_residual_moneda_bajo) }} – {{ "%.2f"|format(dr.partner_residual_moneda_alto) }}** | **{{ (dr.partner_residual_pct_bajo * 100)|round(1) }}% – {{ (dr.partner_residual_pct_alto * 100)|round(1) }}%** |
 
-_TC usado para la conversion a USD: {{ "%.2f"|format(totales.viabilidad_reserva.tc_usado) }}._
+**Semaforo del partner residual:** `{{ dr.semaforo|upper }}`
+
+{{ dr.diagnostico }}
+
+{%- if dr.tc_moneda_por_usd %}
+
+_TC USD → {{ dr.moneda_original }}: {{ "%.4f"|format(dr.tc_moneda_por_usd) }}._
 {% endif %}
 {% endif %}
 

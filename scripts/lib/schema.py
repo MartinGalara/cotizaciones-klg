@@ -20,7 +20,8 @@ class Config(BaseModel):
     margen_partner_sugerido: list[float] = Field(min_length=1)
     viabilidad_margen_min: float = Field(ge=0, le=1)
     impuestos_reserva_pct: float = Field(default=0.20, ge=0, le=1)
-    partner_reserva_pct: float = Field(default=0.30, ge=0, le=1)
+    partner_reserva_pct: float = Field(default=0.30, ge=0, le=1)  # deprecado: modelo residual reemplaza este
+    partner_residual_ideal: list[float] = Field(default_factory=lambda: [0.15, 0.30])
     endpoints: dict[str, str]
     fx_cache_max_days: int = Field(ge=1)
     schema_version: int = Field(ge=1, le=MAX_SUPPORTED_SCHEMA_VERSION)
@@ -32,6 +33,15 @@ class Config(BaseModel):
             raise ValueError(
                 f"config.yaml: faltan endpoints requeridos: {sorted(missing)}. "
                 f"Requeridos: {sorted(REQUIRED_ENDPOINTS)}"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _partner_residual_ideal_valido(self) -> "Config":
+        r = self.partner_residual_ideal
+        if len(r) != 2 or r[0] >= r[1] or r[0] < 0 or r[1] > 1:
+            raise ValueError(
+                f"config.yaml: partner_residual_ideal debe ser [min, max] con 0 <= min < max <= 1. Recibido: {r}"
             )
         return self
 

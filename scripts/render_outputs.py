@@ -11,8 +11,8 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from scripts.lib.fx import _days_between, load_cached_fx
 from scripts.lib.pricing import (
     FxSnapshot,
+    calcular_descomposicion_residual,
     calcular_totales,
-    calcular_viabilidad_reserva,
     convertir_a_moneda_original,
 )
 from scripts.lib.schema import load_config, parse_agent_output
@@ -79,15 +79,16 @@ def main(argv: list[str] | None = None) -> int:
         totales = calcular_totales(output, cfg)
 
         if output.precio_total_pliego is not None:
-            totales.viabilidad_reserva = calcular_viabilidad_reserva(
+            horas_compromiso = sum(tm.compromiso_horas for tm in totales.por_modulo)
+            totales.descomposicion_residual = calcular_descomposicion_residual(
                 precio_total=output.precio_total_pliego,
                 moneda=output.moneda_original,
                 fx=fx,
-                tc_ars="blue",  # el subagent puede recomendar otro; interno muestra los 3
                 config=cfg,
-                costo_klg_usd_bajo=totales.costo_bajo,
-                costo_klg_usd_alto=totales.costo_alto,
                 horas_bajo=totales.horas_bajo,
+                horas_alto=totales.horas_alto,
+                horas_compromiso=horas_compromiso,
+                tc_ars="blue",
             )
 
         montos_ars = {}

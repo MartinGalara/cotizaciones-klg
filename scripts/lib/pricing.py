@@ -59,6 +59,36 @@ class ViabilidadReserva:
 
 
 @dataclass
+class DescomposicionResidual:
+    """Descomposicion residual del precio del pliego: cuanto queda para el partner
+    despues de restar impuestos y el costo de KLG al rate acordado.
+
+    Modelo mental: el partner NO reserva un % fijo. Su margen es residual = precio
+    total - impuestos - horas_KLG × rate_KLG. Si el residual queda muy alto, la
+    competencia probablemente baje el precio del pliego."""
+    precio_total_moneda_original: float
+    moneda_original: str
+    tc_moneda_por_usd: float | None  # cuanto vale 1 USD en moneda_original (None si USD)
+    impuestos_pct: float
+    impuestos_moneda: float
+    neto_disponible_moneda: float  # precio - impuestos, para KLG + partner
+    horas_bajo: float
+    horas_alto: float
+    horas_compromiso: float  # suma de compromiso_horas por modulo
+    klg_moneda_bajo: float  # horas_bajo × rate_klg_usd × TC
+    klg_moneda_alto: float  # horas_alto × rate_klg_usd × TC
+    klg_moneda_compromiso: float
+    # Partner residual = neto - klg. Bajo/alto es peor/mejor caso segun horas KLG.
+    partner_residual_moneda_bajo: float  # peor caso: KLG usa horas_alto
+    partner_residual_moneda_alto: float  # mejor caso: KLG usa horas_bajo
+    partner_residual_pct_bajo: float
+    partner_residual_pct_alto: float
+    semaforo: str  # "verde" | "amarillo_bajo" | "amarillo_alto" | "rojo_bajo" | "rojo_alto" | "mixto"
+    diagnostico: str
+    sanity_warning: str | None = None
+
+
+@dataclass
 class Totales:
     por_modulo: list[TotalesModulo]
     horas_bajo: float
@@ -71,7 +101,8 @@ class Totales:
     costo_alto: float
     viabilidad_numerica: str  # "viable" | "no-viable"
     sugerencias_partner: list[SugerenciaPartner] = field(default_factory=list)
-    viabilidad_reserva: ViabilidadReserva | None = None
+    viabilidad_reserva: ViabilidadReserva | None = None  # DEPRECADO: usar descomposicion_residual
+    descomposicion_residual: DescomposicionResidual | None = None
 
 
 def _horas_con_ia(horas: float, pct: float) -> float:
@@ -266,3 +297,163 @@ def _resolver_tc_ars(fx: FxSnapshot, tc: str) -> float:
             raise ValueError("FX ARS MEP no disponible para conversion")
         return fx.ars_mep
     raise ValueError(f"Tipo de cambio ARS no soportado: {tc}. Usar 'blue', 'oficial' o 'mep'.")
+
+
+def _tc_moneda_por_usd(moneda: str, fx: FxSnapshot, tc_ars: str = "blue") -> float | None:
+    """Cuanto vale 1 USD en la moneda dada. None si moneda es USD."""
+    if moneda == "USD":
+        return None
+    if moneda == "ARS":
+        return _resolver_tc_ars(fx, tc_ars)
+    if moneda == "CLP":
+        if fx.usd_clp is None:
+            raise ValueError("FX USD/CLP no disponible para conversion")
+        return fx.usd_clp
+    if moneda == "UF":
+        if fx.usd_clp is None or fx.uf_clp is None:
+            raise ValueError("FX UF/CLP incompleto para conversion")
+        # 1 USD vale (usd_clp / uf_clp) UF
+        return fx.usd_clp / fx.uf_clp
+    raise ValueError(f"Moneda no soportada: {moneda}")
+
+
+def _clasificar_semaforo_residual(
+    pct_bajo: float, pct_alto: float, ideal: list[float]
+) -> tuple[str, str]:
+    """Clasifica el rango [pct_bajo, pct_alto] contra el rango ideal [verde_min, verde_max].
+
+    Zonas (usa una holgura fija de 10 puntos porcentuales fuera del verde):
+      rojo_bajo:      pct_alto <= verde_min - 0.10
+      amarillo_bajo:  verde_min - 0.10 < pct_alto < verde_min  (todo por debajo pero cerca)
+      verde:          [pct_bajo, pct_alto] contenido en [verde_min, verde_max]
+      amarillo_alto:  verde_max < pct_bajo < verde_max + 0.15  (todo por encima pero cerca)
+      rojo_alto:      pct_bajo >= verde_max + 0.15
+      mixto:          el rango cruza fronteras
+
+    Devuelve (semaforo, diagnostico_texto).
+    """
+    verde_min, verde_max = ideal[0], ideal[1]
+    holgura_bajo = 0.10
+    holgura_alto = 0.15
+
+    if pct_alto < 0:
+        return (
+            "rojo_bajo",
+            f"Partner residual negativo (peor caso {pct_bajo*100:.1f}%, mejor caso {pct_alto*100:.1f}%). "
+            "El precio del pliego no alcanza para pagar KLG al rate acordado — no viable.",
+        )
+    # Todo por debajo del ideal
+    if pct_alto < verde_min:
+        if pct_alto <= verde_min - holgura_bajo:
+            return (
+                "rojo_bajo",
+                f"Partner residual muy chico ({pct_bajo*100:.1f}% – {pct_alto*100:.1f}%). "
+                f"Menor al minimo ideal ({verde_min*100:.0f}%). El partner probablemente no acepta la oferta.",
+            )
+        return (
+            "amarillo_bajo",
+            f"Partner residual apretado ({pct_bajo*100:.1f}% – {pct_alto*100:.1f}%). "
+            f"Cerca pero debajo del ideal ({verde_min*100:.0f}%–{verde_max*100:.0f}%). El partner puede desestimar.",
+        )
+    # Todo por encima del ideal
+    if pct_bajo > verde_max:
+        if pct_bajo >= verde_max + holgura_alto:
+            return (
+                "rojo_alto",
+                f"Partner residual muy grande ({pct_bajo*100:.1f}% – {pct_alto*100:.1f}%). "
+                f"Mayor al ideal ({verde_min*100:.0f}%–{verde_max*100:.0f}%). "
+                "La competencia probablemente presente ofertas menores y KLG pierde la licitacion.",
+            )
+        return (
+            "amarillo_alto",
+            f"Partner residual comodo ({pct_bajo*100:.1f}% – {pct_alto*100:.1f}%). "
+            f"Encima del ideal ({verde_min*100:.0f}%–{verde_max*100:.0f}%). Evaluar bajar precio o negociar con partner.",
+        )
+    # Todo dentro del verde
+    if pct_bajo >= verde_min and pct_alto <= verde_max:
+        return (
+            "verde",
+            f"Partner residual en sweet spot ({pct_bajo*100:.1f}% – {pct_alto*100:.1f}% dentro de "
+            f"{verde_min*100:.0f}%–{verde_max*100:.0f}%). Oferta competitiva probable.",
+        )
+    # Cruza fronteras
+    return (
+        "mixto",
+        f"Partner residual variable ({pct_bajo*100:.1f}% – {pct_alto*100:.1f}%). Cruza el rango ideal "
+        f"({verde_min*100:.0f}%–{verde_max*100:.0f}%). Depende del escenario real de horas.",
+    )
+
+
+def calcular_descomposicion_residual(
+    precio_total: float,
+    moneda: str,
+    fx: FxSnapshot,
+    config: Config,
+    horas_bajo: float,
+    horas_alto: float,
+    horas_compromiso: float,
+    tc_ars: str = "blue",
+) -> DescomposicionResidual:
+    """Descomposicion residual: cuanto queda para el partner despues de impuestos y KLG.
+
+    Modelo:
+      neto = precio_total - impuestos (impuestos = precio_total × impuestos_reserva_pct)
+      klg_moneda = horas × rate_klg_usd × TC_moneda_por_usd (TC en moneda original)
+      partner_residual = neto - klg_moneda
+
+    Bajo/alto se define por horas KLG:
+      - partner_residual_bajo (peor caso partner): usa horas_alto (KLG mas caro)
+      - partner_residual_alto (mejor caso partner): usa horas_bajo (KLG mas barato)
+    """
+    imp_pct = config.impuestos_reserva_pct
+    impuestos = precio_total * imp_pct
+    neto = precio_total - impuestos
+
+    tc = _tc_moneda_por_usd(moneda, fx, tc_ars)  # None si USD
+    rate = config.rate_klg_usd
+
+    if tc is None:
+        klg_bajo = horas_bajo * rate
+        klg_alto = horas_alto * rate
+        klg_compromiso = horas_compromiso * rate
+    else:
+        klg_bajo = horas_bajo * rate * tc
+        klg_alto = horas_alto * rate * tc
+        klg_compromiso = horas_compromiso * rate * tc
+
+    partner_bajo = neto - klg_alto  # peor caso: KLG usa horas_alto
+    partner_alto = neto - klg_bajo  # mejor caso: KLG usa horas_bajo
+    pct_bajo = partner_bajo / precio_total if precio_total > 0 else 0.0
+    pct_alto = partner_alto / precio_total if precio_total > 0 else 0.0
+
+    semaforo, diagnostico = _clasificar_semaforo_residual(pct_bajo, pct_alto, config.partner_residual_ideal)
+
+    sanity: str | None = None
+    if partner_bajo < 0:
+        sanity = (
+            f"Precio del pliego insuficiente: en el peor caso KLG solo consume "
+            f"{klg_alto:.2f} {moneda}, dejando {partner_bajo:.2f} {moneda} negativos para el partner. "
+            "Ni siquiera cubre KLG a rate acordado."
+        )
+
+    return DescomposicionResidual(
+        precio_total_moneda_original=precio_total,
+        moneda_original=moneda,
+        tc_moneda_por_usd=tc,
+        impuestos_pct=imp_pct,
+        impuestos_moneda=impuestos,
+        neto_disponible_moneda=neto,
+        horas_bajo=horas_bajo,
+        horas_alto=horas_alto,
+        horas_compromiso=horas_compromiso,
+        klg_moneda_bajo=klg_bajo,
+        klg_moneda_alto=klg_alto,
+        klg_moneda_compromiso=klg_compromiso,
+        partner_residual_moneda_bajo=partner_bajo,
+        partner_residual_moneda_alto=partner_alto,
+        partner_residual_pct_bajo=pct_bajo,
+        partner_residual_pct_alto=pct_alto,
+        semaforo=semaforo,
+        diagnostico=diagnostico,
+        sanity_warning=sanity,
+    )

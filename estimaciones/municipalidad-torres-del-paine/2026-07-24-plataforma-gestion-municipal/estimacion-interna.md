@@ -7,7 +7,7 @@
 
 > ⚠ **SANITY CHECK PRESUPUESTO FALLADO**
 >
-> Rate implicito (5.43 USD/h) por debajo del costo interno (13.0 USD/h). Cualquier hora entregada genera perdida.
+> Precio del pliego insuficiente: en el peor caso KLG solo consume 89779251.20 CLP, dejando -65779251.20 CLP negativos para el partner. Ni siquiera cubre KLG a rate acordado.
 
 ## Resumen ejecutivo
 
@@ -117,23 +117,25 @@ Rangos en USD sobre el precio base KLG:
 | +25% | $73000.00 | $118600.00 |
 
 
-## Analisis de viabilidad descendente (con reservas)
+## Descomposicion residual del precio del pliego
 
-Del precio al cliente, se reserva un % para impuestos y otro % para el partner. Lo que queda es lo que KLG factura al partner. La viabilidad chequea si eso alcanza a cubrir el costo interno con margen.
+Modelo: el partner NO reserva un % fijo. Su margen es residual = precio del pliego − impuestos − costo de KLG al rate acordado. Si el residual queda muy alto, la competencia probablemente baje el precio y KLG pierde la licitacion. Si queda muy bajo, el partner no acepta.
 
-| Concepto | Valor |
-|---|---|
-| Precio total al cliente (CLP) | 30000000.00 |
-| Reserva impuestos (20%) | 6000000.00 |
-| Reserva partner (30%) | 9000000.00 |
-| **KLG neto (CLP)** | **15000000.00** |
-| **KLG neto (USD)** | **$15852.22** |
-| Costo interno KLG (rango) | $37960.00 – $61672.00 |
-| Margen KLG (peor caso) | -289.0% |
-| Margen KLG (mejor caso) | -139.5% |
-| **Veredicto** | **NO-VIABLE** |
+**Estimacion de desarrollo KLG:** 2920 h – 4744 h equivalente a **55260416.00 – 89779251.20 CLP** al rate KLG × TC vigente. Compromiso propuesto: **2584 h ≡ 48901683.20 CLP**.
 
-_TC usado para la conversion a USD: 946.24._
+| Concepto | Valor (CLP) | % del total |
+|---|---:|---:|
+| Precio total del pliego | 30000000.00 | 100% |
+| — Impuestos estimados (20%) | 6000000.00 | 20% |
+| = Neto disponible (KLG + partner) | 24000000.00 | 80% |
+| — KLG (rango horas × rate) | 55260416.00 – 89779251.20 | 184.2% – 299.3% |
+| = **Partner residual** | **-65779251.20 – -31260416.00** | **-219.3% – -104.2%** |
+
+**Semaforo del partner residual:** `ROJO_BAJO`
+
+Partner residual negativo (peor caso -219.3%, mejor caso -104.2%). El precio del pliego no alcanza para pagar KLG al rate acordado — no viable.
+
+_TC USD → CLP: 946.2400._
 
 
 

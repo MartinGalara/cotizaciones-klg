@@ -26,12 +26,19 @@ Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema
 
 ```json
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "cliente": "<slug>",
-  "moneda_original": "USD | ARS | UF",
+  "moneda_original": "USD | ARS | UF | CLP",
   "modelo_comercial": "proyecto | bolsa-de-horas | staff-augmentation",
   "bolsa_total_horas": null,
   "precio_total_pliego": null,
+  "vigencia": {
+    "meses_desarrollo": null,
+    "meses_garantia": null,
+    "fecha_limite": null
+  },
+  "convenio_marco": null,
+  "transferencia_codigo_fuente": false,
   "resumen_ejecutivo": "<2-4 oraciones>",
   "modulos": [
     {
@@ -49,14 +56,14 @@ Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema
       ]
     }
   ],
-  "supuestos": ["<supuesto que TAMBIEN se comparte con el partner>"],
-  "riesgos": ["<riesgo que TAMBIEN se comparte con el partner>"],
-  "supuestos_internos": ["<supuesto de KLG que NO se comparte con el partner>"],
-  "riesgos_internos": ["<riesgo de KLG que NO se comparte con el partner>"],
+  "supuestos": ["<supuesto visible al partner>"],
+  "riesgos": ["<riesgo visible al partner>"],
+  "supuestos_internos": ["<supuesto solo KLG>"],
+  "riesgos_internos": ["<riesgo solo KLG>"],
   "viabilidad": {
     "veredicto": "viable | ajustado | no-viable",
     "razones": "<por que>",
-    "sugerencias": "<opcional: como mejorar viabilidad si corresponde>"
+    "sugerencias": "<opcional>"
   }
 }
 ```
@@ -64,12 +71,15 @@ Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema
 Restricciones del schema:
 - `horas_bajo <= horas_alto` (siempre).
 - `ai_agilizable_pct` entre 0 y 100.
-- `moneda_original` solo puede ser `USD`, `ARS` o `UF`.
+- `moneda_original` solo puede ser `USD`, `ARS`, `UF` o `CLP`.
 - `veredicto` solo puede ser `viable`, `ajustado` o `no-viable`.
 - `modelo_comercial` solo puede ser `proyecto`, `bolsa-de-horas` o `staff-augmentation`.
 - `compromiso_horas` (a nivel modulo) es opcional; si lo omitis el pipeline usa `horas_bajo` (conservador).
 - `bolsa_total_horas` es opcional; solo aplica cuando el pliego fija horas totales.
-- `precio_total_pliego` es opcional; setealo con el monto total que el cliente pagara (en la moneda original) cuando el pliego lo fije, o cuando conozcas el precio propuesto por el partner. Habilita el analisis descendente de viabilidad.
+- `precio_total_pliego` es opcional; setealo si el pliego fija el monto total al cliente.
+- `vigencia` es opcional; setea los campos que el pliego especifique (meses_desarrollo, meses_garantia, fecha_limite ISO).
+- `convenio_marco` es opcional; setealo con el codigo si el pliego lo menciona (ej: "2239-19-LR23").
+- `transferencia_codigo_fuente` default `false`; setealo a `true` si el RFP exige transferencia de codigo fuente + IP al cliente al finalizar.
 
 # Detectar `modelo_comercial`
 
@@ -106,15 +116,23 @@ Split obligatorio en dos listas cada uno:
 # Metodo de trabajo
 
 1. Leer `contexto.md` primero para entender parametros y catalogo.
-2. Leer todos los `docs-normalizados/*.md`.
-3. Detectar `moneda_original` (ARS si menciona pesos argentinos, UF si menciona unidades de fomento, USD si nada).
-4. Detectar `modelo_comercial` con la regla de arriba. Si es `bolsa-de-horas`, setear `bolsa_total_horas`. Si el pliego fija un monto total al cliente (moneda × horas fijas, precio maximo, etc.), setear tambien `precio_total_pliego` en esa moneda.
-5. Descomponer en modulos coherentes. Reusar nombres del catalogo cuando aplique.
-6. Por cada modulo, descomponer en tareas de 8-80 h con perfil, `horas_bajo`, `horas_alto`, `ai_agilizable_pct` y `ai_notas`.
-7. Setear `compromiso_horas` por modulo si aplica (bolsa fija o rangos muy amplios).
-8. Dividir supuestos y riesgos en publicos e internos.
-9. Emitir veredicto de viabilidad cualitativo.
-10. Escribir `agent-output.json` con `Write`. Confirmar `schema_version: 2`.
+2. Consultar la tabla "Rol de documentos" en `contexto.md`. Priorizar lectura en este orden: `sustancial (bases, EETT, TDR) > sustancial (respuestas/aclaraciones) > administrativo` (los administrativos, si aparecen, son solo referencia contextual).
+3. Leer todos los `docs-normalizados/*.md`. Cada uno tiene frontmatter YAML que indica:
+   - `rol`: sustancial, plantilla o administrativo.
+   - `tipo`: pdf-texto, pdf-escaneado, docx, xlsx, md, txt.
+   - `origen`: nombre original del archivo.
+4. **Para docs con `tipo: pdf-escaneado`**: leer con `Read` cada imagen en `docs-normalizados/<stem>_pages/pag_XX.png` UNA POR UNA. Extraer el texto visualmente y procesarlo como si fuera parte del RFP. Usá tus capacidades de vision.
+5. Detectar `moneda_original` (ARS/UF/CLP/USD segun contenido del RFP).
+6. Detectar `modelo_comercial`. Si es `bolsa-de-horas`, setear `bolsa_total_horas`. Si el pliego fija un monto total al cliente, setear `precio_total_pliego`.
+7. Detectar `vigencia`: buscar plazos en el pliego (meses de desarrollo, meses de garantia, fecha limite). Setea los campos que apliquen.
+8. Detectar `convenio_marco`: si el pliego menciona explicitamente un ID de Convenio Marco (formato tipico `NNNN-NN-LRNN`), setealo.
+9. Detectar `transferencia_codigo_fuente`: si el RFP exige transferencia de codigo fuente + IP al cliente al finalizar, setear `true`.
+10. Descomponer en modulos coherentes. Reusar nombres del catalogo cuando aplique.
+11. Por cada modulo, descomponer en tareas de 8-80 h con perfil, `horas_bajo`, `horas_alto`, `ai_agilizable_pct` y `ai_notas`.
+12. Setear `compromiso_horas` por modulo si aplica (bolsa fija o rangos muy amplios).
+13. Dividir supuestos y riesgos en publicos e internos.
+14. Emitir veredicto de viabilidad cualitativo.
+15. Escribir `agent-output.json` con `schema_version: 4`.
 
 # Guias de `ai_agilizable_pct`
 
@@ -138,3 +156,14 @@ Antes de emitir el JSON, valida mentalmente:
 - Si `modelo_comercial == "bolsa-de-horas"`: `bolsa_total_horas` esta seteado y la suma de `compromiso_horas` (o horas_bajo si compromiso es null) esta cerca del valor de la bolsa.
 - Split de supuestos/riesgos: nada del partner va a las listas "_internos".
 - Escribi siempre valores numericos (no strings) para horas y porcentajes.
+
+# Impacto de la transferencia de codigo fuente
+
+Si detectas que el RFP exige transferencia de codigo fuente + IP al cliente al finalizar:
+
+- Setear `transferencia_codigo_fuente: true`.
+- Aumentar en 10-15% las horas de tareas relacionadas con:
+  - Documentacion tecnica (API, arquitectura, base de datos).
+  - Handover formal y sesiones de traspaso.
+  - Capacitacion del equipo tecnico del cliente.
+- Explicitar en `supuestos` (visibles al partner) la condicion de transferencia y su impacto.

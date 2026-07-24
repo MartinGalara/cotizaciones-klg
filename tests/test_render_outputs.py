@@ -193,3 +193,144 @@ def test_render_aborta_cuando_cache_excede_max_days(tmp_path):
         text=True,
     )
     assert result.returncode == 1
+
+
+def test_render_muestra_seccion_vigencia_cuando_esta_seteada(tmp_path):
+    est = tmp_path / "estimaciones" / "test" / "2026-07-24-v"
+    est.mkdir(parents=True)
+    output = _sample_agent_output()
+    output["schema_version"] = 4
+    output["vigencia"] = {"meses_desarrollo": 10, "meses_garantia": 5, "fecha_limite": "2026-12-31"}
+    (est / "agent-output.json").write_text(json.dumps(output), encoding="utf-8")
+
+    cat = tmp_path / "catalogo"
+    cat.mkdir()
+    (cat / "config.yaml").write_text(
+        (ROOT / "catalogo" / "config.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (cat / "fx-cache.json").write_text(json.dumps(_sample_fx_cache()), encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "scripts.render_outputs",
+            str(est),
+            "--hoy", "2026-07-24",
+            "--config", str(cat / "config.yaml"),
+            "--catalogo-dir", str(cat),
+            "--templates-dir", str(ROOT / "templates"),
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    interno = (est / "estimacion-interna.md").read_text(encoding="utf-8")
+    assert "Vigencia" in interno
+    assert "10" in interno
+    assert "5" in interno
+    assert "2026-12-31" in interno
+
+
+def test_render_muestra_transferencia_codigo_fuente_cuando_true(tmp_path):
+    est = tmp_path / "estimaciones" / "test" / "2026-07-24-t"
+    est.mkdir(parents=True)
+    output = _sample_agent_output()
+    output["schema_version"] = 4
+    output["transferencia_codigo_fuente"] = True
+    (est / "agent-output.json").write_text(json.dumps(output), encoding="utf-8")
+
+    cat = tmp_path / "catalogo"
+    cat.mkdir()
+    (cat / "config.yaml").write_text(
+        (ROOT / "catalogo" / "config.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (cat / "fx-cache.json").write_text(json.dumps(_sample_fx_cache()), encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "scripts.render_outputs",
+            str(est),
+            "--hoy", "2026-07-24",
+            "--config", str(cat / "config.yaml"),
+            "--catalogo-dir", str(cat),
+            "--templates-dir", str(ROOT / "templates"),
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    interno = (est / "estimacion-interna.md").read_text(encoding="utf-8")
+    assert "Transferencia" in interno
+    assert "codigo fuente" in interno.lower() or "código fuente" in interno.lower()
+
+
+def test_render_muestra_sanity_warning_cuando_presupuesto_insuficiente(tmp_path):
+    est = tmp_path / "estimaciones" / "test" / "2026-07-24-s"
+    est.mkdir(parents=True)
+    output = _sample_agent_output()
+    output["schema_version"] = 4
+    output["moneda_original"] = "ARS"
+    output["precio_total_pliego"] = 1_000_000
+    (est / "agent-output.json").write_text(json.dumps(output), encoding="utf-8")
+
+    cat = tmp_path / "catalogo"
+    cat.mkdir()
+    (cat / "config.yaml").write_text(
+        (ROOT / "catalogo" / "config.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (cat / "fx-cache.json").write_text(json.dumps(_sample_fx_cache()), encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "scripts.render_outputs",
+            str(est),
+            "--hoy", "2026-07-24",
+            "--config", str(cat / "config.yaml"),
+            "--catalogo-dir", str(cat),
+            "--templates-dir", str(ROOT / "templates"),
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    interno = (est / "estimacion-interna.md").read_text(encoding="utf-8")
+    assert "SANITY" in interno.upper() or "Rate implicito" in interno or "por debajo" in interno.lower()
+
+
+def test_render_moneda_clp_muestra_fila_monto(tmp_path):
+    est = tmp_path / "estimaciones" / "test" / "2026-07-24-c"
+    est.mkdir(parents=True)
+    output = _sample_agent_output()
+    output["schema_version"] = 4
+    output["moneda_original"] = "CLP"
+    (est / "agent-output.json").write_text(json.dumps(output), encoding="utf-8")
+
+    cat = tmp_path / "catalogo"
+    cat.mkdir()
+    (cat / "config.yaml").write_text(
+        (ROOT / "catalogo" / "config.yaml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (cat / "fx-cache.json").write_text(json.dumps(_sample_fx_cache()), encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "scripts.render_outputs",
+            str(est),
+            "--hoy", "2026-07-24",
+            "--config", str(cat / "config.yaml"),
+            "--catalogo-dir", str(cat),
+            "--templates-dir", str(ROOT / "templates"),
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    interno = (est / "estimacion-interna.md").read_text(encoding="utf-8")
+    assert "CLP" in interno

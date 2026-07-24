@@ -100,6 +100,11 @@ def main(argv: list[str] | None = None) -> int:
             preferido = montos_ars.get("blue") or next(iter(montos_ars.values()), None)
             m_bajo = preferido["bajo"] if preferido else None
             m_alto = preferido["alto"] if preferido else None
+        elif output.moneda_original == "CLP":
+            if fx.usd_clp is None:
+                raise RuntimeError("FX USD/CLP no disponible")
+            m_bajo = totales.usd_klg_bajo * fx.usd_clp
+            m_alto = totales.usd_klg_alto * fx.usd_clp
         else:
             m_bajo = convertir_a_moneda_original(totales.usd_klg_bajo, output.moneda_original, fx)
             m_alto = convertir_a_moneda_original(totales.usd_klg_alto, output.moneda_original, fx)

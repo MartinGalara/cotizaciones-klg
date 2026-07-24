@@ -5,6 +5,12 @@
 **Moneda original de la licitacion:** {{ output.moneda_original }}
 **Tipo de cambio usado:** {{ fx.fecha }}{% if fx.stale_days > 0 %} (⚠ {{ fx.stale_days }} dias de antiguedad){% endif %}
 
+{% if totales.viabilidad_reserva and totales.viabilidad_reserva.sanity_warning -%}
+> ⚠ **SANITY CHECK PRESUPUESTO FALLADO**
+>
+> {{ totales.viabilidad_reserva.sanity_warning }}
+
+{% endif -%}
 ## Resumen ejecutivo
 
 {{ output.resumen_ejecutivo }}
@@ -17,6 +23,9 @@
 | Horas con IA | {{ "%.0f"|format(totales.horas_con_ia_bajo) }} | {{ "%.0f"|format(totales.horas_con_ia_alto) }} | — |
 | USD KLG al partner | ${{ "%.2f"|format(totales.usd_klg_bajo) }} | ${{ "%.2f"|format(totales.usd_klg_alto) }} | — |
 | Costo interno estimado | ${{ "%.2f"|format(totales.costo_bajo) }} | ${{ "%.2f"|format(totales.costo_alto) }} | — |
+{% if output.moneda_original == "CLP" and monto_moneda_original_bajo is not none -%}
+| Monto en CLP (a TC oficial {{ "%.0f"|format(fx.usd_clp) }}) | {{ "%.2f"|format(monto_moneda_original_bajo) }} | {{ "%.2f"|format(monto_moneda_original_alto) }} | — |
+{% endif -%}
 {% if montos_ars -%}
 {% for tc_nombre, m in montos_ars.items() -%}
 | Monto en ARS a TC {{ tc_nombre }} ({{ "%.0f"|format(m.tc) }}) | {{ "%.2f"|format(m.bajo) }} | {{ "%.2f"|format(m.alto) }} | — |
@@ -35,6 +44,19 @@ Bolsa fija definida por el pliego: **{{ "%.0f"|format(output.bolsa_total_horas) 
 | Rango bajo | {{ "%.0f"|format(totales.horas_bajo) }} | {{ "%+.0f"|format(totales.horas_bajo - output.bolsa_total_horas) }} h | {% if totales.horas_bajo <= output.bolsa_total_horas %}dentro{% else %}excede{% endif %} |
 | Rango alto | {{ "%.0f"|format(totales.horas_alto) }} | {{ "%+.0f"|format(totales.horas_alto - output.bolsa_total_horas) }} h | {% if totales.horas_alto <= output.bolsa_total_horas %}dentro{% else %}excede{% endif %} |
 | Compromiso propuesto | {{ "%.0f"|format(totales.por_modulo|sum(attribute="compromiso_horas")) }} | {{ "%+.0f"|format((totales.por_modulo|sum(attribute="compromiso_horas")) - output.bolsa_total_horas) }} h | {% if (totales.por_modulo|sum(attribute="compromiso_horas")) <= output.bolsa_total_horas %}dentro{% else %}excede{% endif %} |
+{% endif %}
+{% if output.vigencia -%}
+## Vigencia
+
+{% if output.vigencia.meses_desarrollo -%}
+- Meses de desarrollo: **{{ "%.0f"|format(output.vigencia.meses_desarrollo) }}**
+{% endif -%}
+{% if output.vigencia.meses_garantia is not none -%}
+- Meses de garantia tecnica: **{{ "%.0f"|format(output.vigencia.meses_garantia) }}**
+{% endif -%}
+{% if output.vigencia.fecha_limite -%}
+- Fecha limite del contrato: **{{ output.vigencia.fecha_limite }}**
+{% endif -%}
 {% endif %}
 
 ## Ahorro por IA (tareas agilizables)
@@ -134,3 +156,11 @@ _TC usado para la conversion a USD: {{ "%.2f"|format(totales.viabilidad_reserva.
 - {{ r }}
 {% endfor %}
 {%- endif %}
+
+{% if output.transferencia_codigo_fuente -%}
+## Transferencia de codigo fuente / IP
+
+> El contrato exige transferencia de código fuente y propiedad intelectual al cliente al finalizar.
+>
+> **Impacto en estimacion:** mayor esfuerzo de documentacion tecnica, handover formal y capacitacion (~+10-15% en modulos de documentacion y capacitacion).
+{% endif -%}

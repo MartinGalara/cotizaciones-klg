@@ -134,6 +134,8 @@ def test_parse_docs_escenario_torres_del_paine_filtra_y_prioriza(tmp_path):
     # Pero los 4 originales sí están en docs-originales
     assert (dest / "docs-originales" / "EETT-4589-12-LE26.pdf").exists()
     assert (dest / "docs-originales" / "ANEXO_1_identificacion.docx").exists()
+    assert (dest / "docs-originales" / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.pdf").exists()
+    assert (dest / "docs-originales" / "Decreto_A-511.md").exists()
     # Frontmatter YAML del EETT:
     contenido = (dest / "docs-normalizados" / "EETT-4589-12-LE26.md").read_text(encoding="utf-8")
     assert contenido.startswith("---\n")
@@ -189,3 +191,31 @@ def test_parse_docs_pdf_escaneado_renderiza_paginas_y_escribe_puente(tmp_path):
     assert (pages_dir / "pag_01.png").exists()
     assert (pages_dir / "pag_02.png").exists()
     assert (pages_dir / "pag_03.png").exists()
+
+
+def test_parse_docs_sin_priorizacion_procesa_escaneados_redundantes(tmp_path):
+    """Con --sin-priorizacion, un escaneado redundante NO se omite."""
+    inbox = tmp_path / "inbox" / "test" / "case"
+    inbox.mkdir(parents=True)
+    shutil.copy(FIX / "sample.pdf", inbox / "EETT-4589-12-LE26.pdf")  # legible
+    shutil.copy(FIX / "sample_scanned.pdf", inbox / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.pdf")  # escaneado (redundante en modo default)
+
+    result = _run(
+        [
+            sys.executable, "-m", "scripts.parse_docs",
+            str(inbox),
+            "--cliente", "test", "--slug", "case", "--hoy", "2026-07-24",
+            "--out-root", str(tmp_path / "estimaciones"),
+            "--sin-priorizacion",
+        ],
+        cwd=str(ROOT),
+    )
+    assert result.returncode == 0, result.stderr
+    dest = tmp_path / "estimaciones" / "test" / "2026-07-24-case"
+    # Ambos docs están normalizados (el escaneado ya no se omite)
+    assert (dest / "docs-normalizados" / "EETT-4589-12-LE26.md").exists()
+    assert (dest / "docs-normalizados" / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.md").exists()
+    # El escaneado tiene sus PNGs de páginas
+    pages_dir = dest / "docs-normalizados" / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001_pages"
+    assert pages_dir.exists()
+    assert (pages_dir / "pag_01.png").exists()

@@ -1,0 +1,224 @@
+{
+  "schema_version": 4,
+  "cliente": "municipalidad-torres-del-paine",
+  "moneda_original": "CLP",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 30000000,
+  "vigencia": {
+    "meses_desarrollo": 1,
+    "meses_garantia": 23,
+    "fecha_limite": null
+  },
+  "convenio_marco": null,
+  "transferencia_codigo_fuente": false,
+  "resumen_ejecutivo": "Licitacion publica (LE, sin Convenio Marco) de la Municipalidad de Torres del Paine (ID 4589-12-LE26) para una plataforma web integral de gestion municipal (SaaS/Cloud) con 14 modulos obligatorios: gestion documental con firma electronica avanzada, expediente electronico, correspondencia/oficina de partes, DTE, compras, viajes/flota, RRHH completo, portal ciudadano, OIRS, reportabilidad, control horario, PMG, Ley Karin y gestion de tareas/calendario/subrogancias, mas integraciones obligatorias con ClaveUnica, FirmaGob, DocDigital y SII. Contrato a suma alzada por 24 meses, presupuesto maximo CLP 30.000.000 impuestos incluidos, puesta en marcha completa en 30 dias corridos y soporte 8x5 con SLA y multas por incumplimiento de hasta 10% del contrato. El alcance funcional es propio de un ERP municipal completo; el presupuesto disponible es extremadamente bajo en relacion al esfuerzo de implementacion y 24 meses de soporte/mantenimiento requeridos.",
+  "modulos": [
+    {
+      "nombre": "Infraestructura y arquitectura base",
+      "tareas": [
+        {"desc": "Diseno de arquitectura SaaS multi-modulo y ambientes (dev/qa/prod)", "perfil": "devops", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Decision arquitectonica; IA ayuda en boilerplate de IaC pero el diseno es manual."},
+        {"desc": "CI/CD pipelines para despliegue continuo", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 45, "ai_notas": "Pipelines estandar generables con asistencia de IA."},
+        {"desc": "Infraestructura cloud con HA 99.9%, monitoreo y alerting", "perfil": "devops", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 20, "ai_notas": "Configuracion de HA y monitoreo requiere ajuste fino manual."},
+        {"desc": "Politicas de backup diario, DR (RPO 24h/RTO 8h) y pruebas de restauracion", "perfil": "devops", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 25, "ai_notas": "Scripts de backup agilizables con IA; validacion y pruebas son manuales."}
+      ]
+    },
+    {
+      "nombre": "Seguridad, autenticacion y auditoria",
+      "tareas": [
+        {"desc": "RBAC multi-perfil por usuario, rol y unidad", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Patron RBAC conocido, boilerplate acelerable."},
+        {"desc": "MFA para cuentas administradoras y privilegiadas", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Integracion TOTP estandar."},
+        {"desc": "Integracion ClaveUnica (OAuth gubernamental)", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Integracion custom con documentacion estatal variable."},
+        {"desc": "Auditoria de eventos y trazabilidad de cambios criticos", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Logging estructurado, patron repetible."},
+        {"desc": "Cifrado en transito/reposo y gestion de vulnerabilidades", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Hardening requiere revision manual de politicas."}
+      ]
+    },
+    {
+      "nombre": "Gestion documental",
+      "tareas": [
+        {"desc": "Editor de documentos WYSIWYG en linea con plantillas por tipo documental", "perfil": "frontend-sr", "horas_bajo": 56, "horas_alto": 88, "ai_agilizable_pct": 20, "ai_notas": "UX de editor rico requiere trabajo manual fino, aunque scaffolding se acelera."},
+        {"desc": "Motor de plantillas, campos automaticos y numeracion configurable (por unidad/tipo/serie)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 20, "ai_notas": "Logica de negocio custom de numeracion y series."},
+        {"desc": "Flujos de visacion, V°B° y devolucion con observaciones", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Workflow engine custom."},
+        {"desc": "Firma electronica simple/multiple e integracion FirmaGob", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 96, "ai_agilizable_pct": 10, "ai_notas": "Integracion estatal critica con documentacion variable, poco agilizable."},
+        {"desc": "Versionamiento y trazabilidad completa de documentos", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Patron de versionado estandar."},
+        {"desc": "Clasificacion de confidencialidad (publico/reservado/confidencial) y permisos", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Reglas de acceso sensibles requieren revision manual."},
+        {"desc": "Distribucion de documentos (interna, email, DocDigital)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Integraciones de envio con patrones conocidos."},
+        {"desc": "Validacion de documento final (QR, hash, codigo verificador)", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Generacion de hash/QR es boilerplate."}
+      ]
+    },
+    {
+      "nombre": "Expediente electronico",
+      "tareas": [
+        {"desc": "CRUD de expedientes con metadatos y estados", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 45, "ai_notas": "CRUD estandar."},
+        {"desc": "Asociacion documental, cronologia e indice/foliacion", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 25, "ai_notas": "Logica de foliacion y orden cronologico es especifica."},
+        {"desc": "Consulta, busqueda y exportacion integra del expediente", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Exportacion estructurada, patron repetible."},
+        {"desc": "Comparticion controlada por permisos entre unidades", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 35, "ai_notas": "Permisos sobre patron RBAC existente."}
+      ]
+    },
+    {
+      "nombre": "Correspondencia y oficina de partes",
+      "tareas": [
+        {"desc": "Ingreso, derivacion y seguimiento de correspondencia interna/externa", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Flujo CRUD con estados, parcialmente estandar."},
+        {"desc": "Clasificacion de reserva/confidencialidad de correspondencia", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "Reutiliza motor de permisos de documentos."},
+        {"desc": "Casilla electronica institucional y comprobantes de recepcion/despacho", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Integracion de correo con trazabilidad custom."},
+        {"desc": "Vinculacion de correspondencia con expedientes y documentos", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 35, "ai_notas": "Relaciones entre entidades ya modeladas."}
+      ]
+    },
+    {
+      "nombre": "Gestion de DTE, facturas y boletas",
+      "tareas": [
+        {"desc": "Registro, derivacion y control de estados de DTE/facturas/boletas", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Flujo de estados parametrizable."},
+        {"desc": "Integracion/consulta con SII para validacion de DTE", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 10, "ai_notas": "Integracion estatal critica, documentacion variable segun disponibilidad de credenciales."},
+        {"desc": "Alertas de plazos y vinculacion con solicitudes de compra/decretos de pago", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Sistema de alertas reutilizable de otros modulos."}
+      ]
+    },
+    {
+      "nombre": "Solicitudes de compra y control de pago de facturas",
+      "tareas": [
+        {"desc": "Flujo de solicitud, visacion y aprobacion de compras", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Workflow de aprobacion estandar."},
+        {"desc": "Vinculacion con DTE, facturas y documentos de respaldo", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 35, "ai_notas": "Relaciones entre modulos ya modelados."}
+      ]
+    },
+    {
+      "nombre": "Viajes, cometidos, decretos y flota",
+      "tareas": [
+        {"desc": "Flujo de solicitud de cometidos/viajes y decretos asociados", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Workflow reutilizando motor documental."},
+        {"desc": "Administracion de vehiculos institucionales, conductores y vencimientos", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "CRUD con reglas de disponibilidad."},
+        {"desc": "Alertas de vencimientos y conflictos de disponibilidad", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Motor de alertas reutilizable."}
+      ]
+    },
+    {
+      "nombre": "Modulos de recursos humanos",
+      "tareas": [
+        {"desc": "Permisos administrativos y vacaciones/feriados legales", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "CRUD con reglas de saldo."},
+        {"desc": "Registro y control de horas extraordinarias", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 35, "ai_notas": "CRUD estandar con calculo simple."},
+        {"desc": "Licencias medicas/de salud con confidencialidad reforzada", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "Requiere reglas de acceso restringido."},
+        {"desc": "Ficha de funcionario parametrizable", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 45, "ai_notas": "CRUD estandar."},
+        {"desc": "Liquidaciones de remuneraciones (carga, firma, consulta, descarga)", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 25, "ai_notas": "Requiere firma y control de acceso estricto."},
+        {"desc": "Autoservicio de funcionario (saldos, historial, estados) y administracion de reglas", "perfil": "fullstack-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "UI de consulta sobre datos ya modelados."}
+      ]
+    },
+    {
+      "nombre": "Portal ciudadano",
+      "tareas": [
+        {"desc": "Autenticacion ciudadana via ClaveUnica y perfil externo", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 15, "ai_notas": "Reutiliza integracion ClaveUnica pero con flujo publico distinto."},
+        {"desc": "Formularios electronicos dinamicos y presentacion de tramites", "perfil": "fullstack-sr", "horas_bajo": 56, "horas_alto": 88, "ai_agilizable_pct": 25, "ai_notas": "Motor de formularios parametrizables, parcialmente generable."},
+        {"desc": "Seguimiento de estado de tramites y notificaciones al ciudadano", "perfil": "fullstack-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Reutiliza motor de notificaciones interno."},
+        {"desc": "Oficina de partes digital externa (recepcion de documentos/facturas)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Extension del modulo de correspondencia."},
+        {"desc": "Mapa georreferenciado de servicios, noticias y calendario administrable", "perfil": "fullstack-ssr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "Integracion de mapas y CMS liviano."},
+        {"desc": "UI accesible (temas, contraste, tamano de fuente, responsive, persistencia de preferencias)", "perfil": "frontend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Componentes de accesibilidad con patrones conocidos pero validacion manual."}
+      ]
+    },
+    {
+      "nombre": "Oficina OIRS",
+      "tareas": [
+        {"desc": "Ingreso, derivacion, plazos, trazabilidad y cierre de solicitudes ciudadanas", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Workflow similar a correspondencia/expediente."}
+      ]
+    },
+    {
+      "nombre": "Reportabilidad",
+      "tareas": [
+        {"desc": "Motor de reportes y paneles configurables multi-modulo", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "Motor generico requiere diseno cuidadoso."},
+        {"desc": "Exportacion XLSX/CSV/PDF de reportes y listados", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 50, "ai_notas": "Exportadores estandar altamente generables."},
+        {"desc": "Dashboards con graficos por modulo", "perfil": "frontend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "Widgets de grafico reutilizables (Recharts/ECharts)."}
+      ]
+    },
+    {
+      "nombre": "Control horario",
+      "tareas": [
+        {"desc": "Registro de marcacion, restricciones por dispositivo/IP/ubicacion", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 25, "ai_notas": "Reglas de restriccion requieren ajuste especifico."},
+        {"desc": "Reportabilidad, historial y exportacion de marcaciones", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Reutiliza motor de reportes."}
+      ]
+    },
+    {
+      "nombre": "Control y seguimiento PMG",
+      "tareas": [
+        {"desc": "Gestion de metas, responsables, evidencias y estados de cumplimiento", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "CRUD con flujo de estados."},
+        {"desc": "Reportabilidad, impresion/exportacion y consulta de solo lectura para concejales", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Reutiliza motor de reportes y permisos."}
+      ]
+    },
+    {
+      "nombre": "Modulo Ley Karin",
+      "tareas": [
+        {"desc": "Flujo confidencial de denuncias con perfiles de acceso restringidos", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 15, "ai_notas": "Requisitos de confidencialidad reforzada exigen diseno manual cuidadoso."}
+      ]
+    },
+    {
+      "nombre": "Gestion de tareas, calendario institucional y subrogancias",
+      "tareas": [
+        {"desc": "Asignacion y seguimiento de tareas con notificaciones", "perfil": "fullstack-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "In-app notifications con patron conocido."},
+        {"desc": "Calendario institucional con exportacion/sincronizacion estandar", "perfil": "fullstack-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Integracion de formato iCal estandar."},
+        {"desc": "Gestion de subrogancias y redireccion automatica de tareas", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Logica de negocio especifica sobre asignaciones."}
+      ]
+    },
+    {
+      "nombre": "Migracion de datos historicos",
+      "tareas": [
+        {"desc": "Analisis de datos legacy y mapeo hacia el nuevo modelo", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 15, "ai_notas": "Depende de calidad de datos del proveedor saliente, mayormente manual."},
+        {"desc": "Migracion de prueba e informe de resultados", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 20, "ai_notas": "Scripts de ETL parcialmente generables, validacion manual."},
+        {"desc": "Migracion definitiva y validacion por muestras/totales de control", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Ejecucion critica que exige verificacion manual exhaustiva."},
+        {"desc": "Repositorio historico consultable para datos no migrables estructuradamente", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 35, "ai_notas": "Repositorio de solo lectura, patron simple."}
+      ]
+    },
+    {
+      "nombre": "Capacitacion y documentacion",
+      "tareas": [
+        {"desc": "Preparacion de manuales, videos e instructivos para usuarios y administradores", "perfil": "ux", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 55, "ai_notas": "Documentacion tecnica altamente agilizable con IA."},
+        {"desc": "Ejecucion de capacitacion inicial (12h cronologicas minimas) a administradores y usuarios", "perfil": "pm", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": "Actividad presencial/remota con personas, no agilizable."}
+      ]
+    },
+    {
+      "nombre": "QA y testing integral",
+      "tareas": [
+        {"desc": "Plan de pruebas y casos funcionales por modulo (14 modulos + integraciones)", "perfil": "qa", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 30, "ai_notas": "Generacion de casos de prueba parcialmente asistible con IA."},
+        {"desc": "Ejecucion de pruebas integrales y marcha blanca (10 dias habiles)", "perfil": "qa", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana con usuarios municipales reales."},
+        {"desc": "Regresion y ajustes post marcha blanca", "perfil": "qa", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 10, "ai_notas": "Correccion de bugs detectados, mayormente manual."}
+      ]
+    },
+    {
+      "nombre": "Gestion de proyecto (24 meses)",
+      "tareas": [
+        {"desc": "Kickoff, planificacion y plan de implementacion/migracion/pruebas", "perfil": "pm", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Documentos de plan parcialmente generables, decision de contenido manual."},
+        {"desc": "Coordinacion y seguimiento mensual con Unidad Tecnica durante 24 meses", "perfil": "pm", "horas_bajo": 120, "horas_alto": 192, "ai_agilizable_pct": 0, "ai_notas": "Reuniones y coordinacion humana recurrente, no agilizable."},
+        {"desc": "Reporting de cumplimiento SLA y disponibilidad durante 24 meses", "perfil": "pm", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Generacion de reportes periodicos parcialmente automatizable."}
+      ]
+    },
+    {
+      "nombre": "Soporte y mantenimiento (24 meses)",
+      "compromiso_horas": 480,
+      "tareas": [
+        {"desc": "Soporte tecnico correctivo 8x5 y mesa de ayuda/tickets durante 24 meses", "perfil": "devops", "horas_bajo": 480, "horas_alto": 720, "ai_agilizable_pct": 15, "ai_notas": "Atencion de incidentes reales, poco agilizable; triage inicial puede asistirse con IA."},
+        {"desc": "Mantenimiento evolutivo y adecuaciones normativas durante 24 meses", "perfil": "backend-ssr", "horas_bajo": 240, "horas_alto": 480, "ai_agilizable_pct": 25, "ai_notas": "Cambios normativos requieren interpretacion legal manual, implementacion parcialmente agilizable."},
+        {"desc": "Monitoreo de disponibilidad (99.9%) y reporting de SLA durante 24 meses", "perfil": "devops", "horas_bajo": 96, "horas_alto": 192, "ai_agilizable_pct": 30, "ai_notas": "Dashboards de monitoreo reutilizables, revision manual periodica."}
+      ]
+    }
+  ],
+  "supuestos": [
+    "La prestacion del servicio permite trabajo remoto para el equipo de desarrollo; solo hitos especificos (capacitacion, marcha blanca) podrian requerir presencia segun defina la Municipalidad.",
+    "El equipo del partner/oferente cuenta con experiencia previa en integraciones con plataformas estatales chilenas (ClaveUnica, FirmaGob, DocDigital, SII).",
+    "La Municipalidad entregara oportunamente las credenciales, habilitaciones y antecedentes necesarios para las integraciones obligatorias con plataformas del Estado.",
+    "Los datos historicos a migrar seran entregados por el proveedor saliente en formatos exportables y documentados; datos no estructurados se incorporaran a un repositorio historico consultable, segun lo permiten las bases.",
+    "Las 12 horas cronologicas minimas de capacitacion se ejecutan en modalidad remota o presencial segun disponibilidad, sin overhead logistico mayor."
+  ],
+  "riesgos": [
+    "El plazo de puesta en marcha completa (30 dias corridos desde credenciales) es muy ajustado para el alcance de 14 modulos obligatorios mas integraciones estatales criticas; existe riesgo de multas por atraso (1 UTM por dia habil) desde el inicio del contrato.",
+    "La disponibilidad y estabilidad de las integraciones estatales (ClaveUnica, FirmaGob, DocDigital, SII) depende de terceros fuera del control del oferente; demoras en su habilitacion pueden impactar la aceptacion de la puesta en marcha.",
+    "El presupuesto maximo disponible (CLP 30.000.000 impuestos incluidos por 24 meses) es considerablemente bajo en relacion al alcance funcional exigido (ERP municipal completo con 14 modulos, SLA 24/7 y soporte continuo), lo que puede presionar recortes de calidad o incumplimientos de SLA no deseables para ningun oferente serio."
+  ],
+  "supuestos_internos": [
+    "Se asume que KLG participaria como subcontratista tecnologico de un partner/oferente que licita directamente ante la Municipalidad, dado que la Ley 19.886 exige inscripcion en Registro de Proveedores/ChileProveedores del oferente formal.",
+    "Se asume tipo de cambio CLP/USD de referencia segun contexto.md (USD/CLP 946.24) para el analisis interno de viabilidad; el contrato se factura en CLP durante 24 meses sin reajustes, exponiendo a riesgo cambiario.",
+    "Se asume que el partner podria intentar tomar este proyecto como inversion estrategica de portafolio/referencia en el sector municipal chileno, aceptando margen negativo o nulo en el corto plazo."
+  ],
+  "riesgos_internos": [
+    "El presupuesto fijo sin reajustes durante 24 meses en un contexto de riesgo cambiario e inflacionario CLP representa perdida de poder adquisitivo real del contrato mes a mes para KLG como subcontratista.",
+    "El rate efectivo implicito del pliego (aprox. USD 10-11/h sobre el esfuerzo estimado) esta por debajo del costo interno KLG de USD 13/h, por lo que el proyecto es sub-costo estructural antes de aplicar cualquier margen de partner.",
+    "Las multas contractuales (hasta 10% del monto total del contrato, mas 1 UTM por dia habil de atraso y 2 UTM por evento de indisponibilidad) representan riesgo financiero adicional sobre un contrato que ya opera con margen negativo.",
+    "Baja probabilidad de renovacion rentable: el precedente de precio fijado por la Municipalidad para este alcance dificulta renegociar tarifas al alza en una eventual extension o nueva licitacion."
+  ],
+  "viabilidad": {
+    "veredicto": "no-viable",
+    "razones": "El presupuesto maximo de CLP 30.000.000 (impuestos incluidos) para 24 meses equivale a aproximadamente USD 31.700 totales (~USD 1.320/mes) al tipo de cambio de referencia. El esfuerzo de ingenieria estimado para el alcance descrito (14 modulos obligatorios de un ERP municipal completo, integraciones estatales criticas, SLA 24/7 con penalidades, migracion de datos y 24 meses de soporte/mantenimiento) ronda entre 2.900 y 4.300+ horas. Esto implica un rate efectivo muy por debajo del costo interno KLG (USD 13/h), incluso antes de considerar margen de partner, impuestos o reservas. El contrato es a suma alzada sin reajustes, con multas de hasta 10% del monto total, lo que agrava el riesgo financiero.",
+    "sugerencias": "Si el partner insiste en presentar oferta, evaluar: (a) participar solo si asume el proyecto como inversion de portafolio/referencia sin expectativa de margen en los 24 meses; (b) intentar via consultas/aclaraciones reducir el alcance obligatorio (ej. diferir modulos de menor criticidad como PMG o Ley Karin a fases posteriores) o extender el plazo de puesta en marcha; (c) evaluar si conviene no presentarse dado el desajuste estructural entre presupuesto y alcance."
+  }
+}

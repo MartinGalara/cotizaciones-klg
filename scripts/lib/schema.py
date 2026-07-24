@@ -9,7 +9,7 @@ import yaml
 from pydantic import BaseModel, Field, model_validator
 
 
-MAX_SUPPORTED_SCHEMA_VERSION = 3
+MAX_SUPPORTED_SCHEMA_VERSION = 4
 
 REQUIRED_ENDPOINTS = frozenset({"ars_dolarapi", "uf_mindicador", "dolar_mindicador"})
 
@@ -75,16 +75,25 @@ class Viabilidad(BaseModel):
     sugerencias: str = ""
 
 
+class Vigencia(BaseModel):
+    meses_desarrollo: float | None = Field(default=None, gt=0)
+    meses_garantia: float | None = Field(default=None, ge=0)
+    fecha_limite: str | None = None
+
+
 ModeloComercial = Literal["proyecto", "bolsa-de-horas", "staff-augmentation"]
 
 
 class AgentOutput(BaseModel):
     schema_version: int = Field(ge=1, le=MAX_SUPPORTED_SCHEMA_VERSION)
     cliente: str = Field(min_length=1)
-    moneda_original: Literal["USD", "ARS", "UF"]
+    moneda_original: Literal["USD", "ARS", "UF", "CLP"]
     modelo_comercial: ModeloComercial = "proyecto"
     bolsa_total_horas: float | None = Field(default=None, gt=0)
     precio_total_pliego: float | None = Field(default=None, gt=0)
+    vigencia: Vigencia | None = None
+    convenio_marco: str | None = None
+    transferencia_codigo_fuente: bool = False
     resumen_ejecutivo: str = Field(min_length=1)
     modulos: list[Modulo] = Field(min_length=1)
     supuestos: list[str] = []

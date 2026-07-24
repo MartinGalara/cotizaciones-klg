@@ -26,7 +26,7 @@ def _config_yaml_completo() -> str:
         "  uf_mindicador: 'https://mindicador.cl/api/uf'\n"
         "  dolar_mindicador: 'https://mindicador.cl/api/dolar'\n"
         "fx_cache_max_days: 7\n"
-        "schema_version: 3\n"
+        "schema_version: 4\n"
     )
 
 
@@ -62,7 +62,7 @@ def test_load_config_falla_si_falta_endpoint_requerido(tmp_path):
 
 def test_load_config_schema_version_mayor_al_soportado_falla(tmp_path):
     cfg_file = tmp_path / "config.yaml"
-    cfg_file.write_text(_config_yaml_completo().replace("schema_version: 3", "schema_version: 4"), encoding="utf-8")
+    cfg_file.write_text(_config_yaml_completo().replace("schema_version: 4", "schema_version: 5"), encoding="utf-8")
     with pytest.raises(ValidationError):
         load_config(cfg_file)
 
@@ -339,5 +339,62 @@ def test_parse_agent_output_schema_version_mayor_al_soportado_falla():
 def test_parse_agent_output_compromiso_horas_negativo_falla():
     raw = _minimal_raw(schema_version=2)
     raw["modulos"][0]["compromiso_horas"] = -1
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw)
+
+
+def test_parse_agent_output_moneda_clp_es_valida():
+    raw = _minimal_raw(schema_version=4, moneda_original="CLP")
+    out = parse_agent_output(raw)
+    assert out.moneda_original == "CLP"
+
+
+def test_parse_agent_output_v4_con_vigencia_completa():
+    raw = _minimal_raw(schema_version=4)
+    raw["vigencia"] = {"meses_desarrollo": 10, "meses_garantia": 5, "fecha_limite": "2026-12-31"}
+    out = parse_agent_output(raw)
+    assert out.vigencia.meses_desarrollo == 10
+    assert out.vigencia.meses_garantia == 5
+    assert out.vigencia.fecha_limite == "2026-12-31"
+
+
+def test_parse_agent_output_v4_con_vigencia_solo_fecha():
+    raw = _minimal_raw(schema_version=4)
+    raw["vigencia"] = {"fecha_limite": "2026-12-31"}
+    out = parse_agent_output(raw)
+    assert out.vigencia.meses_desarrollo is None
+    assert out.vigencia.meses_garantia is None
+    assert out.vigencia.fecha_limite == "2026-12-31"
+
+
+def test_parse_agent_output_v4_convenio_marco_y_transferencia():
+    raw = _minimal_raw(
+        schema_version=4,
+        convenio_marco="2239-19-LR23",
+        transferencia_codigo_fuente=True,
+    )
+    out = parse_agent_output(raw)
+    assert out.convenio_marco == "2239-19-LR23"
+    assert out.transferencia_codigo_fuente is True
+
+
+def test_parse_agent_output_v4_defaults_backwards_compat():
+    """v3 sin campos nuevos parsea con defaults."""
+    raw = _minimal_raw(schema_version=3)
+    out = parse_agent_output(raw)
+    assert out.vigencia is None
+    assert out.convenio_marco is None
+    assert out.transferencia_codigo_fuente is False
+
+
+def test_parse_agent_output_vigencia_meses_negativo_falla():
+    raw = _minimal_raw(schema_version=4)
+    raw["vigencia"] = {"meses_desarrollo": -1}
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw)
+
+
+def test_parse_agent_output_v5_sigue_fallando():
+    raw = _minimal_raw(schema_version=5)
     with pytest.raises(ValidationError):
         parse_agent_output(raw)

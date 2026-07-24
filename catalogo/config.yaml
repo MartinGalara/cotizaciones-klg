@@ -18,15 +18,14 @@ impuestos_reserva_pct: 0.20   # IVA + IIBB (aprox del total facturado)
 # Se mantiene para backwards compat con estimaciones viejas que usan calcular_viabilidad_reserva.
 partner_reserva_pct: 0.30
 
-# Rango ideal (en % del precio total del pliego) del partner residual.
-# El partner residual es lo que sobra despues de restar impuestos y KLG del precio total.
-# Semaforo:
-#   verde:         rango dentro de [ideal_min, ideal_max]
-#   amarillo_bajo: rango debajo pero cerca (holgura 10pp)
-#   amarillo_alto: rango arriba pero cerca (holgura 15pp)
-#   rojo_bajo:     partner no acepta (residual muy chico)
-#   rojo_alto:     competencia gana con precio menor (residual muy grande)
+# DEPRECADO (modelo residual reemplazado por analisis competitivo). Se mantiene por back-compat.
 partner_residual_ideal: [0.15, 0.30]
+
+# Ratio del partner sobre el pago a KLG en el analisis competitivo.
+# Default 0.4286 = 30/70 del ejemplo Excel C.UNIX (partner 30% del ingreso limpio,
+# KLG 70% del limpio → ratio partner/KLG = 30/70 = 42.86%).
+# Cambiar por partner si negocian otro reparto.
+partner_ratio_sobre_klg: 0.4286
 
 # Endpoints de FX
 endpoints:

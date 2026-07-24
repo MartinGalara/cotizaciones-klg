@@ -7,7 +7,7 @@
 
 > ⚠ **SANITY CHECK PRESUPUESTO FALLADO**
 >
-> Precio del pliego insuficiente: en el peor caso KLG solo consume 94851097.60 CLP, dejando -46851097.60 CLP negativos para el partner. Ni siquiera cubre KLG a rate acordado.
+> Suma comprometida (124902207.71 CLP, 208.2%) supera el techo del pliego (60000000.00). La formula no cierra — KLG + impuestos + partner (a ratio configurado) excede lo disponible.
 
 ## Resumen ejecutivo
 
@@ -128,23 +128,22 @@ Rangos en USD sobre el precio base KLG:
 | +25% | $83500.00 | $125300.00 |
 
 
-## Descomposicion residual del precio del pliego
+## Analisis competitivo del precio del pliego
 
-Modelo: el partner NO reserva un % fijo. Su margen es residual = precio del pliego − impuestos − costo de KLG al rate acordado. Si el residual queda muy alto, la competencia probablemente baje el precio y KLG pierde la licitacion. Si queda muy bajo, el partner no acepta.
+**Modelo:** aplicamos la formula del partner (ratio fijo sobre lo que le paga a KLG). Del techo del pliego se descuentan KLG (horas promedio × rate × TC), impuestos e importe del partner. Lo que sobra es el **margen competitivo** — cuanto podemos bajar el precio de la oferta y seguir cerrando los numeros con la formula pactada.
 
-**Estimacion de desarrollo KLG:** 3340 h – 5012 h equivalente a **63208832.00 – 94851097.60 CLP** al rate KLG × TC vigente. Compromiso propuesto: **3340 h ≡ 63208832.00 CLP**.
+**Horas KLG (promedio):** 4176 h ≡ **79029964.80 CLP** al rate KLG × TC vigente.
 
 | Concepto | Valor (CLP) | % del total |
 |---|---:|---:|
-| Precio total del pliego | 60000000.00 | 100% |
-| — Impuestos estimados (20%) | 12000000.00 | 20% |
-| = Neto disponible (KLG + partner) | 48000000.00 | 80% |
-| — KLG (rango horas × rate) | 63208832.00 – 94851097.60 | 105.3% – 158.1% |
-| = **Partner residual** | **-46851097.60 – -15208832.00** | **-78.1% – -25.3%** |
+| Total de la licitacion | 60000000.00 | 100.0% |
+| — KLG (horas promedio × rate) | 79029964.80 | 131.7% |
+| — Impuestos (20% del total) | 12000000.00 | 20.0% |
+| — Partner (42.9% de KLG) | 33872242.91 | 56.5% |
+| = **Suma comprometida** | **124902207.71** | **208.2%** |
+| = **Margen competitivo** | **-64902207.71** | **-108.2%** |
 
-**Semaforo del partner residual:** `ROJO_BAJO`
-
-Partner residual negativo (peor caso -78.1%, mejor caso -25.3%). El precio del pliego no alcanza para pagar KLG al rate acordado — no viable.
+Sin margen competitivo: la suma KLG + impuestos + partner (208.2%) supera el 100% del techo del pliego. Descartar u obtener descuento del partner.
 
 _TC USD → CLP: 946.2400._
 

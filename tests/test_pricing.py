@@ -1,6 +1,7 @@
 import pytest
 
 from scripts.lib.pricing import (
+    calcular_analisis_competitivo,
     calcular_descomposicion_residual,
     calcular_totales,
     calcular_viabilidad_reserva,
@@ -483,10 +484,153 @@ def test_descomposicion_residual_sanity_dispara_si_klg_supera_neto():
         "partner_residual_ideal": [0.15, 0.30],
         "rate_klg_usd": 20.0,
     })
-    # 10k USD, KLG 1000 h × 20 = 20k. Neto = 8k. Partner residual = 8k - 20k = -12k
     d = calcular_descomposicion_residual(
         precio_total=10_000, moneda="USD", fx=fx, config=cfg,
         horas_bajo=1000, horas_alto=1000, horas_compromiso=1000,
     )
     assert d.sanity_warning is not None
     assert d.partner_residual_moneda_bajo < 0
+
+
+# ---------------------------------------------------------------------------
+# calcular_analisis_competitivo
+# ---------------------------------------------------------------------------
+
+
+def test_analisis_competitivo_aduanas_uf_saludable():
+    """Caso real Aduanas: 4752 UF, KLG 3112-4104 h (promedio 3608), ratio partner 0.4286.
+    Debe dar margen competitivo saludable (~30%)."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=40844.79, usd_clp=946.24, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_ratio_sobre_klg": 0.4286,
+        "rate_klg_usd": 20.0,
+    })
+    a = calcular_analisis_competitivo(
+        precio_total=4752, moneda="UF", fx=fx, config=cfg,
+        horas_bajo=3112, horas_alto=4104,
+    )
+    assert a.horas_promedio == pytest.approx(3608)
+    # KLG = 3608 × 20 × (946.24/40844.79) ≈ 1671.71
+    assert a.klg_moneda == pytest.approx(3608 * 20 * (946.24 / 40844.79), rel=1e-3)
+    # Impuestos = 4752 × 0.20 = 950.4
+    assert a.impuestos_moneda == pytest.approx(950.4)
+    # Partner = KLG × 0.4286
+    assert a.partner_moneda == pytest.approx(a.klg_moneda * 0.4286, rel=1e-3)
+    # Suma = KLG + imp + partner
+    assert a.suma_comprometida_moneda == pytest.approx(a.klg_moneda + a.impuestos_moneda + a.partner_moneda)
+    # Margen = 4752 - suma
+    assert a.margen_competitivo_moneda == pytest.approx(4752 - a.suma_comprometida_moneda)
+    # Debe ser saludable (>15%)
+    assert a.margen_competitivo_pct > 0.15
+    assert a.sanity_warning is None
+    assert "saludable" in a.diagnostico.lower()
+
+
+def test_analisis_competitivo_dispara_sanity_cuando_suma_supera_total():
+    """Caso: KLG chico pero ratio partner alto → suma supera 100%."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_ratio_sobre_klg": 1.0,  # partner igual que KLG
+        "rate_klg_usd": 20.0,
+    })
+    # 1000 USD, KLG 100 h × 20 = 2000. Impuestos = 200. Partner = 2000. Suma = 4200 vs 1000
+    a = calcular_analisis_competitivo(
+        precio_total=1000, moneda="USD", fx=fx, config=cfg,
+        horas_bajo=100, horas_alto=100,
+    )
+    assert a.margen_competitivo_moneda < 0
+    assert a.sanity_warning is not None
+    assert "no cierra" in a.diagnostico.lower() or "sin margen" in a.diagnostico.lower()
+
+
+def test_analisis_competitivo_margen_apretado_5_15pct():
+    """Caso: margen entre 5-15% → apretado."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_ratio_sobre_klg": 0.4286,
+        "rate_klg_usd": 20.0,
+    })
+    # Ajusto para tener margen entre 5-15%. Suma ideal ~90%.
+    # Total = 1000 USD. Impuestos = 200. Partner ratio 0.4286 sobre KLG.
+    # Necesito KLG + 0.4286*KLG = 700 → 1.4286*KLG = 700 → KLG = 490 → horas = 24.5
+    a = calcular_analisis_competitivo(
+        precio_total=1000, moneda="USD", fx=fx, config=cfg,
+        horas_bajo=27, horas_alto=27,  # KLG = 540
+    )
+    # suma = 540 + 200 + 540*0.4286 = 540 + 200 + 231 = 971. margen = 29 (2.9%)
+    # Recalculo: quiero margen ~10%, entonces suma ~900. KLG = (900-200)/1.4286 = 490 → horas = 24.5
+    a = calcular_analisis_competitivo(
+        precio_total=1000, moneda="USD", fx=fx, config=cfg,
+        horas_bajo=24, horas_alto=25,  # promedio 24.5, KLG = 490
+    )
+    # KLG = 24.5 × 20 = 490. Imp = 200. Partner = 490 × 0.4286 = 210. Suma = 900. Margen = 100 (10%)
+    assert 0.05 <= a.margen_competitivo_pct < 0.15
+    assert "apretado" in a.diagnostico.lower()
+
+
+def test_analisis_competitivo_margen_minimo_menos_5pct():
+    """Caso: margen entre 0-5% → mínimo/riesgoso."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_ratio_sobre_klg": 0.4286,
+        "rate_klg_usd": 20.0,
+    })
+    # Total 1000. Quiero suma 970-1000 (margen 0-3%).
+    # KLG × 1.4286 + 200 = 980 → KLG = 546 → horas = 27.3
+    a = calcular_analisis_competitivo(
+        precio_total=1000, moneda="USD", fx=fx, config=cfg,
+        horas_bajo=27, horas_alto=28,  # promedio 27.5, KLG = 550
+    )
+    # KLG = 550, Imp = 200, Partner = 236, Suma = 986. Margen = 14 (1.4%)
+    assert 0 < a.margen_competitivo_pct < 0.05
+    assert "minimo" in a.diagnostico.lower() or "riesgoso" in a.diagnostico.lower()
+
+
+def test_analisis_competitivo_usd_no_convierte():
+    """Con moneda USD, tc_moneda_por_usd = None."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={
+        "impuestos_reserva_pct": 0.20,
+        "partner_ratio_sobre_klg": 0.4286,
+        "rate_klg_usd": 20.0,
+    })
+    a = calcular_analisis_competitivo(
+        precio_total=100_000, moneda="USD", fx=fx, config=cfg,
+        horas_bajo=1000, horas_alto=1000,
+    )
+    assert a.tc_moneda_por_usd is None
+    assert a.klg_moneda == pytest.approx(20_000)  # 1000 × 20
+
+
+def test_analisis_competitivo_horas_promedio_correcta():
+    """Verifica que se toma el promedio de horas, no el bajo o alto."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={"rate_klg_usd": 20.0, "partner_ratio_sobre_klg": 0.5})
+    a = calcular_analisis_competitivo(
+        precio_total=100_000, moneda="USD", fx=fx, config=cfg,
+        horas_bajo=1000, horas_alto=3000,  # promedio = 2000
+    )
+    assert a.horas_promedio == 2000
+    assert a.klg_moneda == pytest.approx(2000 * 20)

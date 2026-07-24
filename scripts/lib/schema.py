@@ -20,8 +20,11 @@ class Config(BaseModel):
     margen_partner_sugerido: list[float] = Field(min_length=1)
     viabilidad_margen_min: float = Field(ge=0, le=1)
     impuestos_reserva_pct: float = Field(default=0.20, ge=0, le=1)
-    partner_reserva_pct: float = Field(default=0.30, ge=0, le=1)  # deprecado: modelo residual reemplaza este
-    partner_residual_ideal: list[float] = Field(default_factory=lambda: [0.15, 0.30])
+    partner_reserva_pct: float = Field(default=0.30, ge=0, le=1)  # deprecado
+    partner_residual_ideal: list[float] = Field(default_factory=lambda: [0.15, 0.30])  # deprecado
+    # Ratio del partner sobre lo que KLG cobra. Default 0.4286 = 30/70 (partner 30% del ingreso limpio,
+    # KLG 70%, ratio partner/KLG = 30/70 ≈ 42.86%). Referencia: Excel de C.UNIX.
+    partner_ratio_sobre_klg: float = Field(default=0.4286, ge=0, le=1)
     endpoints: dict[str, str]
     fx_cache_max_days: int = Field(ge=1)
     schema_version: int = Field(ge=1, le=MAX_SUPPORTED_SCHEMA_VERSION)

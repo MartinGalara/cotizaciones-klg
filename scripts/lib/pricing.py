@@ -59,6 +59,33 @@ class ViabilidadReserva:
 
 
 @dataclass
+class AnalisisCompetitivo:
+    """Descomposicion del techo del pliego en KLG (horas promedio × rate), impuestos,
+    partner (ratio fijo sobre KLG) y margen competitivo (lo que sobra).
+
+    Modelo prescriptivo: aplicamos la formula del partner (default 42.86% de KLG,
+    equivalente al 30% del limpio del Excel C.UNIX). Si la suma queda debajo del 100%,
+    la diferencia es el margen para bajar el precio del pliego y ser competitivos."""
+    precio_total_moneda_original: float
+    moneda_original: str
+    tc_moneda_por_usd: float | None
+    horas_promedio: float
+    klg_moneda: float
+    klg_pct_del_total: float
+    impuestos_pct: float
+    impuestos_moneda: float
+    partner_ratio_sobre_klg: float
+    partner_moneda: float
+    partner_pct_del_total: float
+    suma_comprometida_moneda: float
+    suma_comprometida_pct: float
+    margen_competitivo_moneda: float
+    margen_competitivo_pct: float
+    diagnostico: str
+    sanity_warning: str | None = None
+
+
+@dataclass
 class DescomposicionResidual:
     """Descomposicion residual del precio del pliego: cuanto queda para el partner
     despues de restar impuestos y el costo de KLG al rate acordado.
@@ -101,8 +128,9 @@ class Totales:
     costo_alto: float
     viabilidad_numerica: str  # "viable" | "no-viable"
     sugerencias_partner: list[SugerenciaPartner] = field(default_factory=list)
-    viabilidad_reserva: ViabilidadReserva | None = None  # DEPRECADO: usar descomposicion_residual
-    descomposicion_residual: DescomposicionResidual | None = None
+    viabilidad_reserva: ViabilidadReserva | None = None  # DEPRECADO
+    descomposicion_residual: DescomposicionResidual | None = None  # DEPRECADO
+    analisis_competitivo: AnalisisCompetitivo | None = None
 
 
 def _horas_con_ia(horas: float, pct: float) -> float:
@@ -456,4 +484,98 @@ def calcular_descomposicion_residual(
         semaforo=semaforo,
         diagnostico=diagnostico,
         sanity_warning=sanity,
+    )
+
+
+def calcular_analisis_competitivo(
+    precio_total: float,
+    moneda: str,
+    fx: FxSnapshot,
+    config: Config,
+    horas_bajo: float,
+    horas_alto: float,
+    tc_ars: str = "blue",
+) -> AnalisisCompetitivo:
+    """Analisis del margen competitivo asumiendo el modelo prescriptivo del partner.
+
+    Fija KLG = horas_promedio × rate_klg × TC.
+    Fija impuestos = precio_total × impuestos_reserva_pct.
+    Fija partner = KLG × partner_ratio_sobre_klg.
+    Margen competitivo = precio_total - (KLG + impuestos + partner).
+
+    Si el margen es positivo, ese es el espacio para bajar el precio del pliego
+    (o para absorber recortes del partner). Si es negativo, la formula no cierra.
+    """
+    horas_prom = (horas_bajo + horas_alto) / 2
+    tc = _tc_moneda_por_usd(moneda, fx, tc_ars)
+    rate = config.rate_klg_usd
+
+    if tc is None:
+        klg = horas_prom * rate
+    else:
+        klg = horas_prom * rate * tc
+
+    imp = precio_total * config.impuestos_reserva_pct
+    partner_ratio = config.partner_ratio_sobre_klg
+    partner = klg * partner_ratio
+
+    suma = klg + imp + partner
+    margen = precio_total - suma
+
+    def _pct(v: float) -> float:
+        return v / precio_total if precio_total > 0 else 0.0
+
+    klg_pct = _pct(klg)
+    imp_pct = config.impuestos_reserva_pct
+    partner_pct = _pct(partner)
+    suma_pct = _pct(suma)
+    margen_pct = _pct(margen)
+
+    if margen < 0:
+        sanity_warning = (
+            f"Suma comprometida ({suma:.2f} {moneda}, {suma_pct*100:.1f}%) supera el techo "
+            f"del pliego ({precio_total:.2f}). La formula no cierra — KLG + impuestos + partner "
+            "(a ratio configurado) excede lo disponible."
+        )
+        diagnostico = (
+            f"Sin margen competitivo: la suma KLG + impuestos + partner ({suma_pct*100:.1f}%) supera "
+            "el 100% del techo del pliego. Descartar u obtener descuento del partner."
+        )
+    elif margen_pct < 0.05:
+        sanity_warning = None
+        diagnostico = (
+            f"Margen competitivo minimo ({margen_pct*100:.1f}%). Riesgoso — cualquier oferta "
+            "competitiva similar te saca de la ecuacion."
+        )
+    elif margen_pct < 0.15:
+        sanity_warning = None
+        diagnostico = (
+            f"Margen competitivo apretado ({margen_pct*100:.1f}%). Podes participar pero con poco espacio "
+            "para bajar el precio."
+        )
+    else:
+        sanity_warning = None
+        diagnostico = (
+            f"Margen competitivo saludable ({margen_pct*100:.1f}%). Podes bajar el precio del pliego "
+            "para ser mas competitivo, o negociar mejor pago a KLG con el partner."
+        )
+
+    return AnalisisCompetitivo(
+        precio_total_moneda_original=precio_total,
+        moneda_original=moneda,
+        tc_moneda_por_usd=tc,
+        horas_promedio=horas_prom,
+        klg_moneda=klg,
+        klg_pct_del_total=klg_pct,
+        impuestos_pct=imp_pct,
+        impuestos_moneda=imp,
+        partner_ratio_sobre_klg=partner_ratio,
+        partner_moneda=partner,
+        partner_pct_del_total=partner_pct,
+        suma_comprometida_moneda=suma,
+        suma_comprometida_pct=suma_pct,
+        margen_competitivo_moneda=margen,
+        margen_competitivo_pct=margen_pct,
+        diagnostico=diagnostico,
+        sanity_warning=sanity_warning,
     )

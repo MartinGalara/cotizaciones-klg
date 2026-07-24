@@ -5,6 +5,10 @@
 **Moneda original de la licitacion:** ARS
 **Tipo de cambio usado:** 2026-07-24
 
+> ⚠ **SANITY CHECK PRESUPUESTO FALLADO**
+>
+> Suma comprometida (318345099.60 ARS, 100.5%) supera el techo del pliego (316800000.00). La formula no cierra — KLG + impuestos + partner (a ratio configurado) excede lo disponible.
+
 ## Resumen ejecutivo
 
 Licitación del GCABA para un servicio de mantenimiento correctivo, preventivo, evolutivo y actualización tecnológica del Módulo de Gestión de Participantes (GP), bajo modalidad de bolsa de horas fija de 5.760 horas a lo largo de 12 meses, a un valor unitario de ARS 55.000/hora fijado por el pliego. El pliego exige un equipo mínimo obligatorio de dedicación exclusiva full-time (1 Desarrollador Sr, 1 Desarrollador Ssr, 1 Líder Técnico), lo que coincide matemáticamente con las 5.760 horas anuales (3 FTE x 160h/mes x 12 meses). No hay entregables discretos sino un servicio continuo de soporte con SLA estrictos (incidentes críticos 24x7x365, 30 minutos de respuesta) sobre un ecosistema .NET 8/Blazor/EF Core/MariaDB fuertemente integrado con SADE, TAD, EE, GEDO y sistemas externos (DO, SSIT, SIPSA).
@@ -68,23 +72,22 @@ Compromiso KLG (unico numero para el partner): **5760 h × USD 20/h = $115200.00
 _Nota: El monto que el partner factura al cliente (segun pliego) hay que compararlo manualmente contra estos numeros — depende de la bolsa (5760 h) por el valor unitario fijado en el pliego._
 
 
-## Descomposicion residual del precio del pliego
+## Analisis competitivo del precio del pliego
 
-Modelo: el partner NO reserva un % fijo. Su margen es residual = precio del pliego − impuestos − costo de KLG al rate acordado. Si el residual queda muy alto, la competencia probablemente baje el precio y KLG pierde la licitacion. Si queda muy bajo, el partner no acepta.
+**Modelo:** aplicamos la formula del partner (ratio fijo sobre lo que le paga a KLG). Del techo del pliego se descuentan KLG (horas promedio × rate × TC), impuestos e importe del partner. Lo que sobra es el **margen competitivo** — cuanto podemos bajar el precio de la oferta y seguir cerrando los numeros con la formula pactada.
 
-**Estimacion de desarrollo KLG:** 4780 h – 6810 h equivalente a **147224000.00 – 209748000.00 ARS** al rate KLG × TC vigente. Compromiso propuesto: **5760 h ≡ 177408000.00 ARS**.
+**Horas KLG (promedio):** 5795 h ≡ **178486000.00 ARS** al rate KLG × TC vigente.
 
 | Concepto | Valor (ARS) | % del total |
 |---|---:|---:|
-| Precio total del pliego | 316800000.00 | 100% |
-| — Impuestos estimados (20%) | 63360000.00 | 20% |
-| = Neto disponible (KLG + partner) | 253440000.00 | 80% |
-| — KLG (rango horas × rate) | 147224000.00 – 209748000.00 | 46.5% – 66.2% |
-| = **Partner residual** | **43692000.00 – 106216000.00** | **13.8% – 33.5%** |
+| Total de la licitacion | 316800000.00 | 100.0% |
+| — KLG (horas promedio × rate) | 178486000.00 | 56.3% |
+| — Impuestos (20% del total) | 63360000.00 | 20.0% |
+| — Partner (42.9% de KLG) | 76499099.60 | 24.1% |
+| = **Suma comprometida** | **318345099.60** | **100.5%** |
+| = **Margen competitivo** | **-1545099.60** | **-0.5%** |
 
-**Semaforo del partner residual:** `MIXTO`
-
-Partner residual variable (13.8% – 33.5%). Cruza el rango ideal (15%–30%). Depende del escenario real de horas.
+Sin margen competitivo: la suma KLG + impuestos + partner (100.5%) supera el 100% del techo del pliego. Descartar u obtener descuento del partner.
 
 _TC USD → ARS: 1540.0000._
 

@@ -11,7 +11,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from scripts.lib.fx import _days_between, load_cached_fx
 from scripts.lib.pricing import (
     FxSnapshot,
-    calcular_descomposicion_residual,
+    calcular_analisis_competitivo,
     calcular_totales,
     convertir_a_moneda_original,
 )
@@ -79,15 +79,13 @@ def main(argv: list[str] | None = None) -> int:
         totales = calcular_totales(output, cfg)
 
         if output.precio_total_pliego is not None:
-            horas_compromiso = sum(tm.compromiso_horas for tm in totales.por_modulo)
-            totales.descomposicion_residual = calcular_descomposicion_residual(
+            totales.analisis_competitivo = calcular_analisis_competitivo(
                 precio_total=output.precio_total_pliego,
                 moneda=output.moneda_original,
                 fx=fx,
                 config=cfg,
                 horas_bajo=totales.horas_bajo,
                 horas_alto=totales.horas_alto,
-                horas_compromiso=horas_compromiso,
                 tc_ars="blue",
             )
 

@@ -109,23 +109,22 @@ Rangos en USD sobre el precio base KLG:
 | +25% | $77800.00 | $102600.00 |
 
 
-## Descomposicion residual del precio del pliego
+## Analisis competitivo del precio del pliego
 
-Modelo: el partner NO reserva un % fijo. Su margen es residual = precio del pliego − impuestos − costo de KLG al rate acordado. Si el residual queda muy alto, la competencia probablemente baje el precio y KLG pierde la licitacion. Si queda muy bajo, el partner no acepta.
+**Modelo:** aplicamos la formula del partner (ratio fijo sobre lo que le paga a KLG). Del techo del pliego se descuentan KLG (horas promedio × rate × TC), impuestos e importe del partner. Lo que sobra es el **margen competitivo** — cuanto podemos bajar el precio de la oferta y seguir cerrando los numeros con la formula pactada.
 
-**Estimacion de desarrollo KLG:** 3112 h – 4104 h equivalente a **1441.90 – 1901.52 UF** al rate KLG × TC vigente. Compromiso propuesto: **3390 h ≡ 1570.70 UF**.
+**Horas KLG (promedio):** 3608 h ≡ **1671.71 UF** al rate KLG × TC vigente.
 
 | Concepto | Valor (UF) | % del total |
 |---|---:|---:|
-| Precio total del pliego | 4752.00 | 100% |
-| — Impuestos estimados (20%) | 950.40 | 20% |
-| = Neto disponible (KLG + partner) | 3801.60 | 80% |
-| — KLG (rango horas × rate) | 1441.90 – 1901.52 | 30.3% – 40.0% |
-| = **Partner residual** | **1900.08 – 2359.70** | **40.0% – 49.7%** |
+| Total de la licitacion | 4752.00 | 100.0% |
+| — KLG (horas promedio × rate) | 1671.71 | 35.2% |
+| — Impuestos (20% del total) | 950.40 | 20.0% |
+| — Partner (42.9% de KLG) | 716.50 | 15.1% |
+| = **Suma comprometida** | **3338.61** | **70.3%** |
+| = **Margen competitivo** | **1413.39** | **29.7%** |
 
-**Semaforo del partner residual:** `AMARILLO_ALTO`
-
-Partner residual comodo (40.0% – 49.7%). Encima del ideal (15%–30%). Evaluar bajar precio o negociar con partner.
+Margen competitivo saludable (29.7%). Podes bajar el precio del pliego para ser mas competitivo, o negociar mejor pago a KLG con el partner.
 
 _TC USD → UF: 0.0232._
 

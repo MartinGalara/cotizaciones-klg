@@ -100,3 +100,92 @@ def test_parse_docs_inbox_inexistente_falla(tmp_path):
         cwd=str(ROOT),
     )
     assert result.returncode == 1
+
+
+def test_parse_docs_escenario_torres_del_paine_filtra_y_prioriza(tmp_path):
+    """Escenario: EETT.pdf legible + ESPECIFICACIONES.pdf escaneado + ANEXO_1.docx + Decreto.pdf.
+    Resultado esperado: solo EETT en docs-normalizados, resto excluido con motivo."""
+    inbox = tmp_path / "inbox" / "torres-paine" / "gestion"
+    inbox.mkdir(parents=True)
+    shutil.copy(FIX / "sample.pdf", inbox / "EETT-4589-12-LE26.pdf")  # legible
+    shutil.copy(FIX / "sample_scanned.pdf", inbox / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.pdf")  # escaneado, redundante
+    shutil.copy(FIX / "sample.docx", inbox / "ANEXO_1_identificacion.docx")  # plantilla
+    shutil.copy(FIX / "sample.md", inbox / "Decreto_A-511.md")  # administrativo
+
+    result = _run(
+        [
+            sys.executable, "-m", "scripts.parse_docs",
+            str(inbox),
+            "--cliente", "torres-paine",
+            "--slug", "gestion",
+            "--hoy", "2026-07-24",
+            "--out-root", str(tmp_path / "estimaciones"),
+        ],
+        cwd=str(ROOT),
+    )
+    assert result.returncode == 0, result.stderr
+    dest = tmp_path / "estimaciones" / "torres-paine" / "2026-07-24-gestion"
+    assert (dest / "docs-normalizados" / "EETT-4589-12-LE26.md").exists()
+    # Escaneado no normalizado (omitido por redundancia)
+    assert not (dest / "docs-normalizados" / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.md").exists()
+    # Plantilla y administrativo no normalizados
+    assert not (dest / "docs-normalizados" / "ANEXO_1_identificacion.md").exists()
+    assert not (dest / "docs-normalizados" / "Decreto_A-511.md").exists()
+    # Pero los 4 originales sí están en docs-originales
+    assert (dest / "docs-originales" / "EETT-4589-12-LE26.pdf").exists()
+    assert (dest / "docs-originales" / "ANEXO_1_identificacion.docx").exists()
+    # Frontmatter YAML del EETT:
+    contenido = (dest / "docs-normalizados" / "EETT-4589-12-LE26.md").read_text(encoding="utf-8")
+    assert contenido.startswith("---\n")
+    assert "rol: sustancial" in contenido
+    assert "tipo: pdf-texto" in contenido
+
+
+def test_parse_docs_incluir_todo_procesa_plantillas(tmp_path):
+    inbox = tmp_path / "inbox" / "test" / "case"
+    inbox.mkdir(parents=True)
+    shutil.copy(FIX / "sample.docx", inbox / "ANEXO_1_identificacion.docx")
+
+    result = _run(
+        [
+            sys.executable, "-m", "scripts.parse_docs",
+            str(inbox),
+            "--cliente", "test", "--slug", "case", "--hoy", "2026-07-24",
+            "--out-root", str(tmp_path / "estimaciones"),
+            "--incluir-todo",
+        ],
+        cwd=str(ROOT),
+    )
+    assert result.returncode == 0, result.stderr
+    dest = tmp_path / "estimaciones" / "test" / "2026-07-24-case"
+    assert (dest / "docs-normalizados" / "ANEXO_1_identificacion.md").exists()
+    contenido = (dest / "docs-normalizados" / "ANEXO_1_identificacion.md").read_text(encoding="utf-8")
+    assert "rol: plantilla" in contenido
+
+
+def test_parse_docs_pdf_escaneado_renderiza_paginas_y_escribe_puente(tmp_path):
+    inbox = tmp_path / "inbox" / "test" / "case"
+    inbox.mkdir(parents=True)
+    shutil.copy(FIX / "sample_scanned.pdf", inbox / "escaneado.pdf")
+
+    result = _run(
+        [
+            sys.executable, "-m", "scripts.parse_docs",
+            str(inbox),
+            "--cliente", "test", "--slug", "case", "--hoy", "2026-07-24",
+            "--out-root", str(tmp_path / "estimaciones"),
+        ],
+        cwd=str(ROOT),
+    )
+    assert result.returncode == 0, result.stderr
+    dest = tmp_path / "estimaciones" / "test" / "2026-07-24-case"
+    puente = dest / "docs-normalizados" / "escaneado.md"
+    assert puente.exists()
+    contenido = puente.read_text(encoding="utf-8")
+    assert "tipo: pdf-escaneado" in contenido
+    assert "paginas: 3" in contenido
+    pages_dir = dest / "docs-normalizados" / "escaneado_pages"
+    assert pages_dir.exists()
+    assert (pages_dir / "pag_01.png").exists()
+    assert (pages_dir / "pag_02.png").exists()
+    assert (pages_dir / "pag_03.png").exists()

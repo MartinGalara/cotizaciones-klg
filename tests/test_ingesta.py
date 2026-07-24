@@ -35,6 +35,21 @@ def test_clasificar_rol_case_insensitive():
     assert clasificar_rol("DECRETO_A-511.pdf") == "administrativo"
 
 
+def test_clasificar_rol_no_falso_positivo_por_integridad_en_doc_sustancial():
+    """Un doc con 'integridad' fuera de contexto anexo debe ser sustancial."""
+    assert clasificar_rol("politica-integridad-de-datos.pdf") == "sustancial"
+
+
+def test_clasificar_rol_no_falso_positivo_por_declaracion_en_bases():
+    assert clasificar_rol("bases-declaracion-de-servicios.pdf") == "sustancial"
+
+
+def test_clasificar_rol_pacto_solo_es_plantilla_si_dice_integridad():
+    assert clasificar_rol("pacto-integridad.doc") == "plantilla"
+    # 'pacto' solo (sin integridad) no deberia marcarse
+    assert clasificar_rol("pacto-de-financiamiento.pdf") == "sustancial"
+
+
 def test_detectar_redundantes_par_legible_escaneado_con_id_similar(tmp_path):
     """Torres del Paine: EETT-4589-12-LE26.pdf (legible) + ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.pdf (escaneado).
     Stems distintos pero con id comun 4589-12-LE26. Con threshold 0.4 deberian matchear."""
@@ -67,4 +82,14 @@ def test_detectar_redundantes_stems_distintos_no_matchean(tmp_path):
     b = tmp_path / "OTRO-DOC-COMPLETAMENTE-DISTINTO.pdf"
     a.write_text("x"); b.write_text("y")
     result = detectar_redundantes([(a, False), (b, True)], threshold=0.7)
+    assert result == []
+
+
+def test_detectar_redundantes_threshold_default_es_menos_agresivo(tmp_path):
+    """Con default 0.55, dos docs que solo comparten un ID (ratio ~0.53) no matchean."""
+    a = tmp_path / "EETT-4589-12-LE26.pdf"
+    b = tmp_path / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.pdf"
+    a.write_text("x"); b.write_text("y")
+    # Sin pasar threshold explicitamente -> usa default 0.55, ratio ~0.53 < 0.55 -> NO matchea.
+    result = detectar_redundantes([(a, False), (b, True)])
     assert result == []

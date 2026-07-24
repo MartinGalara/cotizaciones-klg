@@ -20,7 +20,7 @@ El usuario te apunta a una carpeta `estimaciones/<cliente>/<fecha>-<slug>/` que 
 - `docs-normalizados/*.md` — la licitacion parseada.
 - Opcional: `correcciones.md` (si es una re-cotizacion tras revision humana).
 
-# Output que producis (schema v2)
+# Output que producis (schema v4)
 
 Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema (definido formalmente en `scripts/lib/schema.py`):
 

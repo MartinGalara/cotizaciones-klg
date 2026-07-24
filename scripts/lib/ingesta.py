@@ -7,8 +7,12 @@ from pathlib import Path
 
 
 PATRON_PLANTILLA = re.compile(
-    r"(?i)(?:^|[_\s\-])anexo[_\s\-]|declaracion|conflicto|integridad|"
-    r"identificacion.*oferente|oferta.*economica|pacto"
+    r"(?i)"
+    r"(?:^|[_\s\-])anexo[_\s\-]"                          # anexo con separadores
+    r"|(?:anexo|formulario).*(?:declaracion|conflicto|integridad)"  # esos tokens solo si van con "anexo" o "formulario"
+    r"|identificacion.*oferente"
+    r"|oferta.*economica"
+    r"|pacto.*integridad"                                 # pacto solo con integridad
 )
 PATRON_ADMINISTRATIVO = re.compile(
     r"(?i)^decreto|^resolucion|^cdp[_\s]|^solicitud[_\s]?\d|^ficha[\s.]|^acta"
@@ -37,7 +41,7 @@ def _stem_normalizado(p: Path) -> str:
 
 def detectar_redundantes(
     paths_con_scanned_flag: list[tuple[Path, bool]],
-    threshold: float = 0.7,
+    threshold: float = 0.55,
 ) -> list[Path]:
     """Detecta PDFs escaneados que son redundantes con un archivo legible del mismo scope.
 

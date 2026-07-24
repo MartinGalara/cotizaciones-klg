@@ -87,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
                 config=cfg,
                 costo_klg_usd_bajo=totales.costo_bajo,
                 costo_klg_usd_alto=totales.costo_alto,
+                horas_bajo=totales.horas_bajo,
             )
 
         montos_ars = {}

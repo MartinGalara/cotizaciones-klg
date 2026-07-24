@@ -215,6 +215,7 @@ def test_reserva_ars_calcula_klg_neto_correctamente():
     r = calcular_viabilidad_reserva(
         precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
         config=cfg, costo_klg_usd_bajo=60_000, costo_klg_usd_alto=90_000,
+        horas_bajo=5000,
     )
     assert r.reserva_impuestos_ars_o_moneda == pytest.approx(63_360_000)
     assert r.reserva_partner_ars_o_moneda == pytest.approx(95_040_000)
@@ -230,6 +231,7 @@ def test_reserva_veredicto_viable_cuando_margen_peor_caso_supera_min():
     r = calcular_viabilidad_reserva(
         precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
         config=cfg, costo_klg_usd_bajo=40_000, costo_klg_usd_alto=60_000,
+        horas_bajo=5000,
     )
     assert r.veredicto == "viable"
 
@@ -242,6 +244,7 @@ def test_reserva_veredicto_ajustado_cuando_peor_caso_no_alcanza_pero_mejor_si():
     r = calcular_viabilidad_reserva(
         precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
         config=cfg, costo_klg_usd_bajo=70_000, costo_klg_usd_alto=90_000,
+        horas_bajo=5000,
     )
     assert r.veredicto == "ajustado"
 
@@ -253,6 +256,7 @@ def test_reserva_veredicto_no_viable_cuando_ni_mejor_caso_alcanza():
     r = calcular_viabilidad_reserva(
         precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
         config=cfg, costo_klg_usd_bajo=95_000, costo_klg_usd_alto=100_000,
+        horas_bajo=5000,
     )
     assert r.veredicto == "no-viable"
 
@@ -263,6 +267,7 @@ def test_reserva_usd_no_convierte():
     r = calcular_viabilidad_reserva(
         precio_total=200_000, moneda="USD", fx=fx, tc_ars="blue",
         config=cfg, costo_klg_usd_bajo=40_000, costo_klg_usd_alto=60_000,
+        horas_bajo=5000,
     )
     # 200k - 20% - 30% = 100k USD
     assert r.klg_neto_usd == pytest.approx(100_000)
@@ -275,6 +280,71 @@ def test_reserva_klg_neto_negativo_falla_viabilidad():
     r = calcular_viabilidad_reserva(
         precio_total=100_000_000, moneda="ARS", fx=fx, tc_ars="blue",
         config=cfg, costo_klg_usd_bajo=50_000, costo_klg_usd_alto=60_000,
+        horas_bajo=5000,
     )
     # 100M ARS - 60% - 30% = 10M ARS KLG neto = ~6493 USD, contra costo 60k → margen negativo.
     assert r.veredicto == "no-viable"
+
+
+def test_convertir_a_clp_multiplica_por_usd_clp():
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=950.0, fecha="2026-07-24", stale_days=0,
+    )
+    assert convertir_a_moneda_original(100.0, "CLP", fx) == pytest.approx(95_000.0)
+
+
+def test_convertir_clp_sin_usd_clp_falla():
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+    with pytest.raises(ValueError, match="USD/CLP"):
+        convertir_a_moneda_original(100.0, "CLP", fx)
+
+
+def _fx_ars_completa_r4():
+    return FxSnapshot(
+        ars_blue=1540.0, ars_oficial=1500.0, ars_mep=1515.0,
+        uf_clp=None, usd_clp=None, fecha="2026-07-24", stale_days=0,
+    )
+
+
+def test_reserva_rate_implicito_se_calcula():
+    """rate_implicito = klg_neto_usd / horas_bajo"""
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.20, "partner_reserva_pct": 0.30})
+    fx = _fx_ars_completa_r4()
+    r = calcular_viabilidad_reserva(
+        precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=60_000, costo_klg_usd_alto=90_000,
+        horas_bajo=5000,
+    )
+    # klg_neto_usd = 158_400_000 / 1540 ≈ 102_857
+    # rate_implicito = 102_857 / 5000 ≈ 20.57
+    assert r.rate_implicito_usd == pytest.approx(102_857.14 / 5000, rel=1e-3)
+
+
+def test_reserva_sanity_warning_cuando_rate_implicito_debajo_costo():
+    """rate implicito bajo y costo interno 13 → warning."""
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.20, "partner_reserva_pct": 0.30, "costo_klg_usd": 13.0})
+    fx = _fx_ars_completa_r4()
+    # Con precio muy chico: precio_total=100_000_000 ARS, klg_neto = 50_000_000, klg_neto_usd = 50_000_000/1540 ≈ 32_467
+    # Si horas_bajo=10_000 → rate = 3.25 USD/h < 13 → warning
+    r = calcular_viabilidad_reserva(
+        precio_total=100_000_000, moneda="ARS", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=100_000, costo_klg_usd_alto=130_000,
+        horas_bajo=10_000,
+    )
+    assert r.sanity_warning is not None
+    assert "por debajo" in r.sanity_warning.lower() or "insuficiente" in r.sanity_warning.lower()
+
+
+def test_reserva_sanity_warning_es_none_cuando_rate_cubre_costo():
+    cfg = _cfg().model_copy(update={"impuestos_reserva_pct": 0.20, "partner_reserva_pct": 0.30, "costo_klg_usd": 13.0})
+    fx = _fx_ars_completa_r4()
+    r = calcular_viabilidad_reserva(
+        precio_total=316_800_000, moneda="ARS", fx=fx, tc_ars="blue",
+        config=cfg, costo_klg_usd_bajo=60_000, costo_klg_usd_alto=90_000,
+        horas_bajo=5000,
+    )
+    assert r.sanity_warning is None

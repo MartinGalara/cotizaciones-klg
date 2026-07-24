@@ -54,6 +54,8 @@ class ViabilidadReserva:
     margen_klg_bajo: float  # peor caso: usa costo_alto
     margen_klg_alto: float  # mejor caso: usa costo_bajo
     veredicto: str  # "viable" | "ajustado" | "no-viable"
+    rate_implicito_usd: float = 0.0
+    sanity_warning: str | None = None
 
 
 @dataclass
@@ -84,6 +86,7 @@ def calcular_viabilidad_reserva(
     config: Config,
     costo_klg_usd_bajo: float,
     costo_klg_usd_alto: float,
+    horas_bajo: float | None = None,
 ) -> ViabilidadReserva:
     """Analisis descendente de viabilidad.
 
@@ -104,6 +107,11 @@ def calcular_viabilidad_reserva(
         tc_valor: float | None = None
     elif moneda == "ARS":
         tc_valor = _resolver_tc_ars(fx, tc_ars)
+        klg_neto_usd = klg_neto / tc_valor
+    elif moneda == "CLP":
+        if fx.usd_clp is None:
+            raise ValueError("FX USD/CLP no disponible para conversion")
+        tc_valor = fx.usd_clp
         klg_neto_usd = klg_neto / tc_valor
     elif moneda == "UF":
         if fx.usd_clp is None or fx.uf_clp is None:
@@ -128,6 +136,17 @@ def calcular_viabilidad_reserva(
     else:
         veredicto = "no-viable"
 
+    # Sanity check: rate implícito vs costo interno
+    rate_implicito = 0.0
+    sanity_warning: str | None = None
+    if horas_bajo and horas_bajo > 0:
+        rate_implicito = klg_neto_usd / horas_bajo
+        if rate_implicito < config.costo_klg_usd:
+            sanity_warning = (
+                f"Rate implicito ({rate_implicito:.2f} USD/h) por debajo del costo interno "
+                f"({config.costo_klg_usd} USD/h). Cualquier hora entregada genera perdida."
+            )
+
     return ViabilidadReserva(
         precio_total_moneda_original=precio_total,
         moneda_original=moneda,
@@ -143,6 +162,8 @@ def calcular_viabilidad_reserva(
         margen_klg_bajo=margen_bajo,
         margen_klg_alto=margen_alto,
         veredicto=veredicto,
+        rate_implicito_usd=rate_implicito,
+        sanity_warning=sanity_warning,
     )
 
 
@@ -220,6 +241,10 @@ def convertir_a_moneda_original(usd: float, moneda: str, fx: FxSnapshot, tc: str
     if moneda == "ARS":
         tc_valor = _resolver_tc_ars(fx, tc)
         return usd * tc_valor
+    if moneda == "CLP":
+        if fx.usd_clp is None:
+            raise ValueError("FX USD/CLP no disponible para conversion")
+        return usd * fx.usd_clp
     if moneda == "UF":
         if fx.usd_clp is None or fx.uf_clp is None:
             raise ValueError("FX UF/CLP incompleto para conversion (requiere usd_clp y uf_clp)")

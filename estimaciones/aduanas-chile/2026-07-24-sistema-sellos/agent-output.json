@@ -1,0 +1,178 @@
+{
+  "schema_version": 4,
+  "cliente": "aduanas-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 4752,
+  "vigencia": {
+    "meses_desarrollo": 10,
+    "meses_garantia": 5,
+    "fecha_limite": null
+  },
+  "convenio_marco": "2239-19-LR23",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "El Servicio Nacional de Aduanas (Chile) licita, bajo el Convenio Marco 2239-19-LR23 (Chilecompra), el desarrollo de un nuevo Sistema de Control de Sellos de seguridad aduaneros (gestion de compra, stock, distribucion, precintado y trazabilidad), reemplazando el sistema actual y con integracion a sistemas legados (Java 1.6-11, Oracle 11g, JBoss EAP). El proyecto exige metodologia agil formal, MVP desplegado productivamente en AWS provisto por Aduana, equipo minimo dedicado (PM 25%, Arquitecto 25%, 2 Analistas Programadores 100%, QA 50%) y transferencia total de codigo fuente y documentacion. Presupuesto maximo 4.752 UF (impuestos incluidos), vigencia de 15 meses (10 desarrollo + 5 garantia tecnica), pago contra 3 etapas fijas (20%/40%/40%).",
+  "modulos": [
+    {
+      "nombre": "Gestion del Proyecto y Coordinacion",
+      "compromiso_horas": 400,
+      "tareas": [
+        {"desc": "Plan de gestion, cronograma y propuesta metodologica agil (Etapa 1)", "perfil": "pm", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 25, "ai_notas": "Templates de plan de proyecto y cronograma son agilizables con IA"},
+        {"desc": "Backlog general del proyecto y roadmap de sprints", "perfil": "pm", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "Generacion asistida de historias de usuario y estimacion inicial"},
+        {"desc": "Coordinacion institucional: actas, minutas, validaciones con contraparte", "perfil": "pm", "horas_bajo": 72, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Trabajo humano de coordinacion, poco agilizable"},
+        {"desc": "Retrospectivas y mejora continua metodologica (3 etapas)", "perfil": "pm", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 20, "ai_notas": "Sintesis de informes agilizable, la facilitacion no"},
+        {"desc": "Seguimiento de avance, reportes de gestion y riesgos", "perfil": "pm", "horas_bajo": 72, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Reportes recurrentes con datos reales de avance"},
+        {"desc": "Capacitacion e induccion a usuarios clave", "perfil": "pm", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Material de induccion generable con IA, dictado humano"},
+        {"desc": "Buffer de coordinacion transversal PM (10 meses)", "perfil": "pm", "horas_bajo": 64, "horas_alto": 88, "ai_agilizable_pct": 10, "ai_notas": "Overhead de gestion continua"}
+      ]
+    },
+    {
+      "nombre": "Arquitectura de Solucion y Diseno Tecnico",
+      "compromiso_horas": 400,
+      "tareas": [
+        {"desc": "Arquitectura AWS: diagrama de componentes e integraciones", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 15, "ai_notas": "Decisiones arquitecturales requieren criterio senior"},
+        {"desc": "Modelo de datos logico y fisico", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Boilerplate de modelado asistido, validacion humana"},
+        {"desc": "Matriz de integracion con sistemas legados/externos de Aduanas", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 10, "ai_notas": "Analisis de sistemas legados sin documentacion clara"},
+        {"desc": "Politicas de seguridad, respaldo y monitoreo", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Redaccion de politicas basada en estandares conocidos"},
+        {"desc": "Estimacion de costos AWS y validacion de arquitectura", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 25, "ai_notas": "Calculadoras de costo AWS agilizables"},
+        {"desc": "Acompanamiento tecnico continuo a desarrollo (10 meses)", "perfil": "backend-sr", "horas_bajo": 72, "horas_alto": 80, "ai_agilizable_pct": 5, "ai_notas": "Revision de decisiones tecnicas, poco agilizable"},
+        {"desc": "PoC / validacion de integraciones criticas con AWS", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Scaffolding de PoC agilizable, validacion manual"}
+      ]
+    },
+    {
+      "nombre": "Administracion de Sellos",
+      "compromiso_horas": 440,
+      "tareas": [
+        {"desc": "Modelo de datos y CRUD de sellos (alta, stock, compra)", "perfil": "backend-ssr", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 45, "ai_notas": "CRUD estandar sobre patrones conocidos"},
+        {"desc": "Gestion de ciclo de vida y distribucion de sellos a puntos de control", "perfil": "backend-sr", "horas_bajo": 64, "horas_alto": 80, "ai_agilizable_pct": 20, "ai_notas": "Logica de negocio especifica del dominio aduanero"},
+        {"desc": "Control de stock y trazabilidad de inventario", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 20, "ai_notas": "Reglas de negocio de inventario con validaciones"},
+        {"desc": "Frontend: pantallas de administracion de sellos", "perfil": "frontend-ssr", "horas_bajo": 72, "horas_alto": 80, "ai_agilizable_pct": 40, "ai_notas": "Formularios y listados generables con IA sobre design system"},
+        {"desc": "Reportes y exportes de stock/movimientos", "perfil": "backend-ssr", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Export CSV/XLSX es patron conocido"},
+        {"desc": "Validaciones de negocio y reglas de asignacion/estados", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 15, "ai_notas": "Reglas de negocio especificas requieren validacion con Aduana"},
+        {"desc": "Import/export masivo (bulk, CSV) de sellos", "perfil": "backend-ssr", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 40, "ai_notas": "Bulk operations es patron estandar"},
+        {"desc": "Unit tests del modulo", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 50, "ai_notas": "Tests unitarios repetitivos altamente agilizables"}
+      ]
+    },
+    {
+      "nombre": "Consultar y Precintar",
+      "compromiso_horas": 420,
+      "tareas": [
+        {"desc": "Diseno y modelo de flujo de precintado", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Flujo transaccional critico del negocio"},
+        {"desc": "Backend: registro de precintado y consulta en terreno", "perfil": "backend-sr", "horas_bajo": 72, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Logica transaccional critica requiere revision senior"},
+        {"desc": "Frontend: pantalla de consulta y precintado para operadores", "perfil": "frontend-ssr", "horas_bajo": 72, "horas_alto": 80, "ai_agilizable_pct": 35, "ai_notas": "UI operativa sobre patrones conocidos"},
+        {"desc": "Validacion de identidad unica del sello y control de estado", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 15, "ai_notas": "Regla de seguridad critica del sistema"},
+        {"desc": "Soporte de escaneo/lectura de identificador de sello", "perfil": "backend-sr", "horas_bajo": 64, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Integracion con hardware/lectores, poco documentada"},
+        {"desc": "Historial de precintado y consultas", "perfil": "backend-ssr", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Listados historicos con filtros, patron conocido"},
+        {"desc": "Unit e integration tests del modulo", "perfil": "backend-ssr", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 45, "ai_notas": "Tests de integracion parcialmente agilizables"}
+      ]
+    },
+    {
+      "nombre": "Auditoria de Acciones",
+      "compromiso_horas": 220,
+      "tareas": [
+        {"desc": "Diseno de modelo de auditoria (eventos, trazabilidad)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 20, "ai_notas": "Diseno de modelo requiere criterio, boilerplate agilizable"},
+        {"desc": "Implementacion de logging/audit trail transversal", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 25, "ai_notas": "Patron de audit trail conocido, agilizable en parte"},
+        {"desc": "Consulta y visualizacion de auditoria (frontend)", "perfil": "frontend-ssr", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Tabla con filtros, patron conocido"},
+        {"desc": "Reportes de auditoria exportables", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "Export estandar"},
+        {"desc": "Tests de auditoria", "perfil": "qa", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 10, "ai_notas": "Validacion humana de trazabilidad"}
+      ]
+    },
+    {
+      "nombre": "Notificaciones y Alertas por Correo",
+      "compromiso_horas": 100,
+      "tareas": [
+        {"desc": "Diseno de reglas de alertas (stock bajo, vencimientos, anomalias)", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Reglas de negocio simples, parcialmente agilizables"},
+        {"desc": "Integracion de envio de correo transaccional institucional", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Integracion SMTP/SES es patron conocido"},
+        {"desc": "Configuracion de plantillas y destinatarios", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 45, "ai_notas": "Plantillas de email generables con IA"},
+        {"desc": "Tests de notificaciones", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 10, "ai_notas": "Validacion de entrega y contenido"}
+      ]
+    },
+    {
+      "nombre": "Integracion con Sistemas Legados de Aduanas",
+      "compromiso_horas": 360,
+      "tareas": [
+        {"desc": "Analisis de interfaces legadas (Java 1.6-11, Oracle 11g, JBoss EAP 6.4/7, PL/SQL)", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Documentacion probablemente pobre, requiere ingenieria inversa"},
+        {"desc": "Desarrollo de conectores hacia sistemas de negocio aduanero", "perfil": "backend-sr", "horas_bajo": 72, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Integracion custom con sistema legado sin documentacion clara"},
+        {"desc": "Desarrollo de conectores hacia sistemas administrativos", "perfil": "backend-sr", "horas_bajo": 64, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Integracion custom similar a la anterior"},
+        {"desc": "Pruebas de integracion end-to-end con sistemas legados", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 10, "ai_notas": "Requiere ambiente y datos reales de sistemas legados"},
+        {"desc": "Manejo de errores, reintentos y resiliencia en integraciones", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Patron de resiliencia parcialmente estandarizable"},
+        {"desc": "Documentacion de matriz de integracion operativa", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "Documentacion tecnica agilizable con IA"}
+      ]
+    },
+    {
+      "nombre": "Gestion de Usuarios y Seguridad",
+      "compromiso_horas": 210,
+      "tareas": [
+        {"desc": "Autenticacion y gestion de usuarios (login, roles)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "Patron de auth conocido"},
+        {"desc": "RBAC: roles y permisos por perfil (aduanero, admin, punto de control)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "RBAC es patron conocido, modelado de roles requiere negocio"},
+        {"desc": "Frontend gestion de usuarios", "perfil": "frontend-ssr", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 35, "ai_notas": "CRUD de usuarios estandar"},
+        {"desc": "Integracion con mecanismo de autenticacion institucional (SSO/AD si aplica)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Integracion con IdP institucional puede tener documentacion limitada"},
+        {"desc": "Tests de seguridad de autenticacion/autorizacion", "perfil": "qa", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 10, "ai_notas": "Validacion humana de seguridad"}
+      ]
+    },
+    {
+      "nombre": "QA, Testing y Aseguramiento de Calidad",
+      "compromiso_horas": 540,
+      "tareas": [
+        {"desc": "Plan de pruebas y diseno de casos", "perfil": "qa", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 20, "ai_notas": "Casos de prueba base generables con IA"},
+        {"desc": "Pruebas funcionales de regresion - etapa 1 (sprints iniciales)", "perfil": "qa", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 10, "ai_notas": "Ejecucion manual predominante"},
+        {"desc": "Pruebas funcionales de regresion - etapa 2 (sprints intermedios)", "perfil": "qa", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 10, "ai_notas": "Ejecucion manual predominante"},
+        {"desc": "Pruebas funcionales de regresion - etapa 3 (cierre/MVP)", "perfil": "qa", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 10, "ai_notas": "Ejecucion manual predominante"},
+        {"desc": "Pruebas de seguridad (hardening basico)", "perfil": "qa", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 10, "ai_notas": "Exige validacion humana especializada"},
+        {"desc": "Pruebas de rendimiento y carga", "perfil": "qa", "horas_bajo": 48, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Scripts de carga agilizables, analisis manual"},
+        {"desc": "Pruebas de usabilidad con usuarios clave", "perfil": "qa", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 10, "ai_notas": "Requiere sesiones con usuarios reales"},
+        {"desc": "Setup de fixtures, datos de prueba y ambientes de test", "perfil": "qa", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "Seed data generable con IA"},
+        {"desc": "Gestion y seguimiento de defectos (bugs)", "perfil": "qa", "horas_bajo": 64, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Triage y seguimiento con apoyo de IA para reportes"},
+        {"desc": "Automatizacion de pruebas E2E de flujos criticos", "perfil": "qa", "horas_bajo": 56, "horas_alto": 72, "ai_agilizable_pct": 25, "ai_notas": "Scaffolding de tests E2E agilizable con IA"}
+      ]
+    },
+    {
+      "nombre": "Documentacion Tecnica, Transferencia de Codigo y Handover",
+      "compromiso_horas": 140,
+      "tareas": [
+        {"desc": "Manual tecnico detallado y manual de administracion", "perfil": "backend-ssr", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 45, "ai_notas": "Documentacion tecnica agilizable con IA; incrementado por exigencia de transferencia de codigo fuente"},
+        {"desc": "Documentacion de APIs y flujos funcionales", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 45, "ai_notas": "Generacion de docs de API a partir de codigo, agilizable con IA"},
+        {"desc": "Preparacion y versionado de repositorio institucional (GitLab) con codigo fuente completo", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Scripts de empaquetado y versionado agilizables"},
+        {"desc": "Sesiones formales de handover y capacitacion tecnica al equipo cliente", "perfil": "pm", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 5, "ai_notas": "Handover formal exigido por transferencia de codigo e IP, requiere presencia humana"}
+      ]
+    },
+    {
+      "nombre": "Garantia Tecnica Post-Produccion",
+      "compromiso_horas": 160,
+      "tareas": [
+        {"desc": "Soporte correctivo y resolucion de incidencias durante garantia (5 meses)", "perfil": "backend-ssr", "horas_bajo": 80, "horas_alto": 120, "ai_agilizable_pct": 10, "ai_notas": "Bugfixing reactivo, agilizable parcialmente en diagnostico"},
+        {"desc": "Monitoreo, ajustes menores y seguimiento post go-live", "perfil": "devops", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Monitoreo con alertas automatizadas"},
+        {"desc": "Cierre de garantia: acta y validacion final institucional", "perfil": "pm", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 10, "ai_notas": "Acto formal de cierre"}
+      ]
+    }
+  ],
+  "supuestos": [
+    "Los servicios se prestan en modalidad 100% remota; reuniones presenciales solo por mutuo acuerdo y en Valparaiso.",
+    "El pliego exige equipo minimo obligatorio: 1 Jefe de Proyecto (25% dedicacion), 1 Arquitecto (25%), 2 Analistas Programadores (100% c/u) y 1 Analista QA (50%), todos con titulo en Informatica y experiencia en proyectos AWS.",
+    "Toda la infraestructura de desarrollo, pruebas y produccion debe alojarse en AWS de Aduanas; no se permite infraestructura propia ni de terceros salvo autorizacion explicita.",
+    "El pliego exige transferencia total de codigo fuente, modelos de datos, documentacion tecnica, scripts de despliegue y APIs a favor del Servicio Nacional de Aduanas, versionados en repositorio institucional (GitLab), como condicion de aceptacion de entregables.",
+    "Las certificaciones AWS y Scrum Master del equipo de trabajo son parte del criterio de evaluacion tecnica (40% del puntaje) y conviene maximizarlas en la oferta.",
+    "Metodologia agil formal obligatoria (Scrum/Kanban) con definicion de MVP y pago contra 3 etapas fijas (20% / 40% / 40%)."
+  ],
+  "riesgos": [
+    "Integracion con sistemas legados de Aduanas (Java 1.6-11, Oracle 11g, JBoss EAP 6.4/7, PL/SQL) con documentacion probablemente limitada, riesgo de sobreesfuerzo en la etapa de integracion.",
+    "Plazo de 10 meses para desplegar un MVP completo en produccion con validacion institucional, considerado ajustado dado el alcance (6 modulos minimos + integraciones legadas).",
+    "La evaluacion economica se realiza sobre el 'valor final' luego de aplicar el descuento por tramo UTM del Convenio Marco 2239-19-LR23; el precio ofertado no es el que efectivamente se recibe."
+  ],
+  "supuestos_internos": [
+    "KLG participaria como proveedor tecnico/subcontratista de un partner que actua como oferente o representante habilitado en el Convenio Marco 2239-19-LR23.",
+    "Se asume que el partner gestiona la relacion comercial con Chilecompra/Aduana y absorbe el descuento por tramo UTM antes de distribuir el trabajo a KLG.",
+    "Distribucion estimada de horas_bajo por rol: PM ~360h, Arquitecto ~352h, Desarrollo funcional ~1664h (modulos Sellos, Precintado, Auditoria, Alertas, Integracion legados, Usuarios), QA ~512h, Documentacion/Handover ~120h, Garantia ~136h."
+  ],
+  "riesgos_internos": [
+    "La dedicacion minima de equipo exigida por bases (0.25+0.25+1+1+0.5 = 3.0 FTE combinados durante 10 meses, equivalente a unas 4.800 h de dedicacion contractual) supera el total de horas_bajo estimadas a nivel de tareas (~3.100 h), lo que podria forzar sobre-dotacion de personal sin trabajo proporcional si se factura por dedicacion fija en vez de por entregable, afectando el margen.",
+    "Riesgo cambiario: el pago del contrato es en UF/CLP mientras el costo interno de KLG se calcula en USD; una devaluacion del CLP o variacion de la UF puede erosionar el margen en dolares.",
+    "No hay claridad sobre continuidad o renovacion del contrato tras el cierre de la garantia tecnica (5 meses); riesgo de baja recurrencia una vez entregado el codigo fuente completo al cliente."
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "El presupuesto de 4.752 UF (impuestos incluidos) para 15 meses de servicio (10 desarrollo + 5 garantia) es razonable frente al esfuerzo funcional estimado (~3.100-4.100 h), pero el pliego impone una dedicacion minima de equipo (3.0 FTE combinados durante 10 meses, ~4.800 h) que excede las horas de tareas puramente funcionales, y el precio final se reduce por el descuento de tramo UTM del Convenio Marco antes de llegar al proveedor. La integracion con sistemas legados sin documentacion clara agrega riesgo adicional de sobrecosto.",
+    "sugerencias": "Validar con el partner el tramo UTM aplicable y el descuento exacto antes de comprometer precio; negociar que la dedicacion minima de equipo se interprete como maximo razonable y no como headcount fijo indiferente al avance; solicitar a Aduana acceso temprano a documentacion de los sistemas legados para reducir el riesgo de integracion."
+  }
+}

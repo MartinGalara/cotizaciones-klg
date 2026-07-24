@@ -1,0 +1,197 @@
+{
+  "schema_version": 4,
+  "cliente": "subsecretaria-energia-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 1650,
+  "vigencia": {
+    "meses_desarrollo": 4,
+    "meses_garantia": 6,
+    "fecha_limite": "2026-12-31"
+  },
+  "convenio_marco": "2239-19-LR23",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Licitacion bajo Convenio Marco Chilecompra 2239-19-LR23 para desarrollar e implementar una Plataforma Integral de Atencion Ciudadana para la Subsecretaria de Energia (Chile), que centraliza portal ciudadano, catalogo de tramites, gestion de requerimientos ciudadanos, solicitudes SAIP (Ley 20.285) y oficios parlamentarios, con modulos transversales de bandejas, notificaciones, reporteria, interoperabilidad (Clave Unica, AD/Entra ID) y seguridad/auditoria. El desarrollo debe entregarse en 120 dias corridos (3 informes hito) con garantia posterior de 6 meses, stack obligatorio .NET/C# + React 18 + SQL Server, y transferencia completa de codigo fuente e IP al cliente via GitLab institucional. El presupuesto tope de 1.650 UF impuestos incluidos resulta ajustado frente a la amplitud del alcance y al equipo minimo obligatorio muy acotado (Jefe de Proyecto, Lider Tecnico, 1 Full Stack Sr y 1 Junior).",
+  "modulos": [
+    {
+      "nombre": "Levantamiento funcional y tecnico",
+      "tareas": [
+        {"desc": "Coordinacion inicial y definicion de mecanismos de trabajo con contraparte tecnica", "perfil": "pm", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 10, "ai_notas": "Reuniones y actas; poco agilizable con IA."},
+        {"desc": "Levantamiento funcional de los 3 flujos (requerimientos ciudadanos, SAIP, oficios parlamentarios)", "perfil": "fullstack-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Requiere entrevistas y validacion humana con la contraparte; IA solo ayuda a estructurar notas."},
+        {"desc": "Levantamiento tecnico y analisis de requerimientos no funcionales", "perfil": "fullstack-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Analisis de plataforma actual e integraciones; decisiones arquitectonicas custom."},
+        {"desc": "Elaboracion y validacion del Documento de Requerimientos de Software (Informe N1)", "perfil": "pm", "horas_bajo": 27, "horas_alto": 45, "ai_agilizable_pct": 45, "ai_notas": "Redaccion de especificaciones asistida por IA; incluye +12% por exigencia de documentacion tecnica formal para transferencia de codigo."}
+      ]
+    },
+    {
+      "nombre": "Portal de Atencion Ciudadana",
+      "tareas": [
+        {"desc": "Diseno UX/UI y arquitectura de informacion del portal", "perfil": "ux", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 20, "ai_notas": "Diseno centrado en usuario y lenguaje claro requiere criterio humano."},
+        {"desc": "Implementacion pagina principal, orientacion ciudadana, canales, horarios y FAQ", "perfil": "frontend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 40, "ai_notas": "Componentes React estandar, scaffolding agilizable con IA."},
+        {"desc": "Buscador, navegacion y accesibilidad web (DS N1/2015)", "perfil": "frontend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Patrones de accesibilidad conocidos, pero requiere validacion manual WCAG."},
+        {"desc": "Responsividad multi-dispositivo (1920x1080, 768x1024, 375x667)", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 45, "ai_notas": "CSS responsivo boilerplate, alta agilizacion con IA."},
+        {"desc": "Gestion de contenidos del portal (banners, enlaces, FAQ, publicacion)", "perfil": "fullstack-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "CRUD de contenidos estandar."},
+        {"desc": "Validacion funcional del portal (navegacion, responsividad, accesibilidad)", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana con contraparte tecnica."}
+      ]
+    },
+    {
+      "nombre": "Catalogo de Tramites y Servicios",
+      "tareas": [
+        {"desc": "Levantamiento y definicion de categorias, criterios de clasificacion y filtros", "perfil": "pm", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 15, "ai_notas": "Depende de insumos institucionales."},
+        {"desc": "Diseno de fichas informativas y estructura del catalogo", "perfil": "ux", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 25, "ai_notas": "Diseno de fichas con lenguaje claro."},
+        {"desc": "Implementacion CRUD de catalogo, fichas y redireccionamiento a sistemas asociados", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 45, "ai_notas": "CRUD estandar sobre patrones conocidos."},
+        {"desc": "Busqueda, filtrado y categorizacion", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 35, "ai_notas": "Filtros combinados, patron reusable."},
+        {"desc": "Administracion y permisos del catalogo para perfiles autorizados", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 35, "ai_notas": "CRUD + permisos estandar."}
+      ]
+    },
+    {
+      "nombre": "Gestion de Requerimientos Ciudadanos",
+      "tareas": [
+        {"desc": "Levantamiento de flujo de consultas, reclamos, sugerencias y felicitaciones (Anexo 6)", "perfil": "pm", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 15, "ai_notas": "Analisis de reglas de negocio con la contraparte."},
+        {"desc": "Diseno de formularios digitales, bandejas de gestion y roles UTAC/unidades", "perfil": "ux", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 20, "ai_notas": "Requiere validacion con multiples perfiles intervinientes."},
+        {"desc": "Implementacion de formularios digitales con adjuntos (multi-archivo, hasta 20MB)", "perfil": "fullstack-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Formularios con validaciones y carga de archivos, parcialmente boilerplate."},
+        {"desc": "Motor de clasificacion, derivacion, estados, plazos e identificador unico", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Logica de negocio de estados y derivaciones custom, baja agilizacion."},
+        {"desc": "Elaboracion de respuestas + integracion con gestion de conocimiento", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Integracion con modulo de conocimiento, logica especifica."},
+        {"desc": "Validacion funcional del flujo completo de requerimientos ciudadanos", "perfil": "qa", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana end-to-end."}
+      ]
+    },
+    {
+      "nombre": "Gestion SAIP (Ley 20.285)",
+      "tareas": [
+        {"desc": "Levantamiento de flujo SAIP y plazos legales (Anexo 7)", "perfil": "pm", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 15, "ai_notas": "Requiere entendimiento normativo especifico."},
+        {"desc": "Diseno de formulario con control de plazos y suspension para perfiles determinados", "perfil": "ux", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 20, "ai_notas": "Regla de negocio especifica de suspension de plazos."},
+        {"desc": "Implementacion del modulo SAIP (recepcion, derivacion, respuesta, cierre)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 15, "ai_notas": "Cumplimiento normativo Ley 20.285, logica de negocio critica."},
+        {"desc": "Control de plazos, alertas e identificador unico igual al N de solicitud", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 15, "ai_notas": "Calculo de plazos legales con pausas, riesgo de error si se automatiza sin revision."},
+        {"desc": "Busqueda/reutilizacion de respuestas historicas y validacion ortografica", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Busqueda por keywords y sugerencias, buen candidato a IA generativa."},
+        {"desc": "Validacion funcional del modulo SAIP", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana con contraparte."}
+      ]
+    },
+    {
+      "nombre": "Gestion de Oficios Parlamentarios",
+      "tareas": [
+        {"desc": "Levantamiento del flujo de oficios parlamentarios (Anexo 8)", "perfil": "pm", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 15, "ai_notas": "Analisis normativo Ley 18.918."},
+        {"desc": "Diseno de formularios, bandejas y consolidacion de respuestas", "perfil": "ux", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 20, "ai_notas": "Multiples unidades colaboradoras, diseno de flujo colaborativo."},
+        {"desc": "Implementacion del modulo (ingreso, derivacion, consolidacion, cierre)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Logica de consolidacion de respuestas multi-unidad."},
+        {"desc": "Control de plazos, criticidad y trazabilidad del oficio", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 20, "ai_notas": "Reglas de criticidad especificas."},
+        {"desc": "Validacion funcional del modulo de oficios parlamentarios", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana con contraparte."}
+      ]
+    },
+    {
+      "nombre": "Seguimiento Ciudadano, Notificaciones y Encuestas",
+      "tareas": [
+        {"desc": "Seguimiento ciudadano (consulta de estado, historial, acuses de recibo)", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Funcionalidad transversal reusable entre los 3 flujos."},
+        {"desc": "Notificaciones y alertas automaticas con plantillas configurables", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "Integracion con email transaccional, patron conocido."},
+        {"desc": "Registro multicanal de atenciones (presencial, telefonico, digital, Oficina de Partes)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "CRUD con asociacion a casos existentes."},
+        {"desc": "Encuestas de satisfaccion, mantenedor configurable y tablero de resultados", "perfil": "fullstack-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Mantenedor CRUD + dashboard de resultados."},
+        {"desc": "Validacion funcional de seguimiento, notificaciones y encuestas", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana end-to-end."}
+      ]
+    },
+    {
+      "nombre": "Gestion Documental, Bandejas y Parametrizacion de Flujos",
+      "tareas": [
+        {"desc": "Expediente electronico y repositorio documental por caso/solicitud/oficio", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Modelo de datos complejo con historial documental."},
+        {"desc": "Bandejas de trabajo, asignacion multiple y derivaciones internas", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 20, "ai_notas": "Logica de asignacion y reasignacion custom."},
+        {"desc": "Motor de parametrizacion de flujos (estados, formularios, reglas sin tocar codigo)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Motor de configuracion generico, decision arquitectonica de alto impacto."},
+        {"desc": "Auditoria de cambios en configuraciones y parametros", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Bitacora de auditoria, patron estandar."},
+        {"desc": "Validacion funcional de gestion documental y bandejas", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana con contraparte."}
+      ]
+    },
+    {
+      "nombre": "Administracion de Usuarios, Seguridad y Auditoria",
+      "tareas": [
+        {"desc": "Gestion de usuarios, perfiles, roles y permisos", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "RBAC estandar sobre patrones conocidos."},
+        {"desc": "Autenticacion e integracion con Clave Unica y AD/LDAP/Entra ID", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Integracion con proveedor gubernamental, documentacion variable."},
+        {"desc": "Auditoria y trazabilidad de acciones (usuario, fecha, modulo, accion)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 40, "ai_notas": "Bitacora de transacciones, patron reusable."},
+        {"desc": "Seguridad de la informacion (encriptacion, SSL, timeout sesion, OWASP)", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Requiere revision de seguridad experta."},
+        {"desc": "Validacion funcional de seguridad, roles y auditoria", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana con contraparte."}
+      ]
+    },
+    {
+      "nombre": "Reporteria, Interoperabilidad y Gestion de Conocimiento",
+      "tareas": [
+        {"desc": "Dashboards e indicadores operacionales (historico y tiempo real)", "perfil": "frontend-ssr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Widgets de dashboard sobre libreria de graficos conocida."},
+        {"desc": "Exportacion de reportes (CSV/XLSX/PDF)", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 45, "ai_notas": "Exportacion estandar, alta agilizacion."},
+        {"desc": "Interoperabilidad via APIs, AD/Entra ID, Clave Unica y correo institucional", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Integraciones custom con sistemas de terceros."},
+        {"desc": "Arquitectura extensible para integracion futura de asistentes de IA via API", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 15, "ai_notas": "Decision arquitectonica de extensibilidad, no implementacion de IA en si."},
+        {"desc": "Base de conocimiento (busqueda y reutilizacion de respuestas historicas)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Motor de busqueda por palabras clave, patron conocido."},
+        {"desc": "Validacion funcional de reporteria e interoperabilidad", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 0, "ai_notas": "Validacion humana con contraparte."}
+      ]
+    },
+    {
+      "nombre": "QA, Pruebas Integrales y Puesta en Marcha",
+      "tareas": [
+        {"desc": "Pruebas funcionales e integracion entre todos los modulos de la plataforma", "perfil": "qa", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Validacion exploratoria manual predominante."},
+        {"desc": "Pruebas de seguridad y control de accesos", "perfil": "qa", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 5, "ai_notas": "Pruebas de seguridad requieren criterio experto."},
+        {"desc": "Pruebas unitarias y de integracion automatizadas (cobertura minima 80%)", "perfil": "qa", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 55, "ai_notas": "Generacion de tests unitarios repetitivos, alta agilizacion con IA."},
+        {"desc": "Correcciones y ajustes derivados de observaciones/incidencias", "perfil": "fullstack-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 25, "ai_notas": "Fixes variados, parcialmente acelerables."},
+        {"desc": "Validacion final y puesta en marcha en ambiente productivo", "perfil": "devops", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 10, "ai_notas": "Despliegue productivo con checklist, requiere supervision humana."}
+      ]
+    },
+    {
+      "nombre": "Documentacion, Capacitacion y Transferencia de Codigo Fuente",
+      "tareas": [
+        {"desc": "Documentacion funcional y tecnica (flujos, formularios, reglas de negocio)", "perfil": "pm", "horas_bajo": 27, "horas_alto": 45, "ai_agilizable_pct": 55, "ai_notas": "Redaccion asistida por IA; incluye +12% por exigencia de transferencia de codigo fuente e IP al cliente."},
+        {"desc": "Manuales tecnicos y de usuario, guias de instalacion/despliegue/rollback", "perfil": "pm", "horas_bajo": 27, "horas_alto": 45, "ai_agilizable_pct": 55, "ai_notas": "Documentacion estructurada, incluye +12% por handover formal exigido en el pliego."},
+        {"desc": "Documentacion de APIs (Swagger/OpenAPI) y entrega de codigo fuente en GitLab institucional", "perfil": "backend-ssr", "horas_bajo": 27, "horas_alto": 45, "ai_agilizable_pct": 50, "ai_notas": "Generacion automatica de specs OpenAPI; incluye +12% por preparacion formal de repositorio para transferencia de IP."},
+        {"desc": "Capacitacion y sesiones de transferencia de conocimiento al equipo tecnico del cliente", "perfil": "fullstack-sr", "horas_bajo": 18, "horas_alto": 36, "ai_agilizable_pct": 10, "ai_notas": "Sesiones presenciales/remotas de capacitacion, incluye +12% por exigencia explicita de handover en el pliego."}
+      ]
+    },
+    {
+      "nombre": "Soporte y Garantia Post-Produccion (6 meses)",
+      "compromiso_horas": 152,
+      "tareas": [
+        {"desc": "Soporte tecnico correctivo 10x5 (L-V 8:00-20:00) durante 6 meses de garantia", "perfil": "backend-ssr", "horas_bajo": 96, "horas_alto": 144, "ai_agilizable_pct": 10, "ai_notas": "Resolucion de incidentes reportados, requiere criterio humano caso a caso."},
+        {"desc": "Monitoreo, respaldo y mecanismos de continuidad operacional", "perfil": "devops", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "Configuracion de monitoreo/backup, parcialmente estandarizable."},
+        {"desc": "Gestion de incidencias, matriz de criticidad y SLA con la contraparte", "perfil": "pm", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 20, "ai_notas": "Coordinacion y reporting durante garantia."}
+      ]
+    },
+    {
+      "nombre": "Infraestructura y DevOps",
+      "tareas": [
+        {"desc": "Ambientes diferenciados dev/qa/prod, contenedores Docker y CI/CD", "perfil": "devops", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Pipelines y ambientes con patrones conocidos."},
+        {"desc": "Arquitectura de microservicios/APIs RESTful y estandares de despliegue", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 15, "ai_notas": "Decision arquitectonica de fondo."},
+        {"desc": "Hardening de infraestructura (SSL, gestion de secretos, encriptacion en transito)", "perfil": "devops", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 20, "ai_notas": "Configuracion de seguridad de infraestructura."}
+      ]
+    },
+    {
+      "nombre": "PM y Coordinacion Transversal",
+      "tareas": [
+        {"desc": "Gestion integral del proyecto, reuniones semanales, seguimiento de hitos y elaboracion de los 3 informes contractuales", "perfil": "pm", "horas_bajo": 80, "horas_alto": 120, "ai_agilizable_pct": 15, "ai_notas": "Coordinacion humana con contraparte tecnica, reporting formal ante Oficina de Partes."}
+      ]
+    }
+  ],
+  "supuestos": [
+    "El equipo minimo obligatorio incluye Jefe de Proyecto, Lider Tecnico, Desarrollador Full Stack (.NET/React) y Desarrollador Junior, sin reemplazos libres durante la vigencia del contrato.",
+    "Stack tecnologico obligatorio: backend .NET (ultima LTS) en C#, frontend React 18+, base de datos SQL Server 2019+, arquitectura de microservicios/APIs REST y contenedores Docker.",
+    "El pliego exige transferencia completa de codigo fuente y propiedad intelectual a la Subsecretaria al finalizar, con entrega progresiva en el repositorio institucional GitLab (gitlab.minenergia.cl), incluyendo guias de instalacion, despliegue y rollback -- esto incrementa las horas de documentacion tecnica y handover formal.",
+    "Garantia minima de 6 meses posteriores a la puesta en produccion, con soporte correctivo 10x5 (lunes a viernes 8:00-20:00) sin costo adicional; su omision invalida la oferta.",
+    "Se requiere integracion obligatoria con Clave Unica del Gobierno de Chile, y opcionalmente con Active Directory/Entra ID.",
+    "Cobertura minima de pruebas automatizadas (unitarias + integracion) del 80% del codigo.",
+    "Se exige accesibilidad web conforme al Decreto Supremo N1/2015 y diseno responsivo validado en 3 resoluciones (1920x1080, 768x1024, 375x667).",
+    "Precio ofertado bajo Convenio Marco 2239-19-LR23 (Tramo 2, 500-1000 UTM), sujeto a descuento por tramo segun tabla vigente de Chilecompra."
+  ],
+  "riesgos": [
+    "El presupuesto maximo de 1.650 UF impuestos incluidos puede resultar ajustado frente a la amplitud del alcance (16 modulos funcionales, multiples integraciones, 80% de cobertura de tests) en un plazo de desarrollo de solo 120 dias corridos.",
+    "El pliego admite un maximo de 4 iteraciones de correccion por informe; superado ese limite se considera incumplimiento grave, con exposicion a sanciones contractuales.",
+    "Alta dependencia de que la Subsecretaria entregue oportunamente accesos al sistema actual, documentacion tecnica y estructura de base de datos para no atrasar el levantamiento (Objetivo Especifico N1).",
+    "Los flujogramas de referencia (Anexos N6, N7 y N8) son referenciales y podrian ajustarse durante el levantamiento, generando retrabajo de diseno y desarrollo ya avanzado."
+  ],
+  "supuestos_internos": [
+    "Se asume que KLG participa como subcontratista tecnico del partner adjudicado del Convenio Marco; no hay interaccion directa con Chilecompra ni firma de la orden de compra.",
+    "El monto de 1.650 UF ya corresponde al presupuesto tope publicado; se debe descontar el porcentaje de descuento por Tramo 2 exigido por el Convenio Marco antes de calcular el margen neto de KLG.",
+    "Se utiliza el tipo de cambio UF-CLP-USD vigente al dia de la cotizacion (UF ~40.844,79 CLP); existe riesgo cambiario si la orden de compra se emite semanas o meses despues.",
+    "Distribucion mental del esfuerzo estimado: ~55% desarrollo backend/frontend, ~15% QA, ~10% PM/coordinacion, ~10% documentacion/handover y ~10% soporte de garantia.",
+    "Se asume que el Desarrollador Junior exigido por el pliego opera a rendimiento efectivo reducido (~0.5 FTE) durante el primer mes de onboarding, absorbido internamente sin comunicarlo al partner."
+  ],
+  "riesgos_internos": [
+    "Margen operativo ajustado: con el presupuesto tope (1.650 UF, aprox. USD 71k al cliente final antes del descuento de tramo del Convenio Marco) y un equipo minimo obligatorio de 4 personas fijas sin flexibilidad de reemplazo, el costo de oportunidad de KLG es alto si el proyecto se extiende mas alla de los 4 meses previstos.",
+    "Baja expectativa de renovacion: la garantia post-produccion es acotada a 6 meses sin bolsa de horas contractual clara para mantencion posterior, por lo que no hay continuidad de ingresos asegurada tras el cierre del contrato.",
+    "El soporte 10x5 con escalamiento fuera de horario para incidentes criticos puede requerir guardia informal de un tecnico senior que no esta explicitamente presupuestada en las horas de garantia.",
+    "El reemplazo de integrantes del equipo esta muy limitado contractualmente (Jefe de Proyecto: 1 vez; resto: maximo 2 reemplazos en total), lo que reduce la flexibilidad de KLG para rotar recursos entre proyectos durante la vigencia del contrato."
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "El alcance funcional es muy amplio (16 modulos/objetivos especificos, multiples integraciones con Clave Unica y AD/Entra ID, cobertura de tests del 80%, accesibilidad web, auditoria completa) para un plazo de desarrollo de solo 120 dias corridos y un equipo minimo obligatorio muy acotado (2 desarrolladores efectivos mas PM y Lider Tecnico). El rango estimado (~1.936-3.056 horas) es viable en su extremo bajo pero queda ajustado en el extremo alto frente al presupuesto tope de 1.650 UF, una vez aplicado el descuento de tramo del Convenio Marco y el margen del partner.",
+    "sugerencias": "Priorizar en el segundo entregable los modulos core (portal, requerimientos ciudadanos, SAIP, oficios parlamentarios, seguridad/auditoria) y negociar alcance incremental para reporteria avanzada, encuestas y gestion de conocimiento. Validar con el partner la disponibilidad real de horas del Jefe de Proyecto y Lider Tecnico, dado que estan topeados a un maximo de reemplazos durante toda la vigencia del contrato."
+  }
+}

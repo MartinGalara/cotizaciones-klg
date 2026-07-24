@@ -1,0 +1,196 @@
+{
+  "schema_version": 4,
+  "cliente": "slep-chiloe",
+  "moneda_original": "CLP",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 60000000,
+  "vigencia": {
+    "meses_desarrollo": 10,
+    "meses_garantia": 12,
+    "fecha_limite": null
+  },
+  "convenio_marco": null,
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "El SLEP Chiloé licita el desarrollo integrado de 4 sistemas (Cargas Horarias, Control de Dotación, Módulo PIE/Asistentes, Control de Gestión SCG/UPCG) como extensión de su plataforma institucional 'Minga Educativa', con integraciones obligatorias a SIGE, FUDEI (vía RPA), Clave Única, FirmaGob, Microsoft 365, SharePoint y Power BI. El plazo es de 10 meses con garantía de 12 meses y exige transferencia de código fuente y propiedad intelectual al término del contrato. El presupuesto de CLP 60.000.000 IVA incluido resulta muy ajustado frente al alcance funcional y de integración descrito, especialmente considerando el equipo mínimo fijo exigido (1 PM + 2 desarrolladores + 1 QA) durante todo el proyecto.",
+  "modulos": [
+    {
+      "nombre": "Plataforma base y seguridad (SSO, RBAC, auditoría, integraciones transversales)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Documento de arquitectura técnica y diagrama general (E1)", "perfil": "fullstack-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Boilerplate de documentación con apoyo IA; decisiones de integración con Minga requieren validación humana."},
+        {"desc": "Modelo de datos y catálogos comunes (RBD, comunas, cargos, calidades jurídicas)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Diseño de esquema con generación asistida de migraciones y seeds."},
+        {"desc": "RBAC, carteras y subrogancias temporales con revocación automática", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Lógica de permisos y vigencias requiere validación de reglas de negocio específicas."},
+        {"desc": "Auditoría inmutable transversal (log de solo lectura de toda escritura)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 25, "ai_notas": "Patrón de audit trail reutilizable, boilerplate agilizable."},
+        {"desc": "Integración Clave Única (OIDC/OAuth2, mapeo RUN a perfil)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Integración con API documentada del Estado, pero mapeo de perfiles es custom."},
+        {"desc": "Integración FirmaGob (firma avanzada atendida/desatendida)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 15, "ai_notas": "API de terceros con documentación limitada; validación de firma requiere pruebas manuales."},
+        {"desc": "SSO Microsoft 365 / Azure AD para perfiles institucionales", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Patrón estándar OAuth2 con librerías conocidas."},
+        {"desc": "Cifrado en tránsito/reposo y hardening OWASP Top 10", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 20, "ai_notas": "Checklist conocido pero validación de vulnerabilidades requiere revisión manual."},
+        {"desc": "Ambientes dev/qa/prod y CI/CD sobre AWS", "perfil": "devops", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Terraform/pipelines con patrones reutilizables agilizables con IA."},
+        {"desc": "Plan de contingencia ante indisponibilidad de servicios externos (Clave Única, FirmaGob, SIGE, FUDEI, M365)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Diseño de fallback y modo degradado requiere análisis caso a caso."}
+      ]
+    },
+    {
+      "nombre": "Sistema de Administración de Cargas Horarias",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Registro base por establecimiento (RBD, matrícula, prioritarios, NEET/NEEP, programas)", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "CRUD estándar con validaciones."},
+        {"desc": "Motor de reglas de proporcionalidad 65/35, 60/40 y JECD-NT Parvularia", "perfil": "backend-sr", "horas_bajo": 64, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "Lógica normativa compleja, alto riesgo de error, requiere validación experta."},
+        {"desc": "Carga por asignatura y conversión automática HA→HC parametrizable", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 15, "ai_notas": "Reglas de conversión MINEDUC parametrizables, lógica de negocio no trivial."},
+        {"desc": "Gestión de planes de estudio MINEDUC/propios, talleres JEC y validación de horas", "perfil": "backend-ssr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "CRUD con validaciones de negocio moderadas."},
+        {"desc": "Vista de horarios con detección de choques e itinerantes", "perfil": "fullstack-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 20, "ai_notas": "UI compleja con lógica de detección de conflictos."},
+        {"desc": "Flujo de trabajo de 11 etapas con estados y validaciones (informativas/advertencias/bloqueantes)", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Máquina de estados custom, lógica de validación extensa."},
+        {"desc": "Control de tope de 44h consolidando itinerantes y flujo de excepción", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 15, "ai_notas": "Regla de negocio crítica con excepciones auditables."},
+        {"desc": "Frontend módulo Director/a de Establecimiento (elaboración y envío)", "perfil": "frontend-sr", "horas_bajo": 64, "horas_alto": 80, "ai_agilizable_pct": 25, "ai_notas": "UI extensa pero con patrones de formularios reutilizables."},
+        {"desc": "Frontend módulo Nivel Central (revisión, validación técnica, aprobación)", "perfil": "frontend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 25, "ai_notas": "UI de revisión con componentes reutilizables del módulo Director."},
+        {"desc": "Reportería consolidada exportable Excel/PDF", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "Exports estándar con librerías conocidas."},
+        {"desc": "Firma de actas de aprobación y oficios (reuso de integración FirmaGob)", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "Reuso de integración ya construida en plataforma base."},
+        {"desc": "QA y pruebas del módulo (funcional + regresión)", "perfil": "qa", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 0, "ai_notas": "Validación humana de reglas normativas críticas."}
+      ]
+    },
+    {
+      "nombre": "Sistema de Control de Dotación",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Ficha única de funcionario con semáforo de estado", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "CRUD complejo con estados derivados."},
+        {"desc": "Identificación automática de itinerantes y validación de 44h", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 20, "ai_notas": "Lógica de consolidación cross-establecimiento."},
+        {"desc": "Flujo de discrepancias (tickets foliados, escalamiento SUATP, oficio PDF)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 15, "ai_notas": "Flujo con SLA y escalamiento custom."},
+        {"desc": "Modificaciones retroactivas con doble fecha y cierre mensual congelado", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Versionamiento temporal complejo, riesgo de inconsistencia."},
+        {"desc": "Validación cruzada semanal con reporte de discrepancias por sistema", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Comparación de datasets con reglas conocidas."},
+        {"desc": "Generación de contratos/resoluciones desde plantillas + firma", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Generación de documentos desde template, agilizable."},
+        {"desc": "Idoneidad psicológica con alerta bloqueante", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "Regla simple de alerta bloqueante."},
+        {"desc": "Registro de acuerdos sindicales de reducción horaria", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 30, "ai_notas": "CRUD con impacto en cálculo de tope."},
+        {"desc": "Portal de autoservicio del funcionario (Clave Única)", "perfil": "fullstack-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 25, "ai_notas": "Portal con reuso de auth de plataforma base."},
+        {"desc": "Alertas automáticas (indefinido, bienios, vencimientos, horas extra)", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Motor de alertas parametrizable con patrones reutilizables."},
+        {"desc": "Frontend administrativo GDP/SUATP", "perfil": "frontend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 25, "ai_notas": "UI extensa con componentes reutilizables de plataforma."},
+        {"desc": "QA y pruebas del módulo", "perfil": "qa", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 0, "ai_notas": "Validación humana de reglas de dotación críticas."}
+      ]
+    },
+    {
+      "nombre": "Módulo PIE y Asistentes de la Educación",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Nómina NEE (6 bloques de evaluación, catálogo Decreto 170/2009)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 20, "ai_notas": "Formularios estructurados con catálogo cerrado, parcialmente agilizable."},
+        {"desc": "Formulario 8162 con cálculo automático de horas (tabla de proporcionalidad)", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Cálculo normativo complejo de alto riesgo."},
+        {"desc": "Gestión de vigencias, alertas y PAEC obligatorio para diagnóstico TEA", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Reglas de alerta y validación condicional."},
+        {"desc": "Módulo de Asistentes de la Educación (cargo/función, topes, bienios)", "perfil": "backend-ssr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "CRUD con reglas de topes reutilizables del módulo de Dotación."},
+        {"desc": "Carga documental con trazabilidad completa (usuario, fecha, hora)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "Upload y auditoría con patrones conocidos."},
+        {"desc": "Frontend Coordinación PIE / Director / Equipo de Inclusión", "perfil": "frontend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 25, "ai_notas": "UI extensa, formularios complejos con validaciones NEE."},
+        {"desc": "Exportación del Formulario 8162 en Excel para envío a MINEDUC", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Export estándar."},
+        {"desc": "QA y pruebas del módulo", "perfil": "qa", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 0, "ai_notas": "Validación de cálculos normativos críticos."}
+      ]
+    },
+    {
+      "nombre": "Sistema de Control de Gestión (SCG / UPCG)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "M1 Definiciones estratégicas (mapa BSC)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "CRUD de definiciones estratégicas."},
+        {"desc": "M2 Catálogo de instrumentos de gestión y fichas de indicadores", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "Modelo de datos flexible para 8 instrumentos distintos (CGE, PMG, CDC, PEL, etc)."},
+        {"desc": "M3 Roles, permisos y subrogancias específicas del módulo", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 35, "ai_notas": "Reuso de RBAC de plataforma base."},
+        {"desc": "M4 Calendario y alertas configurables (recordatorios, notificaciones)", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Motor de alertas parametrizable reutilizable."},
+        {"desc": "M5 Gestión de Medios de Verificación (flujo carga-revisión-subsanación-aprobación)", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Flujo de negocio con SLA de 2/3 días hábiles y checklist obligatorio."},
+        {"desc": "M6 Avance y semáforo operativo (reportado vs efectivo, ponderado)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Cálculo de avance ponderado y semáforo con reglas específicas."},
+        {"desc": "M7 Planes, acciones e hitos", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "CRUD con dependencias entre entidades."},
+        {"desc": "M8 Gestión de riesgos (mitigación obligatoria, notificaciones trimestrales)", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "CRUD con reglas de activación automática."},
+        {"desc": "M9 Generación de informes DOCX y cierre oficial con FirmaGob", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 20, "ai_notas": "Generación de documentos desde plantilla oficial con URLs SharePoint, parcialmente agilizable."},
+        {"desc": "M10 Auditoría y metacontrol (log de solo lectura, métricas SLA)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Reuso parcial de auditoría de plataforma base, con métricas SLA propias."},
+        {"desc": "M11 Expedientes SharePoint (integración documental)", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 25, "ai_notas": "Integración con Microsoft Graph API, patrones conocidos."},
+        {"desc": "M12 Modelo de datos para Power BI", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Diseño de modelo de datos consumible sin transformaciones adicionales."},
+        {"desc": "M13 Configuración y administración del módulo", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "Pantallas de configuración estándar."},
+        {"desc": "Frontend dashboards, fichas y semáforos (parte 1)", "perfil": "frontend-sr", "horas_bajo": 64, "horas_alto": 80, "ai_agilizable_pct": 25, "ai_notas": "UI extensa con 400+ indicadores, componentes de visualización reutilizables."},
+        {"desc": "Frontend flujos de MV, riesgos e informes (parte 2)", "perfil": "frontend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 25, "ai_notas": "UI de flujos de aprobación, reutiliza componentes de parte 1."},
+        {"desc": "QA y pruebas del módulo", "perfil": "qa", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 0, "ai_notas": "Validación de flujos MV y cálculos de avance, capacidad 1500 indicadores/100 usuarios concurrentes."}
+      ]
+    },
+    {
+      "nombre": "Automatización RPA (Robot SIGE + Robot FUDEI unificado)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Orquestador unificado (cola de ejecución, credenciales centralizadas, periodicidad configurable)", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Diseño de orquestación custom, riesgo alto de cambios en interfaces ministeriales."},
+        {"desc": "Robot SIGE: extracción y comparación de dotación vs SIGE con historial 24 meses", "perfil": "backend-sr", "horas_bajo": 64, "horas_alto": 80, "ai_agilizable_pct": 10, "ai_notas": "RPA contra sitio sin API oficial, alto riesgo de rotura por cambios de interfaz."},
+        {"desc": "Robot FUDEI: descarga de formularios FU vía RPA con claves SIGE", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 10, "ai_notas": "RPA de terceros sin API, manejo de captcha y errores custom."},
+        {"desc": "Bóveda de credenciales cifrada, rotación de claves y registro de acceso", "perfil": "devops", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Uso de secrets manager estándar (AWS Secrets Manager)."},
+        {"desc": "Motor de conciliación con severidad, asignación automática y flujo de subsanación", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 20, "ai_notas": "Lógica de conciliación custom compleja."},
+        {"desc": "Tablero de monitoreo de ejecución RPA (estado, tasa de éxito, errores)", "perfil": "frontend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Dashboard con componentes reutilizables."},
+        {"desc": "Notificaciones configurables (correo institucional, canal interno)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 35, "ai_notas": "Integración con servicio de notificaciones estándar."},
+        {"desc": "QA y pruebas de resiliencia (reintentos, modo degradado)", "perfil": "qa", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 0, "ai_notas": "Validación de escenarios de falla requiere pruebas manuales exhaustivas."}
+      ]
+    },
+    {
+      "nombre": "Integraciones transversales (Minga, SharePoint, Power BI, M365)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Integración con plataforma institucional Minga Educativa (SSO, modelo de datos, identidad visual)", "perfil": "fullstack-sr", "horas_bajo": 56, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Integración con plataforma legacy (PHP/MySQL) sin documentación técnica provista en el TDR."},
+        {"desc": "SharePoint como repositorio documental oficial (API, expedientes)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "Integración con Microsoft Graph API, patrones conocidos."},
+        {"desc": "Power BI: modelo de datos normalizado y exportable", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Diseño de modelo de datos consumible, parcialmente agilizable."},
+        {"desc": "Notificaciones M365/Teams", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 35, "ai_notas": "Integración estándar con Graph API."}
+      ]
+    },
+    {
+      "nombre": "Migración de datos históricos",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Migración histórica SCG (2025 completo, 2024 solo PMG)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "Scripts de migración con transformación de datos, parcialmente agilizable."},
+        {"desc": "Migración e importación masiva desde Excel actuales (dotación, cargas horarias, PIE)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 30, "ai_notas": "Parsers de Excel con validación, patrón reutilizable."},
+        {"desc": "Validación, limpieza y conciliación de datos migrados", "perfil": "qa", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 10, "ai_notas": "Validación manual de calidad de datos críticos de funcionarios y estudiantes NEE."}
+      ]
+    },
+    {
+      "nombre": "Documentación, capacitación y transferencia tecnológica",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Manuales de usuario y administrador por componente y perfil (E4)", "perfil": "pm", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 45, "ai_notas": "Documentación estructurada altamente agilizable con IA; horas incrementadas por exigencia de transferencia de código fuente al SLEP."},
+        {"desc": "Plan de capacitación y material de apoyo (E7)", "perfil": "pm", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "Material didáctico agilizable con IA."},
+        {"desc": "Sesiones de capacitación a equipo administrador y usuarios clave de los 4 componentes", "perfil": "pm", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 10, "ai_notas": "Dictado de capacitación requiere presencia humana."},
+        {"desc": "Documentación técnica final para transferencia (arquitectura, modelo de datos, diccionario de datos - E5/E6)", "perfil": "backend-sr", "horas_bajo": 28, "horas_alto": 46, "ai_agilizable_pct": 40, "ai_notas": "Documentación técnica generable con IA a partir del código; horas incrementadas ~15% por exigencia de transferencia de código fuente e IP."},
+        {"desc": "Handover formal: transferencia de repositorios, credenciales, código fuente y capacitación técnica al equipo SLEP", "perfil": "pm", "horas_bajo": 28, "horas_alto": 46, "ai_agilizable_pct": 15, "ai_notas": "Sesiones de traspaso formal requieren coordinación humana; horas incrementadas ~15% por transferencia de código fuente exigida en bases."},
+        {"desc": "Informe de pruebas y certificación (E8)", "perfil": "qa", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Consolidación de resultados de pruebas, parcialmente agilizable."},
+        {"desc": "Acta de puesta en producción (E9)", "perfil": "pm", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 30, "ai_notas": "Documento administrativo breve."}
+      ]
+    },
+    {
+      "nombre": "Gestión de proyecto y aseguramiento de calidad transversal",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Plan de proyecto detallado, carta Gantt y criterios de aceptación por módulo (E3)", "perfil": "pm", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "Planificación con apoyo de IA para estructuración documental."},
+        {"desc": "Coordinación y seguimiento del proyecto durante los 10 meses de ejecución", "perfil": "pm", "horas_bajo": 60, "horas_alto": 80, "ai_agilizable_pct": 5, "ai_notas": "Gestión y coordinación humana continua, no agilizable."},
+        {"desc": "Reuniones, refinamientos y demos con las subdirecciones/coordinaciones del SLEP (4 sistemas)", "perfil": "pm", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 0, "ai_notas": "Reuniones humanas, no agilizable."},
+        {"desc": "Prototipo navegable de módulos críticos (E2)", "perfil": "ux", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Prototipado con herramientas de diseño asistido por IA."},
+        {"desc": "QA de integración cross-módulos (los 4 sistemas comparten auth, datos y auditoría)", "perfil": "qa", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 10, "ai_notas": "Pruebas de integración entre 4 sistemas interoperables, alto riesgo de regresión."},
+        {"desc": "Pruebas de aceptación de usuario (UAT) con las unidades técnicas del SLEP", "perfil": "qa", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 0, "ai_notas": "Validación humana con usuarios finales, no agilizable."},
+        {"desc": "Pruebas de seguridad (OWASP Top 10, pentesting básico)", "perfil": "qa", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 15, "ai_notas": "Escaneo automatizado parcialmente agilizable, análisis manual de hallazgos."}
+      ]
+    }
+  ],
+  "supuestos": [
+    "El equipo mínimo obligatorio (1 Jefe de Proyecto, 2 Desarrolladores, 1 Profesional QA) debe participar efectivamente durante toda la ejecución, sin subcontratación del desarrollo principal.",
+    "Se asume desarrollo remoto con reuniones periódicas con las unidades técnicas del SLEP Chiloé distribuidas en 10 comunas insulares.",
+    "El TDR exige transferencia de código fuente y propiedad intelectual completa al SLEP Chiloé al finalizar el contrato, incluyendo documentación técnica, scripts de BD, repositorio Git y handover formal — esto incrementa las horas de documentación y capacitación respecto de un proyecto sin esta exigencia.",
+    "Se asume acceso oportuno por parte del SLEP y MINEDUC a documentación de integración de SIGE, FUDEI, Clave Única y FirmaGob.",
+    "El detalle exhaustivo de reglas de negocio, validaciones, pantallas y catálogos está en los Anexos 1-4 (levantamientos funcionales), no incluidos en el TDR provisto; el alcance real podría variar respecto de esta estimación una vez revisados.",
+    "Garantía post-producción de 12 meses con corrección de errores y vulnerabilidades sin costo adicional, y SLA de primera respuesta de 4 horas hábiles, ya contempladas dentro del precio ofertado."
+  ],
+  "riesgos": [
+    "Los Robots RPA (SIGE y FUDEI) dependen de plataformas ministeriales sin API oficial documentada; cambios de interfaz, captcha o credenciales pueden afectar el cronograma de forma impredecible.",
+    "La integración con la plataforma legacy institucional 'Minga Educativa' (PHP/MySQL) sin documentación técnica provista puede generar retrabajo de arquitectura.",
+    "El plazo fijo de 10 meses para 4 sistemas interoperables + 2 integraciones RPA + migración histórica + transferencia de código fuente es un cronograma muy ajustado dado el alcance.",
+    "La conectividad limitada del territorio insular de Chiloé puede complicar las pruebas de disponibilidad y el cumplimiento del SLA de 4 horas hábiles durante la garantía."
+  ],
+  "supuestos_internos": [
+    "El presupuesto de CLP 60.000.000 IVA incluido (≈USD 63.400 al TC de referencia) implica un rate efectivo total cercano o inferior al costo interno de KLG (USD 13/h) al considerar el escenario alto de horas estimadas; el margen es positivo solo en el escenario bajo y aun así por debajo del mínimo de 25%.",
+    "Se evalúa participación de KLG como partner/subcontratista técnico de un oferente que presente la propuesta formal, dado que el equipo mínimo exigido debe declararse nominalmente (con CV y experiencia acreditada) en la oferta ante Chilecompra.",
+    "Riesgo cambiario: presupuesto fijado en CLP con IVA incluido; TC de referencia USD/CLP 946.24 sujeto a variación durante los 10 meses de ejecución más 12 de garantía.",
+    "La distribución de esfuerzo tiene fuerte peso en tareas backend-sr de lógica normativa compleja y RPA (ai_agilizable_pct bajo, 10-20%), lo que limita el ahorro esperado por uso de herramientas de IA generativa frente a proyectos CRUD estándar.",
+    "El equipo mínimo fijo (4 personas) durante 10 meses representa un costo de oportunidad relevante para KLG, reduciendo la flexibilidad de asignar esos recursos a otros proyectos en paralelo."
+  ],
+  "riesgos_internos": [
+    "Alta probabilidad de que la suma de horas reales exceda el rango alto estimado dada la naturaleza de organismo público con 4 sistemas normativamente complejos, RPA contra plataformas ministeriales y migración histórica — esto erosionaría aún más el margen ya ajustado.",
+    "La cláusula de ejecución directa sin subcontratación (salvo autorización expresa) limita la posibilidad de tercerizar componentes especializados (RPA, integración FirmaGob) a proveedores más eficientes en costo.",
+    "La garantía de 12 meses con SLA de 4 horas hábiles post-producción no tiene presupuesto explícito adicional en el pliego más allá del monto total ofertado, generando exposición de soporte prolongado sin ingreso incremental."
+  ],
+  "viabilidad": {
+    "veredicto": "no-viable",
+    "razones": "El presupuesto de CLP 60.000.000 IVA incluido (≈USD 63.400 brutos, ≈USD 53.300 netos de IVA) para 4 sistemas de gestión educativa complejos con reglas normativas exhaustivas, 2 robots RPA contra plataformas ministeriales sin API oficial, integraciones con Clave Única, FirmaGob, M365/SharePoint/Power BI, migración histórica y transferencia de código fuente + IP en 10 meses, resulta muy por debajo del esfuerzo real estimado. La suma de horas_bajo por módulo (~3.300h) ya consume prácticamente todo el presupuesto al rate KLG, y el escenario alto (~4.700-5.000h) supera ampliamente el costo interno, generando margen negativo. El equipo mínimo fijo (1 PM + 2 dev + 1 QA) exigido por 10 meses es además una restricción estructural que no permite escalar el equipo si el esfuerzo real resulta mayor.",
+    "sugerencias": "Negociar con el SLEP una ampliación de presupuesto o una reducción de alcance por fases (priorizar Cargas Horarias y Dotación en una primera etapa, PIE y SCG en una segunda), o evaluar participación como subcontratista técnico de un oferente que absorba el riesgo comercial. Alternativamente, replantear el modelo como staff-augmentation con bolsa de horas ampliada si el SLEP flexibiliza el mecanismo de contratación."
+  }
+}

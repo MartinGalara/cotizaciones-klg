@@ -41,12 +41,24 @@ Delega al subagent `estimador-klg`:
 
 Igual que `/estimar` pasos 6 y 7.
 
-## Paso 7 — Reporte
+## Paso 7 — Auto-desglose si margen competitivo ≥ 0%
+
+- Lee `$ARGUMENTS/estimacion-interna.md`.
+- Buscá la seccion "Analisis competitivo del precio del pliego" y extrae el "Margen competitivo".
+- Si es ≥ 0%, delega al subagent `revisor-desglose-klg`:
+
+  > Genera el desglose por perfil x etapa para la licitacion en `$ARGUMENTS`. Lee `agent-output.json`, `contexto.md`, `docs-normalizados/*.md` y `estimacion-interna.md`. Produci `desglose-por-perfil.md` en la misma carpeta (sobrescribe si existe). Fecha del analisis: <hoy>.
+
+- Si es < 0% o no hay `precio_total_pliego`, saltea (no es error).
+
+## Paso 8 — Reporte
 
 Imprimi diff resumido entre la version anterior (`agent-output.v<N+1>.json`) y la nueva (`agent-output.json`):
 
 - Cambios en total de horas bajo/alto.
 - Modulos agregados / eliminados.
 - Cambios en veredicto de viabilidad.
+- Cambio en el margen competitivo (si aplica).
+- Si se regenero el desglose por perfil, mencionalo.
 
 Sugeri al usuario ejecutar `/aprender $ARGUMENTS` si la estimacion ya esta firme.

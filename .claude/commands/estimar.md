@@ -56,11 +56,22 @@ Si falla la validacion, reintenta una vez pidiendo al subagent que corrija el er
 python -m scripts.render_outputs "estimaciones/<cliente>/<hoy>-<slug>" --hoy <hoy>
 ```
 
-## Paso 8 — Reporte al usuario
+## Paso 8 — Auto-desglose si margen competitivo ≥ 0%
+
+- Lee `estimaciones/<cliente>/<hoy>-<slug>/estimacion-interna.md`.
+- Buscá la seccion "Analisis competitivo del precio del pliego" y extrae el valor de "Margen competitivo" (fila final de la tabla, columna "% del total").
+- Si el margen es ≥ 0% (incluye 0.0%), delega al subagent `revisor-desglose-klg` con el prompt:
+
+  > Genera el desglose por perfil x etapa para la licitacion en `estimaciones/<cliente>/<hoy>-<slug>`. Lee `agent-output.json`, `contexto.md`, `docs-normalizados/*.md` y `estimacion-interna.md`. Produci `desglose-por-perfil.md` en la misma carpeta. Sigue el formato de tu system prompt. Fecha del analisis: <hoy>.
+
+- Si el margen es < 0% o no hay `precio_total_pliego`, saltea este paso silenciosamente (no es un error).
+
+## Paso 9 — Reporte al usuario
 
 Imprimi en el chat:
 
 - Path de `estimacion-externa.md` (para el partner).
 - Path de `estimacion-interna.md` (para KLG).
-- Resumen ultra-breve: total horas bajo/alto, USD KLG bajo/alto, veredicto de viabilidad.
+- Si se genero `desglose-por-perfil.md`, mencionalo tambien.
+- Resumen ultra-breve: total horas bajo/alto, USD KLG bajo/alto, veredicto de viabilidad, margen competitivo (si aplica).
 - Indica que se puede editar `correcciones.md` y correr `/recotizar` si hace falta.

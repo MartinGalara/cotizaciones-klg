@@ -86,7 +86,61 @@ def main(argv: list[str] | None = None) -> int:
     cliente = parts[-2]
     slug = parts[-1].split("-", maxsplit=3)[-1] if parts[-1].count("-") >= 3 else parts[-1]
 
-    docs_listado = "\n".join(f"- `docs-normalizados/{p.name}`" for p in sorted(docs_norm.glob("*.md")))
+    docs_metadata = []
+    for md_file in sorted(docs_norm.glob("*.md")):
+        rol = "desconocido"
+        tipo = "desconocido"
+        paginas = ""
+        try:
+            content = md_file.read_text(encoding="utf-8")
+            if content.startswith("---\n"):
+                fm_end = content.find("\n---\n", 4)
+                if fm_end > 0:
+                    fm = content[4:fm_end]
+                    for line in fm.split("\n"):
+                        if line.startswith("rol:"):
+                            rol = line.split(":", 1)[1].strip()
+                        elif line.startswith("tipo:"):
+                            tipo = line.split(":", 1)[1].strip()
+                        elif line.startswith("paginas:"):
+                            paginas = line.split(":", 1)[1].strip()
+        except Exception:
+            pass
+        docs_metadata.append((md_file.name, rol, tipo, paginas))
+
+    tabla_filas = "\n".join(
+        f"| {name} | {rol} | {tipo} | {pag} |"
+        for name, rol, tipo, pag in docs_metadata
+    )
+    tabla_roles = (
+        "\n\n## Rol de documentos\n\n"
+        "| Archivo | Rol | Tipo | Paginas |\n"
+        "|---------|-----|------|---------|\n"
+        + tabla_filas
+    )
+    docs_listado = "\n".join(
+        f"- `docs-normalizados/{name}` (rol: {rol}, tipo: {tipo}"
+        + (f", paginas: {pag}" if pag else "")
+        + ")"
+        for name, rol, tipo, pag in docs_metadata
+    ) + tabla_roles
+
+    # Deteccion heuristica de licitacion chilena para cargar normativa
+    es_chilena = False
+    for md_file in docs_norm.glob("*.md"):
+        try:
+            texto = md_file.read_text(encoding="utf-8").lower()
+            if "unidades de fomento" in texto or " uf " in texto or "pesos chilenos" in texto or " clp" in texto:
+                es_chilena = True
+                break
+        except Exception:
+            continue
+
+    if es_chilena:
+        normativa_path = args.catalogo_dir / "normativa-chilena.md"
+        if normativa_path.exists():
+            docs_listado += "\n\n## Normativa chilena aplicable\n\n" + normativa_path.read_text(encoding="utf-8")
+
     fx_warning = ""
     if snap.stale_days > 0:
         fx_warning = f"> ⚠ FX del {snap.fecha} ({snap.stale_days} dias de antiguedad)\n"

@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: no hay documentos soportados en {args.inbox}", file=sys.stderr)
         return 1
 
-    dest = args.out_root / args.cliente / f"{args.hoy}-{args.slug}"
+    dest = args.out_root / args.hoy / args.cliente / args.slug
     (dest / "docs-originales").mkdir(parents=True, exist_ok=True)
     (dest / "docs-normalizados").mkdir(parents=True, exist_ok=True)
 

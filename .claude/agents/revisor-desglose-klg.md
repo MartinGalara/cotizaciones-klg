@@ -18,7 +18,7 @@ Sos un revisor QC senior de KLG S.A. Tu tarea es producir un **desglose analitic
 
 # Input que recibis
 
-Ruta absoluta a `estimaciones/<cliente>/<fecha>-<slug>/` que contiene:
+Ruta absoluta a `estimaciones/<fecha>/<cliente>/<slug>/` que contiene:
 
 - `agent-output.json` — la estimacion validada (fuente de verdad de horas).
 - `contexto.md` — brief con parametros y catalogo.

@@ -32,7 +32,7 @@ def test_parse_docs_flatten_evita_colision_por_nombres_repetidos(tmp_path):
         cwd=str(ROOT),
     )
     assert result.returncode == 0, result.stderr
-    dest = tmp_path / "estimaciones" / "acme" / "2026-07-20-portal"
+    dest = tmp_path / "estimaciones" / "2026-07-20" / "acme" / "portal"
     assert (dest / "docs-originales" / "anexo-1_req.md").exists()
     assert (dest / "docs-originales" / "anexo-2_req.md").exists()
     assert (dest / "docs-normalizados" / "anexo-1_req.md").exists()
@@ -58,7 +58,7 @@ def test_parse_docs_crea_estructura_y_normaliza(tmp_path):
     )
     assert result.returncode == 0, result.stderr
 
-    dest = tmp_path / "estimaciones" / "acme" / "2026-07-20-portal"
+    dest = tmp_path / "estimaciones" / "2026-07-20" / "acme" / "portal"
     assert (dest / "docs-originales" / "req.md").exists()
     assert (dest / "docs-originales" / "anexo.docx").exists()
     assert (dest / "docs-normalizados" / "req.md").exists()
@@ -124,7 +124,7 @@ def test_parse_docs_escenario_torres_del_paine_filtra_y_prioriza(tmp_path):
         cwd=str(ROOT),
     )
     assert result.returncode == 0, result.stderr
-    dest = tmp_path / "estimaciones" / "torres-paine" / "2026-07-24-gestion"
+    dest = tmp_path / "estimaciones" / "2026-07-24" / "torres-paine" / "gestion"
     assert (dest / "docs-normalizados" / "EETT-4589-12-LE26.md").exists()
     # Escaneado no normalizado (omitido por redundancia)
     assert not (dest / "docs-normalizados" / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.md").exists()
@@ -159,7 +159,7 @@ def test_parse_docs_incluir_todo_procesa_plantillas(tmp_path):
         cwd=str(ROOT),
     )
     assert result.returncode == 0, result.stderr
-    dest = tmp_path / "estimaciones" / "test" / "2026-07-24-case"
+    dest = tmp_path / "estimaciones" / "2026-07-24" / "test" / "case"
     assert (dest / "docs-normalizados" / "ANEXO_1_identificacion.md").exists()
     contenido = (dest / "docs-normalizados" / "ANEXO_1_identificacion.md").read_text(encoding="utf-8")
     assert "rol: plantilla" in contenido
@@ -180,7 +180,7 @@ def test_parse_docs_pdf_escaneado_renderiza_paginas_y_escribe_puente(tmp_path):
         cwd=str(ROOT),
     )
     assert result.returncode == 0, result.stderr
-    dest = tmp_path / "estimaciones" / "test" / "2026-07-24-case"
+    dest = tmp_path / "estimaciones" / "2026-07-24" / "test" / "case"
     puente = dest / "docs-normalizados" / "escaneado.md"
     assert puente.exists()
     contenido = puente.read_text(encoding="utf-8")
@@ -211,7 +211,7 @@ def test_parse_docs_sin_priorizacion_procesa_escaneados_redundantes(tmp_path):
         cwd=str(ROOT),
     )
     assert result.returncode == 0, result.stderr
-    dest = tmp_path / "estimaciones" / "test" / "2026-07-24-case"
+    dest = tmp_path / "estimaciones" / "2026-07-24" / "test" / "case"
     # Ambos docs están normalizados (el escaneado ya no se omite)
     assert (dest / "docs-normalizados" / "EETT-4589-12-LE26.md").exists()
     assert (dest / "docs-normalizados" / "ESPECIFICACIONES_TECNICAS_4589-12-LE26_0001.md").exists()

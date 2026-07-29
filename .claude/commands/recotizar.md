@@ -5,7 +5,7 @@ argument-hint: <ruta-estimacion>
 
 Objetivo: re-invocar al subagent estimador incluyendo `correcciones.md` en el contexto y regenerar los entregables.
 
-Argumento recibido: `$ARGUMENTS`. Debe ser una carpeta bajo `estimaciones/<cliente>/<fecha>-<slug>/`.
+Argumento recibido: `$ARGUMENTS`. Debe ser una carpeta bajo `estimaciones/<fecha>/<cliente>/<slug>/`.
 
 ## Paso 1 — Validaciones
 

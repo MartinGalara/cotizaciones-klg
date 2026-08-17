@@ -117,6 +117,61 @@ _TC USD → {{ ac.moneda_original }}: {{ "%.4f"|format(ac.tc_moneda_por_usd) }}.
 {% endif %}
 {% endif %}
 
+{% if totales.analisis_competitivo_sdd -%}
+{%- set sdd = totales.analisis_competitivo_sdd -%}
+## Analisis competitivo — Escenario SDD (Specification-Driven Development)
+
+**Metodo:** aplicamos el metodo SDD KLG (ver `catalogo/sdd-klg.md`): SDDs formales por dominio → codigo generado + verificado desde spec → docs son los SDDs mismos. La reduccion se aplica **tarea por tarea** en base al campo `sdd_reduccion_pct` que el estimador asigna, condicionado por bloqueantes del pliego.
+
+**Estado de viabilidad SDD:** `{{ sdd.sdd_viabilidad }}` (factor de ahorro aplicable: **{{ (sdd.factor_viabilidad * 100)|round(0)|int }}%**)
+
+{% if sdd.bloqueantes_sdd -%}
+**Bloqueantes detectados en el pliego:**
+{% for b in sdd.bloqueantes_sdd -%}
+- {{ b }}
+{% endfor %}
+{% else -%}
+_No se detectaron bloqueantes SDD en el pliego._
+{% endif %}
+{% if sdd.sanity_warning -%}
+> ⚠ **SDD SANITY WARNING**
+>
+> {{ sdd.sanity_warning }}
+
+{% endif -%}
+
+### Comparativa Tradicional vs SDD
+
+| Concepto | Tradicional | SDD | Ahorro |
+|---|---:|---:|---:|
+| Horas KLG (promedio) | {{ "%.0f"|format(sdd.horas_tradicional_promedio) }} h | {{ "%.0f"|format(sdd.horas_sdd_promedio) }} h | **-{{ "%.0f"|format(sdd.reduccion_horas_absoluta) }} h ({{ (sdd.reduccion_horas_pct * 100)|round(1) }}%)** |
+| KLG en {{ sdd.moneda_original }} | {{ "%.2f"|format(ac.klg_moneda) }} | {{ "%.2f"|format(sdd.klg_moneda) }} | -{{ "%.2f"|format(ac.klg_moneda - sdd.klg_moneda) }} |
+| Suma comprometida | {{ "%.2f"|format(ac.suma_comprometida_moneda) }} ({{ (ac.suma_comprometida_pct * 100)|round(1) }}%) | {{ "%.2f"|format(sdd.suma_comprometida_moneda) }} ({{ (sdd.suma_comprometida_pct * 100)|round(1) }}%) | — |
+| **Margen competitivo** | **{{ "%.2f"|format(ac.margen_competitivo_moneda) }} ({{ (ac.margen_competitivo_pct * 100)|round(1) }}%)** | **{{ "%.2f"|format(sdd.margen_competitivo_moneda) }} ({{ (sdd.margen_competitivo_pct * 100)|round(1) }}%)** | — |
+
+### Descomposicion del escenario SDD
+
+| Concepto | Valor ({{ sdd.moneda_original }}) | % del total |
+|---|---:|---:|
+| Total de la licitacion | {{ "%.2f"|format(sdd.precio_total_moneda_original) }} | 100.0% |
+| — KLG SDD (horas reducidas × rate) | {{ "%.2f"|format(sdd.klg_moneda) }} | {{ (sdd.klg_pct_del_total * 100)|round(1) }}% |
+| — Impuestos ({{ (sdd.impuestos_pct * 100)|round(0)|int }}% del total) | {{ "%.2f"|format(sdd.impuestos_moneda) }} | {{ (sdd.impuestos_pct * 100)|round(1) }}% |
+| — Partner ({{ (sdd.partner_ratio_sobre_klg * 100)|round(1) }}% de KLG SDD) | {{ "%.2f"|format(sdd.partner_moneda) }} | {{ (sdd.partner_pct_del_total * 100)|round(1) }}% |
+| = **Suma comprometida SDD** | **{{ "%.2f"|format(sdd.suma_comprometida_moneda) }}** | **{{ (sdd.suma_comprometida_pct * 100)|round(1) }}%** |
+| = **Margen competitivo SDD** | **{{ "%.2f"|format(sdd.margen_competitivo_moneda) }}** | **{{ (sdd.margen_competitivo_pct * 100)|round(1) }}%** |
+
+{{ sdd.diagnostico }}
+
+### Semaforo doble
+
+- **Tradicional:** {{ (ac.margen_competitivo_pct * 100)|round(1) }}% margen — {%- if ac.margen_competitivo_pct >= 0.15 %} saludable {%- elif ac.margen_competitivo_pct >= 0.05 %} apretado {%- elif ac.margen_competitivo_pct >= 0 %} minimo {%- else %} no viable {%- endif %}
+- **SDD:** {{ (sdd.margen_competitivo_pct * 100)|round(1) }}% margen — {%- if sdd.margen_competitivo_pct >= 0.15 %} saludable {%- elif sdd.margen_competitivo_pct >= 0.05 %} apretado {%- elif sdd.margen_competitivo_pct >= 0 %} minimo {%- else %} no viable {%- endif %}
+
+{% if output.sdd_notas -%}
+_Nota del estimador sobre SDD:_ {{ output.sdd_notas }}
+{% endif %}
+{% endif %}
+
 ## Viabilidad
 
 - **Numerica (rate vs costo):** {{ totales.viabilidad_numerica }}

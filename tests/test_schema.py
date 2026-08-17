@@ -62,7 +62,7 @@ def test_load_config_falla_si_falta_endpoint_requerido(tmp_path):
 
 def test_load_config_schema_version_mayor_al_soportado_falla(tmp_path):
     cfg_file = tmp_path / "config.yaml"
-    cfg_file.write_text(_config_yaml_completo().replace("schema_version: 4", "schema_version: 5"), encoding="utf-8")
+    cfg_file.write_text(_config_yaml_completo().replace("schema_version: 4", "schema_version: 6"), encoding="utf-8")
     with pytest.raises(ValidationError):
         load_config(cfg_file)
 
@@ -394,7 +394,41 @@ def test_parse_agent_output_vigencia_meses_negativo_falla():
         parse_agent_output(raw)
 
 
-def test_parse_agent_output_v5_sigue_fallando():
+def test_parse_agent_output_v6_sigue_fallando():
+    raw = _minimal_raw(schema_version=6)
+    with pytest.raises(ValidationError):
+        parse_agent_output(raw)
+
+
+def test_parse_agent_output_v5_con_campos_sdd_valido():
+    """Schema v5 acepta los campos SDD nuevos (sdd_reduccion_pct por tarea, bloqueantes_sdd top-level)."""
     raw = _minimal_raw(schema_version=5)
+    raw["sdd_viabilidad"] = "restringido"
+    raw["bloqueantes_sdd"] = ["B3: docs en plantilla institucional", "B4: metodologia Scrum obligatoria"]
+    raw["sdd_notas"] = "SDD aplica con re-formateo de docs al final."
+    # Agregar campos SDD a las tareas
+    for modulo in raw["modulos"]:
+        for tarea in modulo["tareas"]:
+            tarea["sdd_reduccion_pct"] = 40
+            tarea["sdd_notas"] = "CRUD generado desde OpenAPI."
+    out = parse_agent_output(raw)
+    assert out.sdd_viabilidad == "restringido"
+    assert len(out.bloqueantes_sdd) == 2
+    assert out.modulos[0].tareas[0].sdd_reduccion_pct == 40
+
+
+def test_parse_agent_output_v4_sigue_valido_sin_campos_sdd():
+    """Back-compat: agent-output v4 (sin campos SDD) sigue validando; los defaults son seguros."""
+    raw = _minimal_raw(schema_version=4)
+    out = parse_agent_output(raw)
+    assert out.sdd_viabilidad == "viable"
+    assert out.bloqueantes_sdd == []
+    assert out.modulos[0].tareas[0].sdd_reduccion_pct == 0
+
+
+def test_tarea_sdd_reduccion_pct_fuera_de_rango_falla():
+    """sdd_reduccion_pct debe estar en [0, 70]."""
+    raw = _minimal_raw(schema_version=5)
+    raw["modulos"][0]["tareas"][0]["sdd_reduccion_pct"] = 80
     with pytest.raises(ValidationError):
         parse_agent_output(raw)

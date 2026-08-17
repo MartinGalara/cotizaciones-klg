@@ -1,0 +1,193 @@
+{
+  "schema_version": 4,
+  "cliente": "subsecretaria-energia-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 1259,
+  "vigencia": {
+    "meses_desarrollo": 5,
+    "meses_garantia": 6,
+    "fecha_limite": null
+  },
+  "convenio_marco": "2239-19-LR23",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Rediseno, migracion desde Drupal 7 (EOL) a WordPress e implementacion del sitio institucional www.energia.gob.cl bajo estandares del Kit Digital de Gobierno de Chile, WCAG 2.1 AA y Ley 21.180. Contempla 18 semanas de desarrollo (Fases 1-4), 6 meses de garantia y una bolsa cerrada de 720 HH para mantencion evolutiva durante los 12 meses contractuales. Presupuesto pliego: 1.259 UF IVA incluido (Convenio Marco 2239-19-LR23, Tramo 2).",
+  "modulos": [
+    {
+      "nombre": "Fase 1 - Diagnostico, investigacion UX y planificacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Diagnostico sitio actual: inventario de contenidos, mapa de secciones, auditoria de accesibilidad WCAG y reporte de funcionamiento", "perfil": "ux", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 25, "ai_notas": "IA acelera crawling e inventario automatizado y borrador del informe; auditoria manual sigue humana"},
+        {"desc": "Entrevistas stakeholders, personas, escenarios y tests de usuarios sobre version actual", "perfil": "ux", "horas_bajo": 40, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "IA ayuda con sintesis de entrevistas y clustering de hallazgos"},
+        {"desc": "Card sorting, tree testing, journey map y conceptualizacion de arquitectura de informacion", "perfil": "ux", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 20, "ai_notas": "IA para diagramacion asistida y armado de journey"},
+        {"desc": "Plan de proyecto, Gantt detallado, definicion de KPIs y presentacion cierre de investigacion", "perfil": "pm", "horas_bajo": 20, "horas_alto": 32, "ai_agilizable_pct": 35, "ai_notas": "IA agiliza redaccion de Gantt, minutas y plan de trabajo"}
+      ]
+    },
+    {
+      "nombre": "Fase 1 - Diseno UX/UI y wireframes",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Wireframes low-fi de home, secciones principales y CPTs (10-12 vistas)", "perfil": "ux", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 20, "ai_notas": "IA acelera bocetos iniciales y variantes; iteracion humana"},
+        {"desc": "Diseno visual alto detalle alineado a UI Kit Gobierno Digital de Chile (estilos, componentes, layouts)", "perfil": "ux", "horas_bajo": 60, "horas_alto": 96, "ai_agilizable_pct": 15, "ai_notas": "IA para exploracion de estilos y adaptaciones; validacion humana"},
+        {"desc": "Prototipos navegables y test de usuarios de wireframes/diseno", "perfil": "ux", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 10, "ai_notas": "Prototipado en Figma; testing sigue humano"},
+        {"desc": "Documento ERS/especificacion de requerimientos, guia de estilos y handoff a desarrollo", "perfil": "ux", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 45, "ai_notas": "IA redacta specs y documentacion de componentes de forma eficaz"}
+      ]
+    },
+    {
+      "nombre": "Fase 2 - Setup WordPress y tema institucional",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Instalacion WordPress LTS + PHP 8.3, MariaDB/MySQL, configuracion multiambiente (dev/QA)", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "IA agiliza scripts de aprovisionamiento y configuraciones estandar"},
+        {"desc": "Adopcion e integracion del tema base institucional del Kit Digital (Bootstrap 5) + child theme", "perfil": "frontend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "IA acelera adaptaciones de estilos y componentes"},
+        {"desc": "Configuracion GitLab institucional, CI/CD basico y flujo de despliegue dev-QA-prod", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 45, "ai_notas": "Boilerplate CI/CD con IA"},
+        {"desc": "Recomendaciones de infraestructura AWS auto scaling, CDN, SSL/TLS y documentacion para el area de infra del Ministerio", "perfil": "devops", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 40, "ai_notas": "IA para redaccion de guias tecnicas"}
+      ]
+    },
+    {
+      "nombre": "Fase 2 - Custom Post Types, taxonomias y estructura de contenidos",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Modelado e implementacion de CPTs: Servicios Online, Noticias, Ruta Energetica, Informacion General, Regiones+SEREMI, Participacion Ciudadana, FAQ, Documentos, Banners, Sitios Relacionados", "perfil": "backend-sr", "horas_bajo": 80, "horas_alto": 120, "ai_agilizable_pct": 40, "ai_notas": "Codigo generable con IA a partir de esquema; ajustes de negocio humano"},
+        {"desc": "Taxonomias, campos personalizados (ACF), relaciones entre CPTs y roles editoriales", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 45, "ai_notas": "ACF y taxonomias son alto boilerplate"}
+      ]
+    },
+    {
+      "nombre": "Fase 2 - Migracion de contenidos Drupal 7 a WordPress",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis del modelo de contenido origen (Drupal 7), mapeo campo a campo y estrategia de migracion", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 25, "ai_notas": "IA ayuda a inferir mapeos; decisiones humanas"},
+        {"desc": "Scripts de exportacion/importacion (WP-CLI, migradores) con preservacion de URLs, redirects 301 y medios", "perfil": "backend-sr", "horas_bajo": 56, "horas_alto": 96, "ai_agilizable_pct": 40, "ai_notas": "Codigo de migracion muy asistible con IA"},
+        {"desc": "Validacion post-migracion: chequeo de integridad, enlaces, imagenes, correcciones e iteraciones", "perfil": "qa", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Validacion mayormente humana; scripts de check con IA"}
+      ]
+    },
+    {
+      "nombre": "Fase 2 - Modulos funcionales y frontend",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Home: tramites en linea, carruseles, noticias destacadas, redes sociales, ruta energetica, informacion general", "perfil": "frontend-sr", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 30, "ai_notas": "Componentes UI con IA + Kit Digital"},
+        {"desc": "Seccion Ministerio: autoridades, organigrama interactivo, areas de trabajo, mapa del sector energetico", "perfil": "frontend-ssr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "Layouts editoriales asistidos por IA"},
+        {"desc": "Seccion Regiones: 16 regiones con SEREMI y SEC, imagen, contacto, descripcion; navegador interactivo", "perfil": "frontend-ssr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Componente repetido por region"},
+        {"desc": "Noticias: landing con filtros, buscador, galeria multimedia, paginacion", "perfil": "fullstack-ssr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 35, "ai_notas": "Patron conocido en WP"},
+        {"desc": "Buscador avanzado con filtros, FAQ integradas y campo de promocion a buscador", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 72, "ai_agilizable_pct": 25, "ai_notas": "Busqueda mejorada con IA para query rewriting; base humana"},
+        {"desc": "Participacion Ciudadana + Documentos con categorizacion y paginacion", "perfil": "fullstack-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "Patron editorial"},
+        {"desc": "Header global (banner de notificaciones, opciones de accesibilidad, buscador, menu) y Footer global (contacto, redes, banners de Gobierno)", "perfil": "frontend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Componentes globales con IA"},
+        {"desc": "Intranet: panel WordPress paralelo con autenticacion via cuentas Microsoft del Ministerio (OAuth/SSO Azure AD)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 72, "ai_agilizable_pct": 20, "ai_notas": "SSO Microsoft requiere config custom y coordinacion con TI"},
+        {"desc": "Formularios de contacto y participacion con CAPTCHA, validaciones accesibles", "perfil": "fullstack-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 45, "ai_notas": "Patron conocido"},
+        {"desc": "Paginas de error personalizadas (404, 500) y logs del sistema (>=10.000 registros en BD)", "perfil": "backend-ssr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 45, "ai_notas": "Boilerplate"}
+      ]
+    },
+    {
+      "nombre": "Accesibilidad WCAG 2.1 AA (Sello Chile Inclusivo)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Plan de auditoria de accesibilidad y hoja de ruta a WCAG 2.1 AA + criterios WCAG 2.2 pertinentes", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "IA borra plan y checklists"},
+        {"desc": "Implementacion de HTML semantico, landmarks, roles ARIA, navegacion por teclado, contraste, foco", "perfil": "frontend-sr", "horas_bajo": 56, "horas_alto": 96, "ai_agilizable_pct": 30, "ai_notas": "IA acelera correcciones estandar; validacion humana"},
+        {"desc": "Auditoria con herramientas automaticas (axe, WAVE, Lighthouse) + revision manual con lectores de pantalla (NVDA, JAWS, VoiceOver)", "perfil": "qa", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 10, "ai_notas": "Validacion humana obligatoria"},
+        {"desc": "Correcciones iterativas y preparacion de expediente para postulacion al Sello Chile Inclusivo SENADIS", "perfil": "frontend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 20, "ai_notas": "Trabajo iterativo humano"}
+      ]
+    },
+    {
+      "nombre": "SEO, rendimiento y seguridad",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Config SEO: URLs amigables, metadatos por contenido, Open Graph, canonicals, sitemap XML, robots.txt, Schema.org (NewsArticle, GovernmentOrganization, Service)", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 45, "ai_notas": "Config estandar altamente asistible"},
+        {"desc": "Optimizacion de rendimiento: PageSpeed >=80 mobile y >=90 desktop, cache (W3TC/WP Rocket), minificacion, WebP, lazy loading, CDN", "perfil": "frontend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "IA sugiere optimizaciones; medicion humana"},
+        {"desc": "Endurecimiento de seguridad WordPress: proteccion XSS/CSRF/SQLi, CSP, hardening de plugins, auditoria previa al lanzamiento", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 25, "ai_notas": "Config asistible; auditoria humana"}
+      ]
+    },
+    {
+      "nombre": "Integraciones y analitica",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Integracion con Google Analytics 4 y/o Matomo + dashboard de metricas + informe mensual template", "perfil": "fullstack-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 45, "ai_notas": "Config y templates asistibles"},
+        {"desc": "API REST WordPress para exposicion de contenidos a otras plataformas del Estado + feed RSS", "perfil": "backend-ssr", "horas_bajo": 20, "horas_alto": 32, "ai_agilizable_pct": 40, "ai_notas": "REST built-in de WP + extensiones"},
+        {"desc": "Preparacion para integracion con Notificaciones Electronicas del Estado (2026) y compatibilidad con ClaveUnica (habilitable a futuro)", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 48, "ai_agilizable_pct": 15, "ai_notas": "Depende de documentacion oficial; interfaces genericas"},
+        {"desc": "Compatibilidad con Medicion de Satisfaccion Usuaria (MESU) de la SGD", "perfil": "backend-ssr", "horas_bajo": 12, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "Integracion menor"}
+      ]
+    },
+    {
+      "nombre": "Fase 3 - QA integral y correcciones",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Plan de pruebas funcionales, casos de prueba y ejecucion sobre modulos y CPTs", "perfil": "qa", "horas_bajo": 48, "horas_alto": 80, "ai_agilizable_pct": 30, "ai_notas": "IA para generacion de casos; ejecucion humana"},
+        {"desc": "Pruebas de compatibilidad de navegadores (Chrome/FF/Edge/Safari) y responsive 320-2560px + iOS15/Android10", "perfil": "qa", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 10, "ai_notas": "Testing manual multi-dispositivo"},
+        {"desc": "Pruebas de rendimiento (PageSpeed, Core Web Vitals) y correcciones", "perfil": "qa", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 20, "ai_notas": "Medicion humana"},
+        {"desc": "Correccion de errores detectados en QA (bug fixing)", "perfil": "fullstack-ssr", "horas_bajo": 40, "horas_alto": 80, "ai_agilizable_pct": 30, "ai_notas": "IA acelera fixes tipicos"}
+      ]
+    },
+    {
+      "nombre": "Fase 4 - Lanzamiento, documentacion y transferencia",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Puesta en produccion coordinada con infraestructura del Ministerio (AWS auto scaling), plan de rollback", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 25, "ai_notas": "Runbook con IA"},
+        {"desc": "Monitoreo post-lanzamiento, correccion de incidencias, marcha blanca", "perfil": "fullstack-ssr", "horas_bajo": 24, "horas_alto": 48, "ai_agilizable_pct": 20, "ai_notas": "Diagnosis humana"},
+        {"desc": "Documentacion tecnica completa: arquitectura, base de datos, CPTs, APIs, DRP (aumentada por transferencia de codigo fuente)", "perfil": "fullstack-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 55, "ai_notas": "IA acelera fuertemente documentacion tecnica"},
+        {"desc": "Manual de administracion de contenidos WordPress + manual de instalacion actualizado", "perfil": "fullstack-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 55, "ai_notas": "IA + capturas"},
+        {"desc": "Capacitacion al equipo editorial y tecnico del Ministerio (sesiones + material) - handover formal por transferencia de codigo fuente + IP", "perfil": "fullstack-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Material asistido por IA; sesiones humanas"},
+        {"desc": "Entrega de codigo fuente final, repositorio GitLab, tags de version y checklist de traspaso", "perfil": "devops", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 40, "ai_notas": "Cierre formal"}
+      ]
+    },
+    {
+      "nombre": "Gestion de proyecto y coordinacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Jefatura de proyecto: coordinacion con contraparte tecnica del Ministerio, reuniones semanales, gestion de riesgos y control de avance por 18 semanas", "perfil": "pm", "horas_bajo": 140, "horas_alto": 200, "ai_agilizable_pct": 30, "ai_notas": "IA acelera minutas, informes de estado, seguimiento"},
+        {"desc": "Presentaciones semanales de avance, minutas y entregables de gestion (informes por fase)", "perfil": "pm", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 55, "ai_notas": "IA excelente para redaccion de minutas e informes"}
+      ]
+    },
+    {
+      "nombre": "Mantencion evolutiva (bolsa 720 HH)",
+      "compromiso_horas": 720,
+      "tareas": [
+        {"desc": "Bolsa de mantencion evolutiva de 720 HH: nuevas funcionalidades, ajustes, nuevos CPT, integraciones API, mejoras SEO/UX/accesibilidad/seguridad. Composicion referencial 90% Analista Desarrollador WordPress", "perfil": "backend-ssr", "horas_bajo": 648, "horas_alto": 648, "ai_agilizable_pct": 35, "ai_notas": "IA acelera desarrollo iterativo WordPress y CPTs adicionales"},
+        {"desc": "Coordinacion, estimacion previa por requerimiento e informe mensual (horas consumidas, disponibles, actividades, riesgos) - 10% Jefe de Proyecto", "perfil": "pm", "horas_bajo": 72, "horas_alto": 72, "ai_agilizable_pct": 45, "ai_notas": "IA redacta informes mensuales y estimaciones"}
+      ]
+    },
+    {
+      "nombre": "Garantia tecnica (6 meses post produccion)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Reserva para atencion de garantia: correccion sin costo de errores de desarrollo, integracion, configuracion y vulnerabilidades atribuibles - SLA critica 8h, alta 24h, media 72h", "perfil": "fullstack-ssr", "horas_bajo": 80, "horas_alto": 160, "ai_agilizable_pct": 25, "ai_notas": "Fix asistido; diagnosis humana"}
+      ]
+    }
+  ],
+  "supuestos": [
+    "El hosting AWS (auto scaling) es responsabilidad del Ministerio de Energia; el oferente entrega solo requerimientos y coordinacion.",
+    "Los contenidos y su redaccion son responsabilidad del Ministerio; el oferente propone estructura y mejoras.",
+    "Idioma unico: espanol.",
+    "Se adopta el tema WordPress institucional del Kit Digital de Gobierno como base, reduciendo esfuerzo de diseno base.",
+    "Se utiliza GitLab institucional del Ministerio como control de versiones.",
+    "El proyecto incluye transferencia de codigo fuente + IP al Ministerio al cierre; documentacion y capacitacion dimensionadas en consecuencia (+10-15%).",
+    "Bolsa de mantencion evolutiva de 720 HH consumida bajo aprobacion previa de la contraparte tecnica; el proveedor no garantiza consumo total.",
+    "Equipo minimo con ISO/IEC 27001:2022 vigente durante todo el contrato, experiencia comprobable >= 3 anos en WordPress y experiencia en accesibilidad WCAG y migraciones desde Drupal.",
+    "Integracion con Notificaciones Electronicas del Estado y ClaveUnica se prepara a nivel de compatibilidad; activacion final depende de habilitacion institucional.",
+    "Intranet autentica con cuentas Microsoft del Ministerio (Azure AD/M365) via OAuth."
+  ],
+  "riesgos": [
+    "Alcance amplio en 18 semanas con Fase 1 (investigacion+diseno) de 7 semanas: cualquier demora en validaciones del Ministerio comprime Fase 2 de desarrollo (7 semanas).",
+    "Migracion desde Drupal 7 con estructura de contenidos heredada puede exponer sorpresas de calidad de datos (medios, taxonomias) que requieran re-trabajo.",
+    "Certificacion informal para Sello Chile Inclusivo requiere iteraciones de accesibilidad manual dificiles de estimar con precision.",
+    "SLA de garantia (8h criticos) exige disponibilidad de equipo durante 6 meses post-produccion.",
+    "Integracion SSO con Microsoft/Azure AD del Ministerio depende de colaboracion oportuna del equipo TI."
+  ],
+  "supuestos_internos": [
+    "Convenio Marco 2239-19-LR23 Tramo 2 (500-1000 UTM): el precio final al cliente ya viene con descuento por tramo aplicable; el precio basal debe calcularse hacia arriba antes de aplicar descuento.",
+    "Presupuesto pliego 1.259 UF IVA incluido -> el neto disponible para KLG+partner es aprox. 1.058 UF (1.259/1.19). Sanity check contra costo horas.",
+    "La bolsa de 720 HH esta comprimida en el precio unico; internamente su margen es sensible al mix real de consumo.",
+    "Cliente historico opera via partner intermediario que suma 15-25% sobre precio KLG.",
+    "Composicion 90% Analista WP + 10% JP en la bolsa hace que el rate promedio caiga; considerar al armar mix de perfiles."
+  ],
+  "riesgos_internos": [
+    "Riesgo cambiario UF/USD durante 12 meses de vigencia (bolsa y garantia se ejecutan a lo largo del ano).",
+    "Descuento por tramo del Convenio Marco puede achicar margen si no se calcula sobre precio basal ajustado.",
+    "Bolsa de 720 HH puede quedar sub-consumida (Subsecretaria no garantiza uso total) o sobre-demandada con SLA agresivos: impacto ambiguo en margen real.",
+    "Certificacion ISO 27001:2022 debe mantenerse vigente todo el contrato: costo de auditoria de renovacion.",
+    "Garantia 6 meses fuera de la ventana de desarrollo genera costo residual no facturable."
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "Alcance completo (rediseno + migracion Drupal->WP + 720 HH bolsa + garantia 6m) sobre presupuesto de 1.259 UF IVA incluido, con descuento adicional por Tramo 2 del Convenio Marco. El esfuerzo de desarrollo (Fases 1-4 + PM + accesibilidad + integraciones) mas los 720 HH de bolsa y la reserva de garantia dejan margen ajustado. El precio basal debe reservar espacio para el descuento del Convenio Marco antes de calcular rentabilidad.",
+    "sugerencias": "Priorizar reutilizacion maxima del tema Kit Digital para reducir horas de UI, y ejecutar la Fase 1 con checkpoints firmes para no perder tiempo en Fase 2. Definir upfront el consumo esperado de la bolsa para no sobre-comprometer perfiles seniors. Validar rate implicito post-descuento antes de ofertar."
+  }
+}

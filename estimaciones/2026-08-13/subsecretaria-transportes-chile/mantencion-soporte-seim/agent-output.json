@@ -1,0 +1,281 @@
+{
+  "schema_version": 5,
+  "cliente": "subsecretaria-transportes-chile",
+  "moneda_original": "CLP",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 15000000,
+  "vigencia": {
+    "meses_desarrollo": 3,
+    "meses_garantia": 3,
+    "fecha_limite": null
+  },
+  "convenio_marco": "2234535",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Servicio de mantencion, estabilizacion y soporte tecnico sobre la plataforma SEIM (BPM institucional de la Subsecretaria de Transportes de Chile) durante 3 meses, con 3 meses adicionales de garantia. No es desarrollo nuevo: es correccion de incidencias, estabilizacion de funcionalidades existentes, apoyo a QA/pasos a produccion, documentacion tecnica y transferencia tecnologica formal. Presupuesto tope 15M CLP (IVA incluido) contra tres hitos (30/50/20).",
+  "sdd_viabilidad": "restringido",
+  "bloqueantes_sdd": [
+    "B5: Confidencialidad estricta por 5 anos post contrato aplicable especificamente al codigo fuente, repositorios, configuraciones, documentacion tecnica, diagramas y arquitectura del sistema; obliga a usar IA local/hosteada por KLG para procesamiento de specs y codigo, no solo datos productivos (fuente: SERVICIO_DE_MANTENCION_Y_SOPORTE_INFRAESTRUCTURA_SEIM_CONTROL_DE_CAMBIOS.md, seccion 19 CONFIDENCIALIDAD).",
+    "B4: Metodologia de trabajo obligatoria con etapas minimas definidas (reunion de inicio, revision antecedentes, plan de trabajo aprobado, priorizacion, ejecucion, pruebas, correccion, documentacion tecnica, transferencia tecnologica, recepcion conforme); SDD encaja como artefactos de diseno dentro de la metodologia declarada (fuente: SERVICIO_DE_MANTENCION_Y_SOPORTE_INFRAESTRUCTURA_SEIM_CONTROL_DE_CAMBIOS.md, seccion 8 METODOLOGIA DE TRABAJO).",
+    "B3: Documentacion tecnica exigida por intervencion, ademas de Plan de Trabajo, Modelo de Atencion (Anexos 3 y 4) e Informe Final consolidado con formatos institucionales; los SDDs deben re-formatearse a los formatos exigidos al momento de entregar (fuente: SERVICIO_DE_MANTENCION_Y_SOPORTE_INFRAESTRUCTURA_SEIM_CONTROL_DE_CAMBIOS.md, secciones de hitos y anexos)."
+  ],
+  "sdd_notas": "Mantencion evolutiva sobre plataforma legacy existente (SEIM/BPM): rango de reduccion tipico 20-30% sobre el total. No hay bloqueantes duros (no se prohibe IA generativa externa, no se exige auditoria manual linea a linea), pero la confidencialidad de 5 anos sobre codigo fuente, repos y docs tecnicas obliga a operar con IA hosteada por KLG (Ollama local u equivalente), no con servicios externos que impliquen transferencia de informacion institucional. La metodologia declarada y la documentacion en formato institucional son bloqueantes suaves (SDD como borrador de trabajo re-formateado al final). Reducciones tarea a tarea conservadoras: fuerte solo en documentacion tecnica y correccion de validaciones rutinarias; nula/muy baja en coordinacion, SLA, puesta en produccion, capacitacion y sesiones humanas de transferencia. Ahorro efectivo esperado del proyecto: ~20-22%.",
+  "modulos": [
+    {
+      "nombre": "Planificacion e inicio del servicio (Hito 1)",
+      "compromiso_horas": 70,
+      "tareas": [
+        {
+          "desc": "Reunion de kickoff, revision de antecedentes tecnicos/funcionales y levantamiento de componentes SEIM en produccion, QA y en estabilizacion",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "IA ayuda a resumir documentacion existente y a preparar minutas, pero la comprension del motor BPM y del dominio Ley 20.958 requiere lectura humana.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": "Analisis funcional/levantamiento con SDD: 10-20% de reduccion (tabla). Restringido por B5, se toma extremo bajo del rango."
+        },
+        {
+          "desc": "Elaboracion del Plan de Trabajo aprobado por la Contraparte Tecnica: metodologia, cronograma, priorizacion de incidencias/funcionalidades a intervenir",
+          "perfil": "pm",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Templates de plan de trabajo y cronograma se aceleran con IA; la priorizacion es criterio humano con Contraparte.",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": "Gestion de proyecto: 0-10% (tabla). SDD no acelera priorizacion humana con Contraparte; solo minutas y templates."
+        },
+        {
+          "desc": "Onboarding tecnico: acceso a repositorios, ambientes DEV/QA/PROD, credenciales, pipelines y setup del entorno del equipo",
+          "perfil": "devops",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Checklist estandar; IA agiliza scripts de bootstrap pero la coordinacion con TI del cliente es humana.",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": "Coordinacion con contrapartes: 0-5% (tabla). Setup depende de TI del cliente."
+        },
+        {
+          "desc": "Definicion del Modelo de Atencion y Soporte: procedimiento de ingreso, clasificacion, escalamiento, seguimiento (Anexos 3 y 4)",
+          "perfil": "pm",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Anexos 3 y 4 son formatos repetibles; IA acelera la redaccion de procedimientos y matrices de escalamiento.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Documentacion procedimental repetible con templates KLG y formato de Anexos; reduccion tipo documentacion tecnica atenuada por re-formateo institucional (B3)."
+        }
+      ]
+    },
+    {
+      "nombre": "Mantencion y estabilizacion de funcionalidades (Hito 2)",
+      "compromiso_horas": 240,
+      "tareas": [
+        {
+          "desc": "Correccion de incidencias funcionales priorizadas por la Contraparte Tecnica sobre componentes BPM y flujos de tramitacion IMIV",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 70,
+          "horas_alto": 110,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Analisis de logs y sugerencia de fix con IA; debugging sobre motor BPM y reglas de negocio del DS 30/2017 es tarea de senior humano.",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Desarrollo backend con logica compleja: 25-40% (tabla). Sobre sistema legacy sin SDD preexistente, SDD reverso ayuda a estructurar diagnostico pero la logica de negocio sigue siendo humana. Regla dorada: extremo bajo."
+        },
+        {
+          "desc": "Estabilizacion de funcionalidades parcialmente implementadas y pendientes de puesta en produccion",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 50,
+          "horas_alto": 90,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Refactor guiado por IA en modulos identificados; validacion e integracion sobre plataforma legacy requiere juicio humano.",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Refactor guiado + backend con logica compleja: 25-40% (tabla). Restringido por B5 obliga a IA local; se toma extremo bajo."
+        },
+        {
+          "desc": "Correccion de errores de validacion en formularios y flujos administrativos del SEIM",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 50,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patron repetitivo de fixes de validacion, ideal para asistencia IA en boilerplate.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Desarrollo frontend/backend rutinario (formularios, validaciones): 50-60% (tabla). Restringido (B5, IA local) y regla dorada -> 40%."
+        },
+        {
+          "desc": "Apoyo a pruebas funcionales y tecnicas de la Contraparte, preparacion de casos y evidencia de pruebas",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 50,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Generacion de casos de prueba y matrices con IA; ejecucion y validacion cruzada con contraparte es humana.",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "QA formal del cliente: 5-15% (tabla). La preparacion de casos gana con SDD, pero la ejecucion depende del ritmo de la Contraparte Tecnica."
+        },
+        {
+          "desc": "Preparacion de ambientes de prueba, pipelines y validacion de despliegues previo a produccion",
+          "perfil": "devops",
+          "horas_bajo": 24,
+          "horas_alto": 36,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Automatizacion de despliegue asistida por IA; troubleshooting de infra especifica del SEIM es humano.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": "Puesta en produccion / despliegue: 5-15% (tabla). Infra existente del SEIM, no hay templates SDD reutilizables desde cero."
+        },
+        {
+          "desc": "Apoyo tecnico durante los pasos a produccion autorizados por la Contraparte Tecnica",
+          "perfil": "devops",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 5,
+          "ai_notas": "Coordinacion en vivo, respuesta a incidentes de deploy; muy poco automatizable.",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": "Puesta en produccion: 5-15% (tabla). Actividad en vivo, coordinada con TI del cliente; casi sin ahorro."
+        }
+      ]
+    },
+    {
+      "nombre": "Documentacion tecnica (Hito 2)",
+      "compromiso_horas": 65,
+      "tareas": [
+        {
+          "desc": "Documentacion tecnica por intervencion: descripcion, diagnostico, solucion, componentes modificados, scripts, evidencia y recomendaciones",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 36,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Alta agilizacion con IA para redactar documentacion tecnica a partir de commits, diffs y logs; incluye ajuste +15% por exigencia de transferencia tecnologica.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Documentacion tecnica: 60-80% (tabla). Restringido (B3 exige re-formateo institucional, B5 exige IA local); regla dorada -> 55%. El SDD es la fuente de la documentacion tecnica requerida por intervencion."
+        },
+        {
+          "desc": "Documentacion de scripts, configuraciones, versiones de repositorio y procedimientos de despliegue",
+          "perfil": "devops",
+          "horas_bajo": 14,
+          "horas_alto": 22,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "IA genera runbooks y READMEs de despliegue a partir de pipelines existentes.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Documentacion tecnica de despliegue: 60-80% (tabla). Restringido y regla dorada -> 50%."
+        }
+      ]
+    },
+    {
+      "nombre": "Transferencia tecnologica e Informe Final (Hito 3)",
+      "compromiso_horas": 75,
+      "tareas": [
+        {
+          "desc": "Reuniones de transferencia tecnologica con contraparte tecnica del MTT, preparacion de material y actas",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 38,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "IA acelera la preparacion de decks, guiones y actas; la sesion en vivo es humana.",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Handover / transferencia formal: 10-25% (tabla). SDD acelera la preparacion del material; sesiones en vivo son humanas."
+        },
+        {
+          "desc": "Sesiones de capacitacion sobre componentes intervenidos (BPM, flujos SEIM) al equipo tecnico institucional",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 14,
+          "horas_alto": 22,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Ajuste +15% por transferencia formal exigida. IA ayuda a estructurar contenido; delivery es humano.",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": "Capacitacion de usuarios/tecnicos finales: 0-10% (tabla). Sesiones humanas; el material se estructura mas rapido pero el delivery no cambia."
+        },
+        {
+          "desc": "Elaboracion del Informe Final consolidado: actividades ejecutadas, componentes intervenidos, incidencias resueltas, riesgos y recomendaciones",
+          "perfil": "pm",
+          "horas_bajo": 24,
+          "horas_alto": 36,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Consolidacion de reportes semanales, matrices de incidencias y recomendaciones altamente asistida por IA.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Documentacion tecnica/gerencial consolidada a partir de SDDs de intervencion: 60-80% (tabla). Restringido por B3 (formato institucional); regla dorada -> 50%."
+        }
+      ]
+    },
+    {
+      "nombre": "Atencion de SLA y soporte durante la vigencia",
+      "compromiso_horas": 55,
+      "tareas": [
+        {
+          "desc": "Atencion de incidencias criticas/altas/medias/bajas conforme SLA (respuesta 6h corridas / 12h habiles / 24h habiles / 2d habiles)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 32,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Triage con asistencia IA para acelerar diagnostico; resolucion sobre codigo BPM es humana.",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Backend con logica compleja bajo SLA: 25-40% (tabla). SDD de dominio ayuda a triage y localizacion; resolucion sobre motor BPM legacy es humana. Regla dorada -> 20%."
+        },
+        {
+          "desc": "Registro, clasificacion, seguimiento y cierre de tickets, reporting periodico a Contraparte Tecnica",
+          "perfil": "pm",
+          "horas_bajo": 14,
+          "horas_alto": 22,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Automatizacion de reportes desde herramienta de tickets.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": "Gestion de proyecto / reporting: 0-10% (tabla). Automatizable con templates y reportes, pero requiere coordinacion humana con Contraparte."
+        }
+      ]
+    },
+    {
+      "nombre": "Coordinacion, gestion de proyecto y overhead",
+      "compromiso_horas": 40,
+      "tareas": [
+        {
+          "desc": "Reuniones de seguimiento semanal con Contraparte Tecnica, refinamientos de plan, coordinacion del equipo",
+          "perfil": "pm",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Overhead recurrente ~10-15% del esfuerzo total; IA ayuda con actas y seguimiento pero la coordinacion es humana.",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": "Coordinacion con contrapartes / reuniones: 0-5% (tabla). 100% humano en su nucleo."
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "Prestacion 100% remota; sin desplazamientos presenciales requeridos (excepto reuniones puntuales de kickoff/cierre si la Contraparte las convoca).",
+    "El equipo minimo ofertado (Coordinador Tecnico + Full Stack + DevOps) cumple los requisitos del pliego y acredita experiencia en motores BPM y arquitecturas orientadas a procesos.",
+    "El alcance se limita a componentes intervenidos: correccion de incidencias, estabilizacion de funcionalidades existentes y apoyo a paso a produccion; no incluye desarrollo de nuevas funcionalidades ni nuevos modulos.",
+    "La Contraparte Tecnica provee acceso oportuno a repositorios, ambientes DEV/QA/PROD, credenciales y documentacion existente del SEIM al inicio del contrato.",
+    "La priorizacion de incidencias y funcionalidades a intervenir la define la Contraparte Tecnica en el Plan de Trabajo del Hito 1.",
+    "Se entrega transferencia tecnologica formal (reuniones, actas, documentacion) y transferencia de codigo fuente/documentacion de las intervenciones a la Contraparte Tecnica al cierre.",
+    "La garantia tecnica de 3 meses posterior al cierre cubre unicamente los componentes intervenidos durante la ejecucion (no la plataforma completa)."
+  ],
+  "riesgos": [
+    "Documentacion tecnica preexistente del SEIM incompleta o desactualizada: puede extender los tiempos de diagnostico y estabilizacion.",
+    "SLA exigente para incidencias criticas (6h corridas) implica disponibilidad extendida del equipo tecnico durante los 3 meses.",
+    "Motor BPM y componentes en estabilizacion no diagnosticados hoy pueden esconder complejidad estructural mayor que la observable en el pliego.",
+    "Dependencia de la Contraparte Tecnica para autorizacion de pasos a produccion puede introducir tiempos muertos no controlables por el proveedor.",
+    "Vigencia de solo 3 meses obliga a ejecutar plan de trabajo, intervenciones, documentacion y transferencia en ventana corta; cualquier retraso en el kickoff comprime el resto."
+  ],
+  "supuestos_internos": [
+    "Presupuesto tope 15M CLP incluye IVA 19%; neto ~12.6M CLP.",
+    "Convenio Marco 2234535 puede exigir descuento por tramo UTM al momento de la OC; el precio final al cliente sera menor al ofertado bruto.",
+    "El equipo se dimensiona part-time (~50-70% dedicacion) sobre el trimestre, no full-time; el compromiso del pliego es por entregables, no por dedicacion horaria explicita.",
+    "Se prohibe subcontratacion (clausula 16); la relacion con partner debe estructurarse como venta directa o cesion contractual, no como subcontrato del adjudicatario.",
+    "La confidencialidad por 5 anos post contrato limita reutilizacion de codigo/documentacion en otros clientes.",
+    "El Informe Final y transferencia tecnologica implican riesgo de dejar al cliente en capacidad de continuar sin nosotros; renovacion no garantizada.",
+    "SDD viable pero restringido: la confidencialidad estricta sobre codigo y docs (5 anos) obliga a operar con IA hosteada por KLG (Ollama local u equivalente), no con servicios externos; se pierde una fraccion del ahorro potencial.",
+    "El escenario SDD reduce el esfuerzo aprox. 20-22% respecto al tradicional, alineado con el rango de mantencion evolutiva (20-30%); el ahorro se concentra en documentacion tecnica y correccion de validaciones rutinarias."
+  ],
+  "riesgos_internos": [
+    "Presupuesto extremadamente ajustado: al rate KLG partner USD 20/h el neto solo cubre ~550-690h, y el rango alto de la estimacion supera esa cifra. Margen operativo estrecho.",
+    "Riesgo cambiario CLP/USD durante los 3 meses de ejecucion (pago en CLP contra facturacion interna KLG en USD).",
+    "SLA de 6h corridas para incidencia critica puede requerir cobertura tipo guardia; costo real de disponibilidad no esta reflejado como partida.",
+    "Prohibicion de subcontratacion: si operamos como subcontratistas del partner de facto, hay riesgo contractual con la Subsecretaria.",
+    "Retencion de pago del Hito 3 (20%) hasta cierre y transferencia formal: riesgo de bloqueo si la Contraparte demora recepcion conforme.",
+    "3 meses de garantia tecnica post-cierre no estan compensados economicamente; se absorben en el precio del contrato.",
+    "Escenario SDD depende de disciplina interna KLG para operar con IA local en todo el ciclo; cualquier uso inadvertido de IA externa sobre codigo/docs del SEIM configura incumplimiento contractual (art. 19)."
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "El presupuesto tope 15M CLP inc. IVA (~USD 13.8k netos) es coherente con un equipo de 3 perfiles part-time por 3 meses, pero deja margen operativo estrecho para KLG considerando rate partner USD 20/h, IVA, potencial descuento por tramo UTM del Convenio Marco 2234535 y el margen del partner. El rango de horas estimado satura el techo economico. Requiere disciplina de scope y priorizacion firme por parte de la Contraparte Tecnica.",
+    "sugerencias": "Ofertar cerca del tope, blindar en la propuesta que el alcance es priorizacion de incidencias por Contraparte (no bolsa abierta), acotar dedicacion horaria implicita y explicitar que la garantia de 3 meses cubre solo componentes intervenidos. Evaluar operar bajo modelo de dedicacion parcial explicita (Coordinador 30-40%, Full Stack 60-70%, DevOps 20-30%) para controlar consumo horario. Confirmar con partner que no se aplica descuento adicional al precio bruto del CM."
+  }
+}

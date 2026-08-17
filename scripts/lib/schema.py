@@ -9,7 +9,7 @@ import yaml
 from pydantic import BaseModel, Field, model_validator
 
 
-MAX_SUPPORTED_SCHEMA_VERSION = 4
+MAX_SUPPORTED_SCHEMA_VERSION = 5
 
 REQUIRED_ENDPOINTS = frozenset({"ars_dolarapi", "uf_mindicador", "dolar_mindicador"})
 
@@ -66,6 +66,11 @@ class Tarea(BaseModel):
     horas_alto: float = Field(gt=0)
     ai_agilizable_pct: float = Field(ge=0, le=100)
     ai_notas: str = ""
+    # SDD (schema v5+): cuanto reduce esta tarea con el metodo SDD KLG.
+    # Se aplica sobre (horas_bajo+horas_alto)/2 para calcular el escenario SDD.
+    # Rango 0-70; usar tabla de catalogo/sdd-klg.md §2 como referencia.
+    sdd_reduccion_pct: float = Field(default=0, ge=0, le=70)
+    sdd_notas: str = ""
 
     @model_validator(mode="after")
     def _bajo_menor_o_igual_alto(self) -> "Tarea":
@@ -96,6 +101,8 @@ class Vigencia(BaseModel):
 
 ModeloComercial = Literal["proyecto", "bolsa-de-horas", "staff-augmentation"]
 
+SddViabilidad = Literal["viable", "restringido", "no-aplica"]
+
 
 class AgentOutput(BaseModel):
     schema_version: int = Field(ge=1, le=MAX_SUPPORTED_SCHEMA_VERSION)
@@ -114,6 +121,14 @@ class AgentOutput(BaseModel):
     supuestos_internos: list[str] = []
     riesgos_internos: list[str] = []
     viabilidad: Viabilidad
+    # SDD (schema v5+): estado de viabilidad global del metodo SDD sobre este pliego.
+    # "viable" = sin bloqueantes; "restringido" = bloqueantes suaves (docs/metodologia/confidencialidad
+    # de datos productivos); "no-aplica" = bloqueantes duros (prohibicion IA externa, auditoria manual).
+    sdd_viabilidad: SddViabilidad = "viable"
+    # Clausulas verbatim del pliego que restringen o impiden SDD. Cada entrada deberia citar
+    # brevemente la seccion (ej: "§5.2: prohibicion de uso de IA externa").
+    bloqueantes_sdd: list[str] = []
+    sdd_notas: str = ""
 
 
 def load_config(path: Path) -> Config:

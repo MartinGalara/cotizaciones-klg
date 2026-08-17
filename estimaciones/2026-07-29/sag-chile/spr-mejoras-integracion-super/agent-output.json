@@ -1,0 +1,162 @@
+{
+  "schema_version": 4,
+  "cliente": "sag-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 1400,
+  "vigencia": {
+    "meses_desarrollo": 8,
+    "meses_garantia": null,
+    "fecha_limite": null
+  },
+  "convenio_marco": "2239-19-LR23",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Mejoras funcionales e integracion del Sistema SPR (Subdivision de Predios Rusticos) del SAG con la plataforma SUPER (Sistema Unificado de Permisos), sumado a cambio de mecanismo de autenticacion institucional (SSO) y cinco mejoras funcionales adicionales. Stack impuesto por SAG: NodeJS + Angular + SQL Server + microservicios + Kubernetes, todo gestionado en Azure DevOps institucional. Contrato bajo Convenio Marco Chilecompra, presupuesto 1400 UF IVA incluido, 8 meses de ejecucion, pagos en 2 hitos (70% + 30%). Equipo minimo obligatorio de 4 profesionales senior (arquitecto, desarrollador, scrum master, QA) todos con 5+ anios de experiencia.",
+  "modulos": [
+    {
+      "nombre": "Setup y kickoff del proyecto",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Reunion tecnica con SAG, revision de Guia de Desarrollo, estandares de arquitectura/seguridad, plantillas y CI/CD Azure DevOps", "perfil": "fullstack-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 10, "ai_notas": "Reuniones y absorcion de estandares institucionales; IA acelera relectura y resumen de la guia."},
+        {"desc": "Kick off, planificacion general, Carta Gantt, backlog priorizado, definicion de sprints", "perfil": "pm", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Genera Gantt/planning desde templates."},
+        {"desc": "Onboarding en Azure DevOps del SAG, licencias VS Professional, clonado inicial de repos y setup local", "perfil": "devops", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 20, "ai_notas": "Scripts de bootstrap del entorno."}
+      ]
+    },
+    {
+      "nombre": "A. Integracion SPR - plataforma SUPER",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis HU, modelo de intercambio con SUPER, contrato de integracion, OpenAPI/Swagger, modelo de estados alineado a SUPER", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Generacion de OpenAPI y documentacion asistida; reglas de negocio y trazabilidad son humanas."},
+        {"desc": "Microservicio NodeJS de integracion: endpoints envio/actualizacion de estados de solicitudes (secuencialidad, exhaustividad de estados, responsable por etapa)", "perfil": "backend-sr", "horas_bajo": 80, "horas_alto": 120, "ai_agilizable_pct": 30, "ai_notas": "Scaffolding agilizable; logica de estados y consistencia requiere criterio."},
+        {"desc": "Publicacion del acto administrativo final firmado hacia SUPER, encoding Base64 y trazabilidad", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 25, "ai_notas": "Manejo de documentos y transmision segura."},
+        {"desc": "Reintento, idempotencia, correlacion y logging entre SPR y SUPER (patron outbox/dead-letter)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Patrones conocidos; ajuste al flujo real de SUPER es humano."},
+        {"desc": "Angular SPR: consumo/visualizacion del estado sincronizado con SUPER, indicadores y avisos", "perfil": "frontend-ssr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 40, "ai_notas": "Componentes de UI de estado agilizables."},
+        {"desc": "Pruebas de integracion punta a punta con ambiente/mock de SUPER, sincronizacion/desincronizacion, matriz de trazabilidad", "perfil": "qa", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "QA con validacion humana; IA ayuda a generar casos iniciales."}
+      ]
+    },
+    {
+      "nombre": "B. Cambio de mecanismo de autenticacion institucional (SSO)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis del nuevo servicio SSO institucional SAG, definicion de flujo (OIDC/SAML), mapeo a perfiles/permisos existentes", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Analisis con contraparte SAG; IA ayuda con documentacion."},
+        {"desc": "Cliente SSO en backend NodeJS (JWT, sesion 15 min + alerta reactivacion 3 min, argon2/bcrypt, trazabilidad UTC, captcha, 3 intentos, bloqueo)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Patrones estandar con parametros SAG especificos."},
+        {"desc": "Front Angular: login/redireccion SSO, modal de continuar sesion, logout seguro", "perfil": "frontend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Componentes UI estandar."},
+        {"desc": "Migracion de usuarios y roles existentes al nuevo mecanismo, compatibilidad y continuidad operativa", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 20, "ai_notas": "Scripts de migracion + validacion humana."}
+      ]
+    },
+    {
+      "nombre": "C. Reasignacion de solicitudes entre funcionarios",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "HU y diseño: autorizacion para reasignar, conservacion de trazabilidad e historia", "perfil": "backend-ssr", "horas_bajo": 12, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "Diseño simple, patron conocido."},
+        {"desc": "Backend NodeJS: endpoints de reasignacion, registro de accion, permisos y tabla de historial", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 45, "ai_notas": "CRUD extendido con audit trail."},
+        {"desc": "Frontend Angular: UI de reasignacion (buscador funcionarios, motivo, historial visible)", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 45, "ai_notas": "CRUD-like UI agilizable."}
+      ]
+    },
+    {
+      "nombre": "D. Generacion y firma electronica de resoluciones",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis y diseño del flujo generacion -> revision -> aprobacion -> firma -> almacenamiento; plantillas", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 25, "ai_notas": "Workflow especifico del SAG."},
+        {"desc": "Motor de generacion de PDF de resoluciones parametrizable (template + datos)", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 40, "ai_notas": "Patron conocido de PDF con template."},
+        {"desc": "Integracion con firma electronica institucional (FirmaGob u equivalente segun Ley 19.799)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 72, "ai_agilizable_pct": 15, "ai_notas": "Documentacion tipicamente pobre; mucha prueba iterativa."},
+        {"desc": "Almacenamiento seguro del documento firmado, versioning, hash y trazabilidad", "perfil": "backend-ssr", "horas_bajo": 20, "horas_alto": 32, "ai_agilizable_pct": 30, "ai_notas": "Patron audit trail."},
+        {"desc": "Angular: pantallas de revision, aprobacion, firma, descarga y historial", "perfil": "frontend-ssr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 40, "ai_notas": "UI de workflow conocido."}
+      ]
+    },
+    {
+      "nombre": "E. Retroceso de solicitudes a etapa anterior",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Diseño del retroceso controlado: reglas por rol, etapas permitidas, motivo obligatorio, historial de actuaciones", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 20, "ai_notas": "Requiere entender la maquina de estados del tramite."},
+        {"desc": "Backend NodeJS: endpoints de retroceso, reglas, registro de motivo, integridad transaccional", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "Reglas custom; boilerplate agilizable."},
+        {"desc": "Frontend Angular: UI de retroceso con motivo obligatorio e historial", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 45, "ai_notas": "UI acotada."}
+      ]
+    },
+    {
+      "nombre": "F. Restriccion de visualizacion de auditoria (performance)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis de queries sobre logs de auditoria, diagnostico de cuellos (indices, particionamiento, retencion)", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 25, "ai_notas": "Plan de ejecucion SQL Server; validacion humana."},
+        {"desc": "Optimizacion SQL Server (indices, particionamiento, vista/tabla resumen) + refactor de endpoint con paginacion/filtros", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "Patrones estandar de optimizacion."},
+        {"desc": "Frontend Angular: ajustes en pantalla de auditoria con filtros obligatorios y paginacion", "perfil": "frontend-ssr", "horas_bajo": 12, "horas_alto": 24, "ai_agilizable_pct": 45, "ai_notas": "UI acotada."}
+      ]
+    },
+    {
+      "nombre": "QA transversal (proveedor)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Plan de Pruebas maestro, casos y escenarios por HU, matriz de trazabilidad HU-criterios-casos", "perfil": "qa", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 35, "ai_notas": "Generacion inicial de casos desde HUs asistida por IA."},
+        {"desc": "Ejecucion de pruebas funcionales, integracion y regresion por Sprint; evidencias y datos de prueba", "perfil": "qa", "horas_bajo": 80, "horas_alto": 140, "ai_agilizable_pct": 10, "ai_notas": "QA manual funcional intensivo."},
+        {"desc": "Correccion de observaciones levantadas por QA SAG y Unidad Usuaria (retrabajo por Sprint)", "perfil": "fullstack-ssr", "horas_bajo": 60, "horas_alto": 120, "ai_agilizable_pct": 20, "ai_notas": "Reserva razonable para observaciones tipicas de cliente publico con QA interno."},
+        {"desc": "Informes de resultados de pruebas por Sprint y por hito", "perfil": "qa", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 50, "ai_notas": "Templates + IA para redaccion."}
+      ]
+    },
+    {
+      "nombre": "DevOps / CI-CD sobre Azure DevOps",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Pipelines CI/CD en Azure DevOps segun plantillas SAG, GitFlow (develop/master/feature/release), PR policies", "perfil": "devops", "horas_bajo": 24, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "Pipelines desde plantillas SAG."},
+        {"desc": "Endpoints health/info por microservicio segun estandar SAG, dockerizacion y manifests Kubernetes", "perfil": "devops", "horas_bajo": 24, "horas_alto": 48, "ai_agilizable_pct": 45, "ai_notas": "Boilerplate agilizable."},
+        {"desc": "Apoyo a despliegues y coordinacion con Seccion de Soporte y Despliegue SAG por Sprint", "perfil": "devops", "horas_bajo": 24, "horas_alto": 48, "ai_agilizable_pct": 10, "ai_notas": "Interaccion humana con equipos SAG."}
+      ]
+    },
+    {
+      "nombre": "Documentacion, handover y transferencia",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Documentacion tecnica en Wiki Azure DevOps: componentes, comunicacion, integracion, modelo de datos, endpoints", "perfil": "fullstack-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 55, "ai_notas": "Documentacion muy agilizable con IA. Aumentado ~15% por transferencia de codigo fuente+IP al SAG."},
+        {"desc": "Documentacion funcional, configuracion, despliegue y rollback por Sprint", "perfil": "fullstack-ssr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 55, "ai_notas": "Templates + IA. +10% por transferencia."},
+        {"desc": "Handover formal a la Seccion de Soporte y Despliegue SAG, transferencia de conocimiento, protocolo de desvinculacion", "perfil": "fullstack-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 5, "ai_notas": "Sesiones humanas de traspaso, escaladas por exigencia de propiedad plena del codigo por SAG."}
+      ]
+    },
+    {
+      "nombre": "Gestion agil, ceremonias y coordinacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Scrum Master: facilitacion de ceremonias (planning, daily, review, retro) durante 8 meses", "perfil": "pm", "horas_bajo": 120, "horas_alto": 200, "ai_agilizable_pct": 10, "ai_notas": "Rol humano de facilitacion; IA solo asiste en informes."},
+        {"desc": "Coordinacion tecnica con SAG, minutas, seguimiento de riesgos, gestion de reemplazos y Anexo N°3", "perfil": "pm", "horas_bajo": 48, "horas_alto": 96, "ai_agilizable_pct": 20, "ai_notas": "Redaccion de minutas asistida."},
+        {"desc": "Sprint Review y demos al SAG, correccion de observaciones formales", "perfil": "fullstack-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Preparacion asistida; ejecucion humana."}
+      ]
+    }
+  ],
+  "supuestos": [
+    "SAG provee ambientes de Desarrollo, QA, TEST y Produccion, junto con Azure DevOps institucional, plantillas base y pipelines CI/CD.",
+    "El detalle funcional se entrega mediante Historias de Usuario y criterios de aceptacion en Azure DevOps durante la ejecucion.",
+    "Equipo minimo obligatorio de 4 profesionales senior (Arquitecto, Desarrollador, Scrum Master, QA) con 5+ anios de experiencia acreditada.",
+    "Stack tecnologico impuesto por el SAG: NodeJS, Angular, SQL Server, microservicios, Kubernetes, Azure DevOps.",
+    "Ejecucion 100% remota con reuniones por Microsoft Teams; disponibilidad lunes a jueves 07:00-19:00 y viernes 07:00-18:00 hora Chile.",
+    "El SAG mantiene propiedad plena del codigo fuente e IP; documentacion tecnica y funcional se entrega en la Wiki de Azure DevOps al finalizar.",
+    "Metodologia Scrum con sprints de hasta 4 semanas; pagos en 2 hitos (70% + 30%) segun pliego.",
+    "El servicio de firma electronica institucional (FirmaGob o equivalente) esta disponible con documentacion de integracion provista por el SAG.",
+    "La plataforma SUPER expone contratos de integracion documentados y ambiente de pruebas disponible durante todo el proyecto.",
+    "El QA interno del SAG participa en la validacion y coordina calendario de pruebas con el proveedor.",
+    "La oferta considera el descuento por Gran Compra publicado en la Tienda Electronica del Convenio Marco."
+  ],
+  "riesgos": [
+    "Curva de aprendizaje de la Guia de Desarrollo SAG (arquitectura, seguridad, GitFlow, endpoints health/info, timeouts 15+3 min de sesion) consume esfuerzo inicial no trivial.",
+    "Integracion con plataforma SUPER: especificacion final de estados/eventos y ambiente de pruebas dependen de un tercero; riesgo de bloqueos si la documentacion es incompleta.",
+    "Integracion con firma electronica institucional: proyectos comparables muestran documentacion escasa y multiples iteraciones de prueba.",
+    "El SAG puede repriorizar requerimientos durante la ejecucion; aunque no cambia el alcance, puede reordenar sprints y afectar los hitos 70/30.",
+    "Correccion de observaciones de QA SAG y Unidad Usuaria puede exceder la reserva planificada si las HU son ambiguas.",
+    "Requerimiento de propiedad plena del codigo fuente por parte del SAG obliga a documentacion tecnica exhaustiva (impacta ~10-15% en tareas de docs y handover)."
+  ],
+  "supuestos_internos": [
+    "Modelo llave en mano: KLG dirige el proyecto y se relaciona con el SAG a traves del partner adjudicado.",
+    "El partner opera como intermediario del Convenio Marco Chilecompra; el margen que suma sobre el precio KLG es del 15-25%.",
+    "Presupuesto 1400 UF IVA incluido: tras descuento del Convenio Marco por tramo UTM y IVA 19%, el neto para el proveedor queda ajustado.",
+    "El equipo minimo de 4 seniors no implica 4 full-time durante 8 meses; se rota dedicacion (arquitecto concentrado en inicio y en integracion SUPER/SSO, dev y QA continuos, scrum master fraccional)."
+  ],
+  "riesgos_internos": [
+    "Convenio Marco Chilecompra exige descuento por tramo UTM; segun el tramo el precio final al cliente se reduce significativamente antes de calcular reserva del partner.",
+    "Organismos publicos chilenos suelen extender aprobaciones de hitos mas alla del cronograma; cash flow del hito 30% final puede tardar.",
+    "SAG exige reemplazo de perfiles con igual o mayor experiencia y aprobacion previa; rotacion no planificada del equipo KLG genera friccion y posible rechazo del reemplazo.",
+    "Costo de oportunidad de 8 meses con 4 perfiles senior en un contrato de margen ajustado - validar contra otras oportunidades antes de comprometer."
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "El presupuesto de 1400 UF IVA incluido, descontando IVA 19% y el descuento por Gran Compra del Convenio Marco, deja un neto para el proveedor aproximadamente entre 950-1050 UF (~USD 41-46k). Con equipo minimo obligatorio de 4 seniors por 8 meses el proyecto es viable, pero el margen para el partner intermediario queda ajustado si se busca preservar 25% de margen KLG. El alcance funcional esta acotado y bien delimitado (6 requerimientos + integracion + SSO), lo que compensa parcialmente. La integracion con SUPER y con firma electronica son los principales focos de riesgo tecnico.",
+    "sugerencias": "Confirmar tramo UTM aplicable del Convenio Marco para calcular el descuento exacto antes de definir margen. Validar con el partner la banda de precio final tras descuento. Priorizar en el hito 1 (70%) tareas con menor riesgo tecnico y anclar bien al inicio la integracion con firma electronica para evitar sorpresas."
+  }
+}

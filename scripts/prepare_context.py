@@ -44,6 +44,10 @@ TEMPLATE = """# Contexto de estimacion
 
 {aprendizajes}
 
+## Metodo SDD (para el escenario SDD)
+
+{sdd_klg}
+
 ## Documentos normalizados de esta licitacion
 
 {docs_listado}
@@ -158,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
         modulos_tipicos=_read_or_placeholder(args.catalogo_dir / "modulos-tipicos.md", "_Sin catalogo aun._"),
         ajustes_cliente=_read_or_placeholder(args.catalogo_dir / "ajustes-por-cliente.md", "_Sin ajustes registrados._"),
         aprendizajes=_read_or_placeholder(args.catalogo_dir / "aprendizajes.md", "_Sin aprendizajes destilados aun._"),
+        sdd_klg=_read_or_placeholder(args.catalogo_dir / "sdd-klg.md", "_Metodo SDD no documentado aun._"),
         docs_listado=docs_listado,
     )
 

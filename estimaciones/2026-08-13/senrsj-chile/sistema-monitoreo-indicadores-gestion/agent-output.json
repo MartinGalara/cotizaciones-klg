@@ -1,0 +1,522 @@
+{
+  "schema_version": 4,
+  "cliente": "senrsj-chile",
+  "moneda_original": "CLP",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 16490000,
+  "vigencia": {
+    "meses_desarrollo": 4,
+    "meses_garantia": 6,
+    "fecha_limite": null
+  },
+  "convenio_marco": "2239-19-LR23",
+  "transferencia_codigo_fuente": false,
+  "resumen_ejecutivo": "Implementacion de un Sistema de Monitoreo de Indicadores de Control de Gestion (CMI) para el Servicio Nacional de Reinsercion Social Juvenil de Chile, sobre Microsoft 365 / Power Platform / SharePoint. Incluye levantamiento, configuracion, carga inicial de 150 indicadores institucionales (PMG, CDC, ADP), gestion de compromisos y planes, medios de verificacion, reportes/dashboards, capacitacion (15-30 personas) y 6 meses de soporte y garantia. Contratacion via Convenio Marco 2239-19-LR23 (tramo 1), pagos por hitos 20/20/20/40 y sin subcontratacion permitida.",
+  "modulos": [
+    {
+      "nombre": "Levantamiento de requerimientos y planificacion (Entregable 1)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Reunion de inicio, kickoff, definicion de contrapartes y metodologia",
+          "perfil": "pm",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Coordinacion humana; solo actas y minutas se aceleran con IA."
+        },
+        {
+          "desc": "Diagnostico de la situacion actual (herramientas dispersas, procesos manuales)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Sintesis de entrevistas y redaccion de informe se apoyan en IA."
+        },
+        {
+          "desc": "Levantamiento y validacion de requerimientos funcionales y tecnicos (PMG, CDC, ADP)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Entrevistas con Direccion Planificacion; IA acelera consolidacion y redaccion de historias."
+        },
+        {
+          "desc": "Definicion de matriz inicial de 150 indicadores, instrumentos, compromisos y estructura de carga",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Templates de matriz y validacion de formatos; IA acelera transformacion CSV/Excel."
+        },
+        {
+          "desc": "Identificacion de usuarios, perfiles y roles institucionales",
+          "perfil": "backend-sr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Matriz de roles; IA acelera documentacion."
+        },
+        {
+          "desc": "Carta Gantt del proyecto, plan de implementacion y acta de validacion",
+          "perfil": "pm",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "IA acelera generacion de cronograma y estructura de plan."
+        }
+      ]
+    },
+    {
+      "nombre": "Arquitectura base y setup de plataforma (Power Platform / M365)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Setup entorno Power Platform / Dataverse / SharePoint (dev, qa, prod)",
+          "perfil": "devops",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Scripts de aprovisionamiento; IA acelera IaC y configuracion."
+        },
+        {
+          "desc": "Diseño de modelo de datos (indicadores, instrumentos, compromisos, MV, historicos)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Modelado conceptual y ERD, IA apoya en generacion de esquemas Dataverse."
+        },
+        {
+          "desc": "Pipeline CI/CD para soluciones Power Platform (ALM)",
+          "perfil": "devops",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "GitHub Actions / Azure DevOps para PP; boilerplate agilizable."
+        }
+      ]
+    },
+    {
+      "nombre": "Gestion de usuarios, perfiles y control de accesos",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Configuracion de perfiles admin/gestor/validador/visualizador (RBAC)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Matrices de permisos y roles Dataverse; parcialmente agilizable."
+        },
+        {
+          "desc": "Segmentacion por unidad organizacional, region, centro (CAD), instrumento y nivel",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Reglas de acceso complejas; validacion humana requerida."
+        },
+        {
+          "desc": "Integracion con directorio institucional (Azure AD / Entra ID)",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "SSO estandar; IA apoya en documentacion y troubleshooting."
+        }
+      ]
+    },
+    {
+      "nombre": "Gestion de indicadores institucionales (PMG, CDC, ADP)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "CRUD de instrumentos de gestion (PMG, CDC, ADP y otros)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "CRUD estandar sobre Dataverse/Power Apps; boilerplate agilizable."
+        },
+        {
+          "desc": "Definicion de indicadores: metas anuales/parciales, ponderaciones, formulas de calculo, periodicidades",
+          "perfil": "backend-sr",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Motor de formulas parametrizable requiere logica de negocio; IA apoya en tests."
+        },
+        {
+          "desc": "Seguimiento periodico: corte, cierre, estados de avance, responsables",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Logica de negocio institucional; validacion humana."
+        },
+        {
+          "desc": "Semaforizacion automatica de resultados con parametros configurables",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Reglas configurables; IA apoya en generacion de casos."
+        },
+        {
+          "desc": "Carga de informacion historica de años anteriores (import + validacion)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Transformaciones ETL; IA acelera scripts de mapeo y validacion."
+        }
+      ]
+    },
+    {
+      "nombre": "Seguimiento de compromisos y planes de accion (central, regional, CAD)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "CRUD de planes institucionales, compromisos, medidas, acciones e hitos",
+          "perfil": "backend-sr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "CRUD con relaciones; parcialmente agilizable."
+        },
+        {
+          "desc": "Segmentacion multinivel (central, regional, Centros de Administracion Directa)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Reglas de visualizacion consolidada/desagregada."
+        },
+        {
+          "desc": "Estados de avance, niveles de cumplimiento, observaciones y plan de mejora",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Workflow de estados; boilerplate parcialmente agilizable."
+        }
+      ]
+    },
+    {
+      "nombre": "Medios de verificacion (gestion documental)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Almacenamiento documental en SharePoint con metadatos e integridad",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Bibliotecas SP con vistas y metadatos; boilerplate agilizable."
+        },
+        {
+          "desc": "Consulta, carga y administracion por perfil autorizado",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "APIs Graph / SharePoint estandar."
+        }
+      ]
+    },
+    {
+      "nombre": "Trazabilidad, alertas, notificaciones y flujos de validacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Bitacora / audit trail (usuario, fecha, estado, historial de cambios)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patron conocido; boilerplate agilizable."
+        },
+        {
+          "desc": "Alertas y notificaciones configurables (email + in-app)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Power Automate + reglas; parcialmente agilizable."
+        },
+        {
+          "desc": "Flujos simples de revision y validacion (workflow con estados y comentarios)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Workflow con reglas institucionales."
+        }
+      ]
+    },
+    {
+      "nombre": "Reportabilidad y tableros de control",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Dashboards ejecutivos en Power BI (indicadores clave, semaforizacion, cumplimiento)",
+          "perfil": "frontend-sr",
+          "horas_bajo": 48,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "DAX y modelado; IA apoya en formulas y layouts."
+        },
+        {
+          "desc": "Reportes operativos por indicador, unidad, periodo",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Reportes parametrizados; boilerplate agilizable."
+        },
+        {
+          "desc": "Filtros combinados, comparacion historica, drill-down",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Slicers y bookmarks Power BI."
+        },
+        {
+          "desc": "Exportacion a Excel y PDF",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Exports estandar; alta agilizacion con IA."
+        }
+      ]
+    },
+    {
+      "nombre": "Configuracion y carga inicial de 150 indicadores (Entregable 2)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Carga inicial de 150 indicadores + instrumentos + compromisos conforme a matriz validada",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Scripts de import y transformacion; alta agilizacion."
+        },
+        {
+          "desc": "Pruebas funcionales de carga, evidencia y nomina de registros",
+          "perfil": "qa",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Validacion manual + tests automatizados."
+        }
+      ]
+    },
+    {
+      "nombre": "QA y pruebas integrales",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Plan de pruebas y ejecucion de pruebas funcionales integrales",
+          "perfil": "qa",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "IA apoya en generacion de casos y datos de prueba."
+        },
+        {
+          "desc": "Pruebas con contraparte tecnica del Servicio (UAT) y correccion de observaciones",
+          "perfil": "qa",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 0,
+          "ai_notas": "Validacion humana con cliente; no agilizable."
+        }
+      ]
+    },
+    {
+      "nombre": "Puesta en marcha, documentacion y acompañamiento (Entregable 3)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Deploy a produccion + configuracion + rollout",
+          "perfil": "devops",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Deploy con ALM Power Platform."
+        },
+        {
+          "desc": "Acompañamiento durante periodo inicial de operacion",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Soporte hands-on al cliente."
+        },
+        {
+          "desc": "Manual de Usuario",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Alta agilizacion con IA para redaccion y capturas."
+        },
+        {
+          "desc": "Manual de Administracion de la plataforma",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "IA acelera redaccion tecnica."
+        },
+        {
+          "desc": "Documentacion tecnica de la solucion (arquitectura, modelo de datos, config)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Documentacion tecnica con soporte de IA."
+        }
+      ]
+    },
+    {
+      "nombre": "Capacitacion a usuarios (15-30 personas)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Preparacion de material de capacitacion (videos, guias, ejercicios)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "IA acelera generacion de material didactico."
+        },
+        {
+          "desc": "Sesiones remotas de capacitacion (admin + usuarios finales)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 0,
+          "ai_notas": "Sesiones en vivo con contraparte."
+        }
+      ]
+    },
+    {
+      "nombre": "Cierre del proyecto e Informe Final (Entregable 4)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Informe Final de Implementacion (resumen, cumplimiento, incidencias, recomendaciones)",
+          "perfil": "pm",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "IA acelera redaccion; validacion humana."
+        },
+        {
+          "desc": "Version definitiva de documentacion + respaldo de configuraciones + acta recepcion conforme",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Consolidacion y empaque final."
+        }
+      ]
+    },
+    {
+      "nombre": "Soporte tecnico y garantia 6 meses",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Soporte reactivo L2/L3 (bolsa mensual estimada ~15-20 h/mes x 6 meses)",
+          "perfil": "backend-sr",
+          "horas_bajo": 90,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "IA apoya diagnostico y respuestas de tickets."
+        },
+        {
+          "desc": "Ajustes menores de configuracion y parametrizacion durante garantia",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Cambios de configuracion Power Platform."
+        },
+        {
+          "desc": "Gestion de canal de soporte (email/portal tickets) + reportes SLA",
+          "perfil": "pm",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "IA acelera generacion de reportes de SLA."
+        }
+      ]
+    },
+    {
+      "nombre": "PM, coordinacion y ceremonias",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Direccion de proyecto (~15 semanas de desarrollo)",
+          "perfil": "pm",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "IA acelera actas, reportes de avance, seguimiento."
+        },
+        {
+          "desc": "Reuniones de seguimiento con contraparte, demos y refinamientos",
+          "perfil": "pm",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Coordinacion humana."
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "La solucion se implementa sobre Microsoft 365 / Power Platform / SharePoint / Power BI (conforme preferencia del pliego), reutilizando licencias corporativas del Servicio.",
+    "El Servicio provee acceso a Azure AD/Entra ID para SSO y a las bibliotecas SharePoint necesarias.",
+    "El Servicio entrega la matriz de 150 indicadores con estructura, formulas y responsables validada al inicio del Entregable 2.",
+    "La carga historica de años anteriores se realiza a partir de archivos estructurados (Excel/CSV) provistos por el Servicio.",
+    "Capacitacion de 15-30 personas en modalidad remota (Teams), en 2 grupos: administradores y usuarios finales.",
+    "Soporte y garantia 6 meses en horario habil L-V 9:00-18:00 via email + portal de tickets, con SLA acordado al inicio del proyecto.",
+    "El equipo trabaja de forma remota; sin viajes a Santiago salvo excepciones puntuales.",
+    "La contraparte tecnica del Servicio esta disponible para revisiones y validaciones dentro de los plazos definidos en el pliego."
+  ],
+  "riesgos": [
+    "Volumetria de 150 indicadores con formulas heterogeneas (PMG, CDC, ADP): mayor complejidad de la esperada puede impactar el modulo de gestion de indicadores.",
+    "Plazos ajustados: 40 dias habiles para el Entregable 2 requieren disponibilidad continua de la contraparte para validaciones.",
+    "Integracion con directorio institucional depende de que el Servicio provea permisos administrativos oportunos en Entra ID.",
+    "Correcciones/aclaraciones a los entregables deben responderse en 3 dias habiles; retrasos generan aplicacion de multas.",
+    "Dependencia de licencias Microsoft 365 / Power Platform del Servicio: si faltan licencias premium (Dataverse, Power BI Pro), afecta funcionalidades."
+  ],
+  "supuestos_internos": [
+    "KLG participa como subcontratista tecnico oculto a traves de un partner chileno que figura como oferente adjudicado (el pliego prohibe subcontratacion, por lo que el partner debe asumir formalmente la ejecucion integral).",
+    "La suma de horas_bajo (~1370 h) representa el compromiso conservador al partner; horas_alto (~2100 h) es el techo defensivo si el alcance real de los 150 indicadores es mas heterogeneo.",
+    "El monto disponible de $16.490.000 CLP (con IVA, aprox USD 18.000) esta muy por debajo del costo interno KLG a 13 USD/h para el rango bajo estimado — no es viable economicamente al rate KLG estandar salvo que el partner absorba diferencia o KLG opere a costo.",
+    "El techo de 25.000 UTM del Convenio Marco es solo referencia normativa: el monto real efectivo es $16.490.000 CLP.",
+    "Soporte y garantia (6 meses, ~146 h bajo) esta dimensionado como bolsa reactiva conservadora; hay riesgo de sobreconsumo si el modelo de datos de indicadores queda con deuda tecnica."
+  ],
+  "riesgos_internos": [
+    "Prohibicion de subcontratacion: el partner debe figurar como ejecutor integral. Riesgo legal/reputacional si el Servicio detecta la subcontratacion oculta hacia KLG.",
+    "Monto insuficiente para cubrir el alcance real: el rango bajo estimado excede el presupuesto disponible incluso al rate KLG. Alto riesgo de sobrecosto o de recortar alcance mid-project.",
+    "Convenio Marco tramo 1 aplica descuento adicional sobre el valor base ofertado — reduce aun mas el margen.",
+    "Cliente publico chileno con procesos de recepcion conforme rigurosos: alto riesgo de retrabajo en documentacion (manuales, informe final) que impacta el 40% del pago (Entregable 4).",
+    "Pago del 40% concentrado al final (Entregable 4) genera exposicion de flujo de caja para el partner y para KLG.",
+    "El pliego exige 2 experiencias acreditadas en CMI/monitoreo de indicadores desde 2021: si el partner no acredita, la oferta es inadmisible — riesgo comercial fuera de control de KLG.",
+    "No hay mencion explicita de transferencia de codigo fuente / IP: si el Servicio la solicita durante ejecucion, aumenta la carga documental sin ajuste de precio."
+  ],
+  "viabilidad": {
+    "veredicto": "no-viable",
+    "razones": "El alcance tecnico es amplio y real (CMI institucional completo con PMG/CDC/ADP, 150 indicadores, gestion documental, workflows, dashboards, capacitacion y 6 meses de garantia) y demanda entre ~1370 h (bajo) y ~2100 h (alto). El monto disponible de $16.490.000 CLP (~USD 18.000 al FX vigente, con IVA incluido) implica un rate implicito por debajo del costo interno KLG y sin margen para el partner ni para el descuento de tramo 1 del Convenio Marco. Adicionalmente el pliego prohibe subcontratacion, lo que fuerza al partner a asumir formalmente la ejecucion integral y agrega riesgo legal.",
+    "sugerencias": "Opciones: (a) declinar formalmente participacion; (b) negociar con el partner que absorba total o parcialmente la brecha si tiene interes estrategico en este Servicio; (c) proponer un alcance reducido MVP (por ejemplo solo PMG + dashboards + 50 indicadores + 3 meses garantia) alineado al presupuesto real, sacrificando CDC/ADP y algunos modulos secundarios; (d) verificar si algun oferente puede quedar dentro del monto ofertando cerca del techo del CM con descuentos de tramo 1 significativos."
+  }
+}

@@ -12,6 +12,7 @@ from scripts.lib.fx import _days_between, load_cached_fx
 from scripts.lib.pricing import (
     FxSnapshot,
     calcular_analisis_competitivo,
+    calcular_analisis_competitivo_sdd,
     calcular_totales,
     convertir_a_moneda_original,
 )
@@ -86,6 +87,15 @@ def main(argv: list[str] | None = None) -> int:
                 config=cfg,
                 horas_bajo=totales.horas_bajo,
                 horas_alto=totales.horas_alto,
+                tc_ars="blue",
+            )
+            # Escenario SDD — solo tiene sentido si el schema es v5+ o si hay reducciones seteadas.
+            totales.analisis_competitivo_sdd = calcular_analisis_competitivo_sdd(
+                output=output,
+                precio_total=output.precio_total_pliego,
+                moneda=output.moneda_original,
+                fx=fx,
+                config=cfg,
                 tc_ars="blue",
             )
 

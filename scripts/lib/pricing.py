@@ -86,6 +86,44 @@ class AnalisisCompetitivo:
 
 
 @dataclass
+class AnalisisCompetitivoSDD:
+    """Descomposicion analoga a AnalisisCompetitivo pero aplicando el metodo SDD.
+
+    Cada tarea del agent-output tiene un campo `sdd_reduccion_pct` (0-70). Este analisis
+    aplica esa reduccion tarea por tarea sobre horas_promedio, obtiene horas_sdd_promedio,
+    y recalcula el margen competitivo.
+
+    El campo `sdd_viabilidad` global condiciona cuanto del ahorro se puede aplicar:
+    - viable → 100% del ahorro
+    - restringido → 90% del ahorro (bloqueantes suaves — docs en plantilla institucional, etc.)
+    - no-aplica → 40% del ahorro (bloqueantes duros — prohibicion IA externa, etc.)
+    """
+    precio_total_moneda_original: float
+    moneda_original: str
+    tc_moneda_por_usd: float | None
+    sdd_viabilidad: str
+    factor_viabilidad: float  # 1.0 / 0.9 / 0.4 segun sdd_viabilidad
+    bloqueantes_sdd: list[str]
+    horas_tradicional_promedio: float
+    horas_sdd_promedio: float
+    reduccion_horas_absoluta: float
+    reduccion_horas_pct: float
+    klg_moneda: float
+    klg_pct_del_total: float
+    impuestos_pct: float
+    impuestos_moneda: float
+    partner_ratio_sobre_klg: float
+    partner_moneda: float
+    partner_pct_del_total: float
+    suma_comprometida_moneda: float
+    suma_comprometida_pct: float
+    margen_competitivo_moneda: float
+    margen_competitivo_pct: float
+    diagnostico: str
+    sanity_warning: str | None = None
+
+
+@dataclass
 class DescomposicionResidual:
     """Descomposicion residual del precio del pliego: cuanto queda para el partner
     despues de restar impuestos y el costo de KLG al rate acordado.
@@ -131,6 +169,7 @@ class Totales:
     viabilidad_reserva: ViabilidadReserva | None = None  # DEPRECADO
     descomposicion_residual: DescomposicionResidual | None = None  # DEPRECADO
     analisis_competitivo: AnalisisCompetitivo | None = None
+    analisis_competitivo_sdd: "AnalisisCompetitivoSDD | None" = None
 
 
 def _horas_con_ia(horas: float, pct: float) -> float:
@@ -578,4 +617,118 @@ def calcular_analisis_competitivo(
         margen_competitivo_pct=margen_pct,
         diagnostico=diagnostico,
         sanity_warning=sanity_warning,
+    )
+
+
+# ---------------------------------------------------------------------------
+# calcular_analisis_competitivo_sdd (schema v5+)
+# ---------------------------------------------------------------------------
+
+
+_FACTOR_VIABILIDAD_SDD = {
+    "viable": 1.0,
+    "restringido": 0.9,
+    "no-aplica": 0.4,
+}
+
+
+def _diagnostico_sdd(margen_pct: float) -> tuple[str | None, str]:
+    """Genera sanity_warning y diagnostico para el escenario SDD.
+    Espeja los umbrales de calcular_analisis_competitivo."""
+    if margen_pct < 0:
+        w = "Con SDD la suma comprometida sigue superando el techo del pliego."
+        d = (
+            f"Escenario SDD sin margen ({margen_pct*100:.1f}%). El metodo SDD no alcanza para cerrar la ecuacion; "
+            "revisar bloqueantes o combinar con otras palancas (ratio partner, rate)."
+        )
+    elif margen_pct < 0.05:
+        w = None
+        d = (
+            f"Escenario SDD con margen minimo ({margen_pct*100:.1f}%). Cierra apenas — cualquier "
+            "oferta competitiva similar te saca de la ecuacion."
+        )
+    elif margen_pct < 0.15:
+        w = None
+        d = (
+            f"Escenario SDD con margen apretado ({margen_pct*100:.1f}%). Cierra con poco espacio "
+            "para bajar el precio."
+        )
+    else:
+        w = None
+        d = (
+            f"Escenario SDD con margen saludable ({margen_pct*100:.1f}%). El metodo SDD abre espacio real "
+            "para bajar el precio o negociar mejor con el partner."
+        )
+    return w, d
+
+
+def calcular_analisis_competitivo_sdd(
+    output: AgentOutput,
+    precio_total: float,
+    moneda: str,
+    fx: FxSnapshot,
+    config: Config,
+    tc_ars: str = "blue",
+) -> AnalisisCompetitivoSDD:
+    """Escenario SDD: aplica `sdd_reduccion_pct` por tarea sobre horas promedio.
+
+    Regla: horas_sdd_tarea = horas_prom_tarea × (1 - sdd_reduccion_pct/100 × factor_viabilidad).
+    El factor_viabilidad reduce el ahorro global segun bloqueantes detectados en el pliego.
+
+    Si el output es schema v4 (sin campos SDD), todas las reducciones son 0 → horas_sdd = horas_tradicional.
+    """
+    factor = _FACTOR_VIABILIDAD_SDD.get(output.sdd_viabilidad, 1.0)
+
+    horas_trad_total = 0.0
+    horas_sdd_total = 0.0
+    for modulo in output.modulos:
+        for tarea in modulo.tareas:
+            h_prom = (tarea.horas_bajo + tarea.horas_alto) / 2
+            reduccion_efectiva = (tarea.sdd_reduccion_pct / 100.0) * factor
+            h_sdd = h_prom * (1 - reduccion_efectiva)
+            horas_trad_total += h_prom
+            horas_sdd_total += h_sdd
+
+    reduccion_abs = horas_trad_total - horas_sdd_total
+    reduccion_pct = reduccion_abs / horas_trad_total if horas_trad_total > 0 else 0.0
+
+    tc = _tc_moneda_por_usd(moneda, fx, tc_ars)
+    rate = config.rate_klg_usd
+    klg = horas_sdd_total * rate if tc is None else horas_sdd_total * rate * tc
+
+    imp = precio_total * config.impuestos_reserva_pct
+    partner_ratio = config.partner_ratio_sobre_klg
+    partner = klg * partner_ratio
+    suma = klg + imp + partner
+    margen = precio_total - suma
+
+    def _pct(v: float) -> float:
+        return v / precio_total if precio_total > 0 else 0.0
+
+    sanity, diag = _diagnostico_sdd(_pct(margen))
+
+    return AnalisisCompetitivoSDD(
+        precio_total_moneda_original=precio_total,
+        moneda_original=moneda,
+        tc_moneda_por_usd=tc,
+        sdd_viabilidad=output.sdd_viabilidad,
+        factor_viabilidad=factor,
+        bloqueantes_sdd=list(output.bloqueantes_sdd),
+        horas_tradicional_promedio=horas_trad_total,
+        horas_sdd_promedio=horas_sdd_total,
+        reduccion_horas_absoluta=reduccion_abs,
+        reduccion_horas_pct=reduccion_pct,
+        klg_moneda=klg,
+        klg_pct_del_total=_pct(klg),
+        impuestos_pct=config.impuestos_reserva_pct,
+        impuestos_moneda=imp,
+        partner_ratio_sobre_klg=partner_ratio,
+        partner_moneda=partner,
+        partner_pct_del_total=_pct(partner),
+        suma_comprometida_moneda=suma,
+        suma_comprometida_pct=_pct(suma),
+        margen_competitivo_moneda=margen,
+        margen_competitivo_pct=_pct(margen),
+        diagnostico=diag,
+        sanity_warning=sanity,
     )

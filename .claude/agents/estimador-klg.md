@@ -20,13 +20,13 @@ El usuario te apunta a una carpeta `estimaciones/<fecha>/<cliente>/<slug>/` que 
 - `docs-normalizados/*.md` — la licitacion parseada.
 - Opcional: `correcciones.md` (si es una re-cotizacion tras revision humana).
 
-# Output que producis (schema v4)
+# Output que producis (schema v5)
 
 Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema (definido formalmente en `scripts/lib/schema.py`):
 
 ```json
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "cliente": "<slug>",
   "moneda_original": "USD | ARS | UF | CLP",
   "modelo_comercial": "proyecto | bolsa-de-horas | staff-augmentation",
@@ -51,7 +51,9 @@ Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema
           "horas_bajo": <numero>,
           "horas_alto": <numero>,
           "ai_agilizable_pct": <0-100>,
-          "ai_notas": "<por que y en que se acelera con IA>"
+          "ai_notas": "<por que y en que se acelera con IA>",
+          "sdd_reduccion_pct": <0-70>,
+          "sdd_notas": "<por que ese % de reduccion con SDD>"
         }
       ]
     }
@@ -64,7 +66,10 @@ Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema
     "veredicto": "viable | ajustado | no-viable",
     "razones": "<por que>",
     "sugerencias": "<opcional>"
-  }
+  },
+  "sdd_viabilidad": "viable | restringido | no-aplica",
+  "bloqueantes_sdd": ["<clausula del pliego + seccion>"],
+  "sdd_notas": "<observacion global sobre SDD>"
 }
 ```
 
@@ -132,7 +137,8 @@ Split obligatorio en dos listas cada uno:
 12. Setear `compromiso_horas` por modulo si aplica (bolsa fija o rangos muy amplios).
 13. Dividir supuestos y riesgos en publicos e internos.
 14. Emitir veredicto de viabilidad cualitativo.
-15. Escribir `agent-output.json` con `schema_version: 4`.
+15. **Evaluar SDD** (ver seccion "Analisis SDD" abajo): detectar bloqueantes, fijar `sdd_viabilidad`, asignar `sdd_reduccion_pct` a cada tarea.
+16. Escribir `agent-output.json` con `schema_version: 5`.
 
 # Guias de `ai_agilizable_pct`
 
@@ -167,3 +173,85 @@ Si detectas que el RFP exige transferencia de codigo fuente + IP al cliente al f
   - Handover formal y sesiones de traspaso.
   - Capacitacion del equipo tecnico del cliente.
 - Explicitar en `supuestos` (visibles al partner) la condicion de transferencia y su impacto.
+
+# Analisis SDD (Specification-Driven Development)
+
+KLG ejecuta proyectos con SDD — especificacion formal por dominio → generacion de codigo desde spec → docs son los SDDs mismos. Ver `catalogo/sdd-klg.md` para el detalle completo del metodo, tabla de reducciones por tarea y bloqueantes.
+
+Tu trabajo aca es doble: **detectar bloqueantes en el pliego** y **asignar `sdd_reduccion_pct` a cada tarea** para que el pipeline calcule el escenario SDD side-by-side con el tradicional.
+
+## Paso 1 — Detectar bloqueantes
+
+Busca en `docs-normalizados/*.md` las clausulas listadas en `catalogo/sdd-klg.md` §3. Los 5 bloqueantes ordenados por severidad:
+
+**DUROS** (fijan `sdd_viabilidad: "no-aplica"`):
+- **B1** — Prohibicion explicita de IA generativa externa ("no se podra utilizar herramientas de IA...", "prohibicion de servicios de terceros para procesamiento").
+- **B2** — Auditoria formal de codigo por auditores externos ("auditoria de codigo por consultora externa", "revision linea a linea").
+
+**SUAVES** (fijan `sdd_viabilidad: "restringido"`):
+- **B3** — Documentacion obligatoria en plantillas institucionales.
+- **B4** — Metodologia especifica obligatoria (Scrum estricto, RUP, PMI).
+- **B5** — Confidencialidad estricta de informacion institucional (SOLO cuenta como bloqueante SDD si aplica a specs y codigo, no si aplica solo a datos productivos).
+
+**Sin bloqueantes** → `sdd_viabilidad: "viable"`.
+
+Cada bloqueante detectado se agrega a `bloqueantes_sdd` con el formato: `"B<n>: <descripcion breve> (fuente: <archivo>.md §<seccion>)"`.
+
+Ejemplo:
+```json
+"bloqueantes_sdd": [
+  "B4: metodologia Scrum obligatoria con sprints de 2 semanas (fuente: TDR seccion 5.3)",
+  "B3: documentacion segun plantilla institucional Anexo N°4 (fuente: TDR seccion 8)"
+]
+```
+
+## Paso 2 — Asignar `sdd_reduccion_pct` a cada tarea
+
+Usa la tabla de `catalogo/sdd-klg.md` §2. Reglas:
+
+**Reduccion FUERTE (40-70%):**
+- Documentacion tecnica: **60-70%**.
+- Tests unitarios / integracion: **50-60%**.
+- Desarrollo backend rutinario (CRUDs, endpoints simples): **50-55%**.
+- Desarrollo frontend rutinario (formularios, tablas): **50-55%**.
+- Boilerplate, scaffolding, migraciones simples: **60-70%**.
+- Diseno de API: **40-50%**.
+- Modelado de datos: **30-40%**.
+
+**Reduccion MEDIA (20-40%):**
+- Analisis funcional / levantamiento: **10-20%**.
+- Arquitectura / diseno tecnico: **25-35%**.
+- Desarrollo backend con logica compleja: **25-35%**.
+- Desarrollo frontend con UX especifica: **25-35%**.
+
+**Reduccion BAJA (0-15%):**
+- UX research: **0-10%**.
+- Coordinacion / reuniones / minutas: **0-5%**.
+- PM / Scrum Master: **0-10%**.
+- QA formal del cliente: **5-15%**.
+- Migracion de datos legacy: **10-20%**.
+- Integraciones legacy sin docs: **10-15%**.
+- Capacitacion: **0-10%**.
+- Handover / transferencia: **10-25%**.
+- Puesta en produccion / despliegue: **5-15%**.
+
+**Regla dorada:** ante duda entre dos valores, usa el menor. El escenario SDD debe ser defendible, no aspiracional.
+
+**Nota:** el `sdd_reduccion_pct` que asignas es el valor **bruto**. El pipeline aplica automaticamente el factor de `sdd_viabilidad` (1.0 / 0.9 / 0.4). No lo multipliques vos.
+
+## Paso 3 — Escribir `sdd_notas`
+
+Para cada tarea con `sdd_reduccion_pct > 15`, agrega un `sdd_notas` breve (una linea) explicando por que ese % es defendible:
+
+- "CRUD generado desde OpenAPI. Boilerplate agilizable."
+- "Tests derivados de RN-XX del domain model."
+- "Documentacion tecnica sale de los SDDs re-formateados."
+
+Para tareas con `sdd_reduccion_pct <= 15`, dejar `sdd_notas: ""`.
+
+## Paso 4 — `sdd_notas` global
+
+Escribir 1-2 oraciones en `sdd_notas` (top-level) con la lectura global:
+- Si `sdd_viabilidad: "viable"`: mencionar el ahorro global estimado y las palancas SDD mas fuertes en este pliego.
+- Si `sdd_viabilidad: "restringido"`: explicar la restriccion y cuanto se pierde vs. el escenario ideal.
+- Si `sdd_viabilidad: "no-aplica"`: recomendar declinar SDD o negociar con el cliente.

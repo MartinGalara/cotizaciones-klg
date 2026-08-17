@@ -2,6 +2,7 @@ import pytest
 
 from scripts.lib.pricing import (
     calcular_analisis_competitivo,
+    calcular_analisis_competitivo_sdd,
     calcular_descomposicion_residual,
     calcular_totales,
     calcular_viabilidad_reserva,
@@ -634,3 +635,131 @@ def test_analisis_competitivo_horas_promedio_correcta():
     )
     assert a.horas_promedio == 2000
     assert a.klg_moneda == pytest.approx(2000 * 20)
+
+
+# ---------------------------------------------------------------------------
+# calcular_analisis_competitivo_sdd
+# ---------------------------------------------------------------------------
+
+
+def _output_con_sdd(sdd_viabilidad="viable", reduccion=40):
+    """Output sintetico con reducciones SDD por tarea."""
+    return AgentOutput(
+        schema_version=5,
+        cliente="acme",
+        moneda_original="USD",
+        precio_total_pliego=100_000,
+        resumen_ejecutivo="test SDD",
+        modulos=[
+            Modulo(
+                nombre="M1",
+                tareas=[
+                    Tarea(
+                        desc="crud users", perfil="backend-sr",
+                        horas_bajo=100, horas_alto=200,  # prom 150
+                        ai_agilizable_pct=50, ai_notas="",
+                        sdd_reduccion_pct=reduccion, sdd_notas="CRUD auto-generado",
+                    ),
+                    Tarea(
+                        desc="ux research", perfil="ux",
+                        horas_bajo=50, horas_alto=100,  # prom 75
+                        ai_agilizable_pct=0, ai_notas="",
+                        sdd_reduccion_pct=5, sdd_notas="Humano 100%",
+                    ),
+                ],
+            ),
+        ],
+        viabilidad=Viabilidad(veredicto="viable", razones="", sugerencias=""),
+        sdd_viabilidad=sdd_viabilidad,
+        bloqueantes_sdd=[],
+    )
+
+
+def test_sdd_viable_aplica_reduccion_completa():
+    """Con sdd_viabilidad=viable, el factor es 1.0 → reduccion completa."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-08-13", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={"rate_klg_usd": 20.0, "partner_ratio_sobre_klg": 0.4286})
+    out = _output_con_sdd(sdd_viabilidad="viable", reduccion=40)
+    a = calcular_analisis_competitivo_sdd(out, precio_total=100_000, moneda="USD", fx=fx, config=cfg)
+    # Tarea 1: prom 150, reduccion 40% × 1.0 = 40% → 150 × 0.6 = 90h
+    # Tarea 2: prom 75, reduccion 5% × 1.0 = 5% → 75 × 0.95 = 71.25h
+    # Total SDD = 161.25h vs. tradicional 225h
+    assert a.horas_tradicional_promedio == pytest.approx(225)
+    assert a.horas_sdd_promedio == pytest.approx(161.25)
+    assert a.factor_viabilidad == 1.0
+    assert a.reduccion_horas_pct == pytest.approx((225 - 161.25) / 225)
+
+
+def test_sdd_restringido_reduce_ahorro_al_90pct():
+    """Con sdd_viabilidad=restringido, el factor es 0.9 → ahorro reducido al 90%."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-08-13", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={"rate_klg_usd": 20.0, "partner_ratio_sobre_klg": 0.4286})
+    out = _output_con_sdd(sdd_viabilidad="restringido", reduccion=40)
+    a = calcular_analisis_competitivo_sdd(out, precio_total=100_000, moneda="USD", fx=fx, config=cfg)
+    # Tarea 1: prom 150, reduccion 40% × 0.9 = 36% → 150 × 0.64 = 96h
+    # Tarea 2: prom 75, reduccion 5% × 0.9 = 4.5% → 75 × 0.955 = 71.625h
+    assert a.factor_viabilidad == 0.9
+    assert a.horas_sdd_promedio == pytest.approx(167.625)
+
+
+def test_sdd_no_aplica_reduce_ahorro_al_40pct():
+    """Con sdd_viabilidad=no-aplica (bloqueantes duros), el factor es 0.4."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-08-13", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={"rate_klg_usd": 20.0, "partner_ratio_sobre_klg": 0.4286})
+    out = _output_con_sdd(sdd_viabilidad="no-aplica", reduccion=40)
+    a = calcular_analisis_competitivo_sdd(out, precio_total=100_000, moneda="USD", fx=fx, config=cfg)
+    # Tarea 1: prom 150, reduccion 40% × 0.4 = 16% → 150 × 0.84 = 126h
+    # Tarea 2: prom 75, reduccion 5% × 0.4 = 2% → 75 × 0.98 = 73.5h
+    assert a.factor_viabilidad == 0.4
+    assert a.horas_sdd_promedio == pytest.approx(199.5)
+
+
+def test_sdd_output_v4_sin_campos_sdd_no_reduce_nada():
+    """Back-compat: output v4 tiene sdd_reduccion_pct=0 en todas las tareas → horas_sdd = horas_tradicional."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-08-13", stale_days=0,
+    )
+    cfg = _cfg()
+    out = _output_dos_modulos()  # esta fixture no setea sdd_*
+    a = calcular_analisis_competitivo_sdd(out, precio_total=100_000, moneda="USD", fx=fx, config=cfg)
+    assert a.horas_sdd_promedio == a.horas_tradicional_promedio
+    assert a.reduccion_horas_absoluta == 0
+    assert a.reduccion_horas_pct == 0
+
+
+def test_sdd_margen_saludable_diagnostico():
+    """Cuando SDD abre margen ≥15%, el diagnostico dice 'saludable'."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-08-13", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={"rate_klg_usd": 20.0, "partner_ratio_sobre_klg": 0.4286})
+    # Precio 100k, reducciones muy fuertes para que quede margen alto.
+    out = _output_con_sdd(sdd_viabilidad="viable", reduccion=70)
+    a = calcular_analisis_competitivo_sdd(out, precio_total=100_000, moneda="USD", fx=fx, config=cfg)
+    if a.margen_competitivo_pct >= 0.15:
+        assert "saludable" in a.diagnostico.lower()
+
+
+def test_sdd_margen_negativo_reporta_sanity_warning():
+    """Si aun con SDD el margen queda negativo, sanity_warning se activa."""
+    fx = FxSnapshot(
+        ars_blue=None, ars_oficial=None, ars_mep=None,
+        uf_clp=None, usd_clp=None, fecha="2026-08-13", stale_days=0,
+    )
+    cfg = _cfg().model_copy(update={"rate_klg_usd": 20.0, "partner_ratio_sobre_klg": 0.4286})
+    # Precio muy bajo relativo a las horas → no cierra ni con SDD.
+    out = _output_con_sdd(sdd_viabilidad="viable", reduccion=10)  # solo 10% reduccion
+    a = calcular_analisis_competitivo_sdd(out, precio_total=1_000, moneda="USD", fx=fx, config=cfg)
+    assert a.margen_competitivo_pct < 0
+    assert a.sanity_warning is not None

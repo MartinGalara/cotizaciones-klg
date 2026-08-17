@@ -1,0 +1,419 @@
+{
+  "schema_version": 5,
+  "cliente": "corfo-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 489.6427,
+  "vigencia": {
+    "meses_desarrollo": 4,
+    "meses_garantia": 6,
+    "fecha_limite": null
+  },
+  "convenio_marco": "2239-19-LR23",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Corfo (Gerencia de Inversion y Financiamiento) requiere implementar 8 requerimientos funcionales (RF01-RF08) sobre una plataforma existente para evaluacion de intermediarios financieros, formalizacion y registro de gestiones, bajo Convenio Marco Chilecompra 2239-19-LR23. Stack impuesto: React 18 + Fluent UI 8 + .NET Core 8 Web API + SQL Server 2014+. Plazo total 70 dias habiles (50 desarrollo + 20 QA Corfo), 2 hitos de pago (60/40), equipo minimo 2 full-stack senior + JP, entrega de codigo fuente en TFS y garantia 6 meses.",
+  "sdd_viabilidad": "restringido",
+  "bloqueantes_sdd": [
+    "B3: Toda la documentacion (Diseno Tecnico/Funcional, Pauta de pruebas, Informe de pruebas, Pauta de traspaso) debe elaborarse sobre plantillas entregadas por Corfo al inicio del proyecto y en formato original (fuente: formulario_de_cotizacion-_mejoras_gestion_intermediario_ok-1786455975.md seccion 'Servicios/productos entregables esperados').",
+    "B3: Stack tecnologico impuesto (React 18 + Fluent UI 8 + .NET Core 8 + SQL Server 2014+, patron MVC, C#) y arquitectura de referencia Corfo obligatoria — SDD debe adaptarse a las convenciones Corfo, no a plantillas KLG (fuente: formulario_de_cotizacion-_mejoras_gestion_intermediario_ok-1786455975.md seccion 'Requerimientos Tecnicos Minimos')."
+  ],
+  "sdd_notas": "Escenario SDD aplicable con restricciones suaves (B3). No hay bloqueantes duros: el pliego no prohibe IA generativa externa ni exige auditoria externa de codigo. La reduccion se conserva al ~90-95% pero se atempera por la mezcla greenfield (RF01, RF02, RF04, RF05, RF06, RF08) e integracion con codigo legacy sin docs (RF03 workflow existente, RF07 modulo Postulaciones). Reduccion global esperada 25-30%, ubicandose en el rango 'Rediseno + migracion de dominio conocido' segun tabla SDD. Los mayores ahorros vienen de documentacion tecnica sobre plantillas Corfo (los SDDs son el borrador y se re-formatean al Anexo), scaffolding de CRUDs Fluent + .NET Core, tests unitarios de RN, y frontend rutinario Fluent 8. Reducciones minimas en QA Corfo, integracion SII, workflow legacy y coordinacion presencial Moneda 921.",
+  "modulos": [
+    {
+      "nombre": "Setup, arquitectura de referencia Corfo y alineamiento",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Onboarding equipo, acceso VPN, revision codigo existente, configuracion equipos segun politicas Corfo",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Setup manual con dependencias operativas del cliente",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": "Onboarding y configuracion de laptops Corfo son 100% humano; SDD no acelera dependencias operativas del cliente."
+        },
+        {
+          "desc": "Analisis funcional detallado, refinamiento de RFs con lider funcional Corfo, carta Gantt semanal",
+          "perfil": "pm",
+          "horas_bajo": 16,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "IA acelera redaccion de historias y actas",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Analisis funcional: SDD estructura la spec pero requiere validacion humana con lider Corfo (tabla SDD: 10-20%)."
+        }
+      ]
+    },
+    {
+      "nombre": "RF01 - Busqueda de intermediarios",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Endpoint de busqueda con filtros compuestos (RUT, fechas, etapa, instrumento, programa, ejecutivo, estado) + paginado + export Excel",
+          "perfil": "backend-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patron CRUD/filtros conocido, boilerplate agilizable",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Backend rutinario CRUD/filtros: scaffolding + validaciones + serializacion generados desde spec (tabla SDD: 50-60%), atemperado por B3 x0.9."
+        },
+        {
+          "desc": "UI React + Fluent 8: filtros, grilla estandar Corfo (buscador, paginado, export), acciones por fila",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 36,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Componentes Fluent estandar, scaffolding con IA",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Frontend rutinario Fluent: componentes generados desde tipos TS auto-generados de OpenAPI (tabla SDD: 50-60%), atemperado por convenciones Corfo."
+        }
+      ]
+    },
+    {
+      "nombre": "RF02 - Crear intermediario (formulario, bitacora, historial)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend: creacion IFI, validacion RUT (formato + no duplicado), integracion consulta SII para razon social, gestion contactos multiples",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Integracion SII documentacion pobre, requiere trabajo manual",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Integracion SII sin docs claras (tabla SDD: 10-15%). Trial-and-error contra el sistema real."
+        },
+        {
+          "desc": "Backend: modelo y persistencia de bitacora + historial de cambios (audit trail con motivo, valor anterior/nuevo)",
+          "perfil": "backend-sr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Patron audit trail conocido",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Backend rutinario con patron audit trail conocido: RN-XX del domain model se traducen a tests + persistencia (tabla SDD: 50-60%), atemperado por B3."
+        },
+        {
+          "desc": "Frontend: formulario nuevo IFI, edicion, modal contactos, vistas bitacora e historial",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 28,
+          "horas_alto": 44,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Formularios con validaciones, boilerplate agilizable",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Frontend formularios Fluent con validaciones desde OpenAPI contract (tabla SDD: 50-60%), atemperado por B3."
+        }
+      ]
+    },
+    {
+      "nombre": "RF03 - Completar registro intermediario (portal externo + workflow)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend: formulario complementario con guardado parcial, integracion con motor de workflow existente (etapas, roles, acciones)",
+          "perfil": "backend-sr",
+          "horas_bajo": 28,
+          "horas_alto": 44,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Integracion con workflow legacy requiere descubrimiento",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Integracion con workflow legacy sin docs (tabla SDD: 10-15%). Descubrimiento humano de tablas y logica del motor."
+        },
+        {
+          "desc": "Backend: carga de documentos (multi-formato configurable), storage, visualizacion y reemplazo",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 28,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Patron upload conocido",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Backend rutinario upload/storage: patron conocido, scaffolding acelerable (tabla SDD: 50-60%), atemperado por B3."
+        },
+        {
+          "desc": "Frontend: formulario multi-seccion + pestana antecedentes + carga/reemplazo docs + guardado parcial",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 28,
+          "horas_alto": 44,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Formularios largos, IA agiliza componentes",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Frontend formularios largos con guardado parcial: componentes Fluent generados (tabla SDD: 50-60%), atemperado por especificidad UX y B3."
+        }
+      ]
+    },
+    {
+      "nombre": "RF04 - Ficha de intermediario (multi-pestana consolidada)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend: endpoints consolidados por pestana (info general, contactos, docs internos/externos, reuniones, usuarios, programas/cupos)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "CRUDs conocidos con reglas por perfil",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Backend CRUDs consolidados con RBAC declarativo desde SDD API contracts (tabla SDD: 50-60%), atemperado por B3."
+        },
+        {
+          "desc": "Frontend: ficha con 6 pestanas, control de visibilidad por rol (interno/externo), export Excel de contactos y usuarios",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 52,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Estructura repetitiva, IA acelera scaffolding",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Frontend estructura repetitiva de 6 pestanas: alto retorno de scaffolding desde OpenAPI (tabla SDD: 50-60%), atemperado por B3."
+        },
+        {
+          "desc": "Backend: cupos vigentes + historico por trimestre (obtencion desde cierres), pop-up historico",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 28,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Logica de negocio de cupos requiere clarificacion",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Backend con logica de negocio compleja (cupos por trimestre): SDD acelera lo circundante, no la logica (tabla SDD: 25-40%)."
+        }
+      ]
+    },
+    {
+      "nombre": "RF05 - Registro de gestiones (reuniones)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend: CRUD reuniones + participantes + adjuntos + export Excel",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 28,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "CRUD estandar",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "CRUD estandar puro: maximo aprovechamiento de scaffolding + validaciones + serializacion (tabla SDD: 50-60%), atemperado por B3."
+        },
+        {
+          "desc": "Frontend: pestana reuniones + modal alta con participantes dinamicos + edicion + acceso desde menu Gestion",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Componentes tabulares y modales agilizables",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Frontend tabular + modal con participantes: componentes Fluent generados desde tipos (tabla SDD: 50-60%), atemperado por B3."
+        }
+      ]
+    },
+    {
+      "nombre": "RF06 - Hoja de vida (export Excel + PDF)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend: consolidacion de datos + generacion Excel y PDF con template Corfo",
+          "perfil": "backend-sr",
+          "horas_bajo": 20,
+          "horas_alto": 36,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Templating PDF requiere ajuste fino",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Consolidacion de datos (querying) se acelera con SDD; template PDF con formato Corfo requiere ajuste fino humano (tabla SDD: mezcla 25-40% y B3)."
+        }
+      ]
+    },
+    {
+      "nombre": "RF07 - Configuracion prepostulacion (modificacion modulo Postulaciones existente)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend: extender modulo Postulaciones (nuevo tipo, tabla config formularios/documentos por flujo, etapas post-aprobacion configurables por BBDD)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Modificar codigo legacy con reglas de workflow, poco agilizable",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Mantencion evolutiva sobre codigo legacy sin docs (tabla SDD: 10-20% integracion con legacy). El SDD no puede reemplazar la lectura del codigo existente."
+        },
+        {
+          "desc": "Frontend: cambios en interfaz de Postulaciones (filtro, columna, export), nueva solicitud pop-up, activacion formularios/documentos, pestana solicitud info",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Ajustes sobre UI existente, cuidado con regresiones",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Ajustes sobre UI legacy existente: respetar patrones y evitar regresiones, poco retorno de scaffolding puro (tabla SDD: mantencion evolutiva 20-30%)."
+        }
+      ]
+    },
+    {
+      "nombre": "RF08 - Seguimiento (periodicidad de cargas)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend: modelo periodicidad + calculo estado (pendiente/al dia) por tipo doc, IFI y periodo",
+          "perfil": "backend-sr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Logica de calendarizacion requiere trabajo custom",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Logica de calendarizacion custom: RN-XX del SDD guian tests pero la logica de negocio queda humana (tabla SDD: 25-40%)."
+        },
+        {
+          "desc": "Frontend: pestana Seguimiento, buscador, tabla con acciones subir/descargar",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 28,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Grilla estandar agilizable",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Grilla estandar Fluent con acciones: componentes generados desde tipos (tabla SDD: 50-60%), atemperado por B3."
+        }
+      ]
+    },
+    {
+      "nombre": "QA, pauta de pruebas y certificacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Pauta de pruebas para certificacion QA Corfo (documento formal)",
+          "perfil": "qa",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Redaccion de casos con IA a partir de RFs",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Casos de prueba salen de contratos API + RN-XX del SDD domain model uno a uno (tabla SDD tests integracion 40-60%, doc tecnica 60-80%). Se re-formatea a plantilla Corfo."
+        },
+        {
+          "desc": "Ejecucion pruebas funcionales por RF + informe de pruebas del proveedor",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Ejecucion manual, poco agilizable",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Ejecucion manual e informe: poco agilizable, IA solo ayuda a redactar el informe (tabla SDD: 10-15%)."
+        },
+        {
+          "desc": "Iteraciones QA Corfo (correcciones post-observaciones en ventana 20 dh)",
+          "perfil": "qa",
+          "horas_bajo": 24,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Depende de hallazgos de QA cliente",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": "QA formal del cliente: depende de Corfo, no de KLG (tabla SDD: 5-15%)."
+        }
+      ]
+    },
+    {
+      "nombre": "Documentacion, traspaso tecnico y capacitacion (transferencia a Corfo)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Documentacion de diseno tecnico y funcional segun plantillas Corfo (incluye +10-15% por transferencia formal codigo fuente)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 28,
+          "horas_alto": 44,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Redaccion tecnica altamente agilizable con IA",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Los SDDs SON la documentacion tecnica y funcional; solo se re-formatean a plantillas Corfo (tabla SDD doc tecnica: 60-80%), atemperado por B3 (re-formateo obligatorio)."
+        },
+        {
+          "desc": "Pauta de traspaso entre ambientes + apoyo pasaje a produccion",
+          "perfil": "devops",
+          "horas_bajo": 16,
+          "horas_alto": 28,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Runbooks agilizables con IA",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Runbooks acelerables desde spec infra; puesta en produccion requiere coordinacion humana con Corfo (tabla SDD: 10-25% handover)."
+        },
+        {
+          "desc": "Traspaso tecnico + sesion de presentacion al area + entrega codigo en TFS",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Sesion presencial/remota con handover",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Sesion humana de handover; solo el material de soporte se acelera (tabla SDD: 10-25%)."
+        }
+      ]
+    },
+    {
+      "nombre": "Gestion de proyecto (PM + reuniones semanales)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Jefe de proyecto: coordinacion equipo, reuniones semanales con Corfo, seguimiento Gantt (desviacion max 5%), gestion de hitos 60/40",
+          "perfil": "pm",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Redaccion de actas y reportes de avance con IA",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": "Gestion de proyecto: 100% humano; IA solo asiste en minutas e informes (tabla SDD: 0-10%)."
+        }
+      ]
+    },
+    {
+      "nombre": "Garantia 6 meses (soporte correctivo post go-live)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Reserva de horas para correccion de defectos durante garantia (6 meses desde termino del servicio)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Debugging asistido por IA",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Debugging con SDD como fuente de verdad acelera diagnostico; ejecucion correctiva humana (tabla SDD mantencion evolutiva 20-30%)."
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "El equipo minimo obligatorio es 2 desarrolladores Full Stack (React 18 + Fluent UI 8 + .NET Core 8 + SQL Server) con dedicacion completa + 1 Jefe de Proyecto.",
+    "Corfo entrega al inicio: plantillas de documentacion, arquitectura de referencia, acceso al codigo actual y credenciales VPN.",
+    "Existe motor de workflow ya operativo en el sistema (usado en RF03 y RF07); se reutilizan sus tablas y logica.",
+    "El modulo 'Postulaciones' esta operativo y sera modificado en RF07 sin refactor estructural.",
+    "Servicio de consulta SII para razon social por RUT esta disponible con documentacion.",
+    "Entrega de todos los componentes de software actualizados en TFS + documentacion tecnica/funcional + pauta y traspaso a Corfo.",
+    "Garantia de 6 meses desde el termino del servicio para correccion de defectos.",
+    "Reuniones semanales presenciales u online en Moneda 921, Santiago; gastos de traslado por cuenta del proveedor."
+  ],
+  "riesgos": [
+    "Plazo agresivo: 50 dias habiles de implementacion + 20 dh de pruebas Corfo. Desviacion maxima permitida 5% respecto a Gantt.",
+    "Codigo existente puede tener deuda tecnica o falta de documentacion que impacte tiempos de descubrimiento en RF03 y RF07.",
+    "Iteraciones de QA Corfo pueden requerir esfuerzo adicional no acotado si las observaciones son extensas.",
+    "Integracion con SII (razon social por RUT) depende de disponibilidad del servicio y de su documentacion."
+  ],
+  "supuestos_internos": [
+    "Presupuesto pliego: UF 489,6427 (~CLP 20.000.000). Convenio Marco 2239-19-LR23 aplica descuento por tramo UTM sobre el precio base; a este monto le corresponde tramo 1 (< 500 UTM), lo que reduce el ingreso neto real.",
+    "Rate KLG al partner USD 20/h; costo interno USD 13/h. Margen ajustado; conviene comprometer horas_bajo por modulo y usar horas_alto como buffer interno.",
+    "Modelo llave en mano; KLG dirige tecnicamente aunque el partner sea la cara visible ante Corfo.",
+    "Distribucion mental: ~60% del esfuerzo se consume antes del hito 1 (RF01, RF02, RF03, RF07 + docs) para calzar con la mecanica de pago 60/40.",
+    "Garantia de 6 meses: reservamos horas conservadoras; historicamente el consumo real es 30-50% de la reserva.",
+    "SDD viable con restricciones suaves (B3 plantillas Corfo). Se estima reduccion global 25-30% en el escenario SDD, no llegando al techo de 35-45% por la componente de integracion legacy (RF03/RF07) y la exigencia de re-formateo de docs a plantillas Corfo."
+  ],
+  "riesgos_internos": [
+    "Descuento del Convenio Marco puede erosionar significativamente el margen — verificar el descuento adjudicado antes de firmar.",
+    "Si el descuento supera 25-30%, el margen KLG cae por debajo del 25% minimo de viabilidad y el proyecto se vuelve sub-costo para el partner.",
+    "Modificar codigo legacy en RF07 sin acceso previo al repositorio es riesgo alto de subestimacion; el rango alto puede ser el real.",
+    "Hito 1 concentra 4 RFs (RF01, RF02, RF03, RF07) + toda la documentacion en 35 dias habiles; presion de caja si se atrasa.",
+    "Exigencia de continuidad de personal y aprobacion de cambios por Corfo limita flexibilidad de reasignacion interna.",
+    "Escenario SDD: la re-adaptacion del SDD a las plantillas Corfo puede consumir mas de lo previsto si las plantillas son extensas o rigidas — sensibilizar la reduccion de doc tecnica antes de comprometer precio SDD."
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "El alcance funcional (8 RFs + modificacion de modulo existente + documentacion formal + capacitacion + garantia 6 meses) es coherente con el rango estimado, pero el presupuesto de UF ~490 sobre un Convenio Marco con descuento por tramo deja poco margen. El plazo de 50 dh de implementacion es agresivo dado el equipo minimo de 2 devs. Viable si el descuento del convenio marco es moderado (<15-20%) y el modulo Postulaciones a modificar (RF07) esta razonablemente documentado.",
+    "sugerencias": "Solicitar al partner el porcentaje de descuento adjudicado antes de comprometer precio. Negociar acceso temprano al repo y a la doc del modulo Postulaciones. Priorizar entrega hito 1 con equipo full y ajustar buffer con horas_alto internamente para iteraciones QA."
+  }
+}

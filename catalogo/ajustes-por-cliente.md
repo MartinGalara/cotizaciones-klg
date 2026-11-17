@@ -40,3 +40,33 @@ _Por definir a medida que se acumulen estimaciones._
 - Alcances tipicos: sistemas de gestion educativa, cargas horarias, dotacion docente, programa PIE, control de gestion.
 - Integraciones frecuentes: SIGE (MINEDUC), FUDEI, Microsoft 365, Clave Unica, FirmaGob.
 - Requerimientos habituales: transferencia de codigo fuente + IP al SLEP al finalizar.
+
+---
+
+# Restricciones estructurales KLG (aplican a TODO cliente)
+
+## Presencialidad — descarte automatico
+
+KLG opera **100% remoto desde Argentina**. Cualquier licitacion cuyo pliego:
+
+- **Exija** reuniones presenciales en las dependencias del cliente, o
+- **Autorice al cliente** a solicitar reuniones presenciales como derecho unilateral (aunque no sea todo el tiempo), o
+- Exija instalacion / traslado de equipos fisicos en las oficinas del cliente,
+
+se marca automaticamente como **`viabilidad.veredicto: no-viable`** y se agrega en `riesgos_internos` la razon: "requerimiento de presencialidad no compatible con KLG (equipo remoto en Argentina)".
+
+**Frases tipicas a buscar en el pliego:**
+- "reuniones presenciales"
+- "asistencia en las dependencias del cliente / de la Corporacion / del Ministerio"
+- "podran solicitar jornadas de trabajo en las oficinas" ← incluso si es opcional del cliente
+- "instalacion en las oficinas"
+- "traslado de equipos a las dependencias"
+- "reuniones semanales presenciales"
+
+**Excepcion aceptable:** reuniones virtuales via Microsoft Teams, Google Meet, Zoom, Webex o equivalentes son compatibles y NO gatillan el descarte.
+
+**Consecuencia sobre el output del subagent:**
+- Setear `viabilidad.veredicto: "no-viable"`.
+- Agregar entrada a `riesgos_internos` con el texto exacto: "requerimiento de presencialidad no compatible con KLG (equipo remoto en Argentina) — referencia: [seccion del pliego]".
+- En `viabilidad.razones` mencionar explicitamente el bloqueo de presencialidad como razon principal.
+- NO ocultar esto al partner en `supuestos` visibles — el partner puede o no compartir esta restriccion, asi que se maneja como riesgo interno.

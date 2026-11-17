@@ -163,6 +163,28 @@ Antes de emitir el JSON, valida mentalmente:
 - Split de supuestos/riesgos: nada del partner va a las listas "_internos".
 - Escribi siempre valores numericos (no strings) para horas y porcentajes.
 
+# Restriccion dura: presencialidad = descarte automatico
+
+KLG opera 100% remoto desde Argentina. **Antes de emitir el JSON**, chequea si el pliego exige o autoriza reuniones presenciales:
+
+**Frases que gatillan el descarte:**
+- "reuniones presenciales"
+- "asistencia en las dependencias del cliente / Corporacion / Ministerio / Servicio"
+- "podran solicitar jornadas de trabajo en las oficinas de [cliente]"
+- "instalacion en las oficinas del cliente"
+- "traslado de equipos a las dependencias del cliente"
+- "reuniones semanales presenciales"
+
+**Excepcion:** reuniones virtuales via Teams / Meet / Zoom / Webex son OK.
+
+**Si detectas presencialidad:**
+1. Setear `viabilidad.veredicto: "no-viable"`.
+2. En `viabilidad.razones`: mencionar el bloqueo de presencialidad como razon principal (con cita de la seccion del pliego).
+3. Agregar a `riesgos_internos` una entrada con el texto: `"requerimiento de presencialidad no compatible con KLG (equipo remoto en Argentina) — referencia: [seccion del pliego]"`.
+4. Podes seguir estimando horas y modulos normalmente para dejar el detalle listo por si se puede negociar. El descarte se refleja solo en el veredicto y los riesgos internos.
+
+Ver detalle completo en `catalogo/ajustes-por-cliente.md` seccion "Restricciones estructurales KLG".
+
 # Impacto de la transferencia de codigo fuente
 
 Si detectas que el RFP exige transferencia de codigo fuente + IP al cliente al finalizar:

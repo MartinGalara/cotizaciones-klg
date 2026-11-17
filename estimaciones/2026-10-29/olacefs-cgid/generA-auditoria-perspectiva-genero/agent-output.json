@@ -1,0 +1,409 @@
+{
+  "schema_version": 5,
+  "cliente": "olacefs-cgid",
+  "moneda_original": "USD",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 12000,
+  "vigencia": {
+    "meses_desarrollo": 2,
+    "meses_garantia": 3,
+    "fecha_limite": null
+  },
+  "convenio_marco": null,
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Sistema web Gener.A para OLACEFS/CGID: motor de calculo de los indices IMPGAI (AR + Regional) e IMPGPP con versionado metodologico, gestion de usuarios con autorregistro aprobado por mail institucional, reportes PDF/Excel con bitacora exportable, repositorio de guias y panel publico de resultados, prueba piloto como producto formal con pruebas de seguridad/accesibilidad/carga/respaldo. Scope ajustado respecto de propuesta KLG V1 abril 2025 (se eliminan demo, landing personalizada, flujo con emails y graficos avanzados; se suman versionado metodologico, bitacora Excel y piloto formal). Techo duro USD 12.000 bajo modelo pipeline-partner (CUNIX): entra ajustado solo con palanca SDD.",
+  "modulos": [
+    {
+      "nombre": "M0 - Discovery, arquitectura y setup de ambientes",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Kickoff, revision metodologica IMPGAI/IMPGPP con contraparte tecnica y plan de trabajo",
+          "perfil": "pm",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Minutas y plan agilizable con IA, revision humana",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Diseno de arquitectura (Next.js + Node/Nest + PostgreSQL), modelo de datos y matriz de permisos",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 14,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Diagramas y ADR agilizables",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Arquitectura derivada de SDDs de dominio reutilizables"
+        },
+        {
+          "desc": "Setup de repos, CI/CD, ambientes preprod y prod separados",
+          "perfil": "devops",
+          "horas_bajo": 12,
+          "horas_alto": 18,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "IaC y pipelines con templates y IA",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Scaffolding y pipelines generados desde specs"
+        }
+      ]
+    },
+    {
+      "nombre": "M1 - Gestion de usuarios, perfiles y autorregistro",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Modelo de datos de usuarios, roles y matriz de permisos (CGID / Responsable EFS / Auditor EF)",
+          "perfil": "backend-sr",
+          "horas_bajo": 8,
+          "horas_alto": 12,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Modelado estandar",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Modelo generado desde domain spec"
+        },
+        {
+          "desc": "Login mail+pass, recuperacion de contrasena, hardening (hashing, rate limit, sesion)",
+          "perfil": "backend-sr",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Flujo auth estandar",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Auth boilerplate desde SDD"
+        },
+        {
+          "desc": "Autorregistro de agentes EF con mail institucional + flujo de aprobacion/rechazo por admin CGID",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 14,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Workflow estandar",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Workflow derivado de spec de estados"
+        },
+        {
+          "desc": "ABM de cuentas, activar/desactivar, maximo 2 usuarios por proyecto",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "CRUD con regla simple",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "CRUD generado desde entidad"
+        },
+        {
+          "desc": "Historial de cambios y segregacion estricta de datos por EF (row-level)",
+          "perfil": "backend-sr",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Logica de seguridad requiere revision humana",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Patrones de aislamiento derivados del SDD"
+        }
+      ]
+    },
+    {
+      "nombre": "M2 - Motor de calculo IMPGAI AR / Regional / IMPGPP",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Modelo parametrico de versiones metodologicas (codigo, denominacion, vigencia, estado, fecha)",
+          "perfil": "backend-sr",
+          "horas_bajo": 12,
+          "horas_alto": 18,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Modelo nuevo, requiere analisis",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Modelado desde SDD metodologico"
+        },
+        {
+          "desc": "Formulario dinamico Dimension / Subdimension / Indicador con observaciones (150 chars) y justificacion",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 36,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Formulario dinamico con rules",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Formulario generado desde spec de indicadores"
+        },
+        {
+          "desc": "Motor de calculo: formulas, ponderaciones, reglas de aplicabilidad, categorias, parciales y totales",
+          "perfil": "backend-sr",
+          "horas_bajo": 28,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Logica central con reglas metodologicas, cuidado humano",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Formulas derivadas de reglas SDD, pero validacion metodologica manual"
+        },
+        {
+          "desc": "Versionado metodologico: congelar resultados historicos inalterables por version con la que se calculo",
+          "perfil": "backend-sr",
+          "horas_bajo": 14,
+          "horas_alto": 22,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Logica nueva compleja (snapshot inmutable)",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Patron snapshot derivado del SDD"
+        },
+        {
+          "desc": "Simulacion / vista preliminar diferenciada del reporte final aprobado",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 10,
+          "horas_alto": 16,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "UI de preview estandar",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Vista derivada del template SDD"
+        },
+        {
+          "desc": "Carga de informe PDF aprobado por EF -> estado final e inmutable del proyecto",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 8,
+          "horas_alto": 12,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Upload y transicion de estado estandar",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "State machine generada desde SDD"
+        },
+        {
+          "desc": "Casos de prueba y resultados de referencia aprobados por contraparte tecnica",
+          "perfil": "qa",
+          "horas_bajo": 14,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Validacion humana del motor",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Tests derivados de reglas metodologicas del SDD"
+        }
+      ]
+    },
+    {
+      "nombre": "M3 - Reportes PDF/Excel y bitacora de actividad",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Templates PDF (identidad Gener.A) con metadata obligatoria (fecha, usuario, ID auditoria, versiones)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Templating PDF estandar",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Reporte generado desde SDD de salida"
+        },
+        {
+          "desc": "Export Excel con desglose por eje/nivel/dimension/subdimension/indicador y observaciones",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 18,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Export Excel con libreria estandar",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Mapeo generado desde SDD de reporte"
+        },
+        {
+          "desc": "Registro de actividad: log por usuario/fecha/objeto/accion con filtros + export Excel",
+          "perfil": "backend-sr",
+          "horas_bajo": 14,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Auditoria con storage dedicado",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Esquema de audit log derivado del SDD"
+        },
+        {
+          "desc": "Comparacion de reportes entre EF, periodos, politicas y organismos (post-validacion)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 10,
+          "horas_alto": 16,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "UI de comparacion estandar",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Vista derivada del SDD de analitica"
+        }
+      ]
+    },
+    {
+      "nombre": "M4 - Guias, contenidos institucionales y panel publico de resultados",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "CMS para guias metodologicas (titulo, descripcion, version, fecha, archivo)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "CRUD + upload",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "CRUD CMS generado desde entidad"
+        },
+        {
+          "desc": "Acerca de Gener.A, FAQ y Novedades administrables",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "CMS clasico",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "CRUD CMS generado"
+        },
+        {
+          "desc": "Panel publico de resultados: estadisticas agregadas, filtros y descarga de reportes validados",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 14,
+          "horas_alto": 22,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Vista publica agregada",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Vista derivada del SDD de analitica publica"
+        },
+        {
+          "desc": "Circuito de validacion para exclusion de borradores/observaciones internas en publicacion",
+          "perfil": "backend-ssr",
+          "horas_bajo": 6,
+          "horas_alto": 10,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Regla simple",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Regla de visibilidad derivada del SDD"
+        }
+      ]
+    },
+    {
+      "nombre": "M5 - Prueba piloto formal (producto 5)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Preparacion de piloto en preprod con datos de prueba y matriz de casos",
+          "perfil": "qa",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Diseno de casos",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Casos derivados parcialmente del SDD"
+        },
+        {
+          "desc": "Pruebas de seguridad (OWASP top 10 basico, controles de acceso, inyeccion)",
+          "perfil": "qa",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Testing manual",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Pruebas de accesibilidad (WCAG 2.1 AA basico) y compatibilidad cross-browser",
+          "perfil": "qa",
+          "horas_bajo": 8,
+          "horas_alto": 12,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Testing manual",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Pruebas de carga/rendimiento basicas y validacion de respaldo + restauracion",
+          "perfil": "devops",
+          "horas_bajo": 10,
+          "horas_alto": 14,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Scripts de load testing",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Ajustes derivados del piloto y pase a produccion",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Correcciones puntuales",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Patrones de fix derivados del SDD cuando aplican"
+        }
+      ]
+    },
+    {
+      "nombre": "M6 - Documentacion, transferencia de codigo y handover",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Documentacion tecnica (arquitectura, API, BBDD) y de operaciones (deploy, backup, restore)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 14,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Docs agilizables con IA",
+          "sdd_reduccion_pct": 65,
+          "sdd_notas": "Docs tecnicas salen de los SDDs re-formateados"
+        },
+        {
+          "desc": "Guia de usuario (CGID + Responsable EF) y FAQ interna",
+          "perfil": "ux",
+          "horas_bajo": 8,
+          "horas_alto": 12,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Documentacion funcional",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Guias derivadas de los SDDs funcionales"
+        },
+        {
+          "desc": "Handover formal + sesion de transferencia de codigo fuente a OLACEFS (IP cedida)",
+          "perfil": "pm",
+          "horas_bajo": 6,
+          "horas_alto": 10,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Sesion humana",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "KLG reutiliza modelado, prototipos y aprendizajes de las dos propuestas CUNIX previas (abril 2025, V1 completa y V2 minima) para acortar el discovery y el modelo de datos",
+    "El cliente provee las guias metodologicas IMPGAI AR, IMPGAI Regional e IMPGPP con formulas, ponderaciones y categorias cerradas antes de iniciar el desarrollo del Producto 2",
+    "La identidad visual Gener.A y los activos graficos del logo son provistos por la contraparte tecnica",
+    "Metodologia agil con sprints virtuales de 15 dias; sin presencialidad en dependencias del cliente",
+    "El codigo fuente, documentacion y derechos patrimoniales se ceden integramente a OLACEFS al cierre (sin pago adicional, segun TDR seccion XIII)",
+    "Stack basado 100% en software libre (Next.js / Node/Nest / PostgreSQL) sin licencias restrictivas",
+    "El soporte evolutivo/preventivo/adaptativo por 12 meses se cotiza como linea separada y no esta incluido en este alcance",
+    "Hosting / infraestructura cloud a cargo de OLACEFS o cotizado aparte"
+  ],
+  "riesgos": [
+    "El motor de calculo depende de que las formulas IMPGAI/IMPGPP esten cerradas y aprobadas por escrito antes de desarrollar; cambios metodologicos pueden impactar cronograma",
+    "Plazo de 60 dias corridos es apretado para 5 productos secuenciales con validacion de contraparte tecnica entre cada uno",
+    "El Producto 5 reemplaza el UAT libre del cliente por una prueba piloto formal con pruebas de seguridad, accesibilidad, carga y respaldo; cualquier falla gatilla reciclos",
+    "Dependencia del circuito de aprobacion con mail institucional genera-a-res@ang.gov.ar (configuracion de DNS/SPF a coordinar)"
+  ],
+  "supuestos_internos": [
+    "Modelo pipeline-partner con CUNIX: CUNIX factura al cliente final (USD 12.000) y KLG recibe aprox. USD 5.143 (ratio 0.4286)",
+    "Precio efectivo por hora KLG queda bajo en escenario tradicional (~USD 15/h sobre ~340h); el proyecto solo es rentable aplicando SDD agresivo (reduccion ~40% -> ~USD 25/h)",
+    "El reuso de los artefactos CUNIX V1/V2 abril 2025 (modelado conceptual, prototipos de formularios IMPGAI) baja el discovery y acelera M1-M3 en ~15-20%; eso ya esta reflejado en los rangos",
+    "KLG asume carga mental extra del versionado metodologico y la bitacora de auditoria sin reflejarlos como riesgo visible al partner"
+  ],
+  "riesgos_internos": [
+    "Versionado metodologico con snapshots inmutables por proyecto es feature nueva y compleja (no estaba en V1/V2); subestimar aqui compromete el margen",
+    "Bitacora de actividad exportable a Excel implica diseno de audit log de alta cardinalidad + storage + consultas con filtros; subestimar impacto en M3",
+    "Prueba piloto como producto entregable formal (reemplaza UAT libre) con pruebas de carga/seguridad/accesibilidad/backup implica trabajo real de QA/DevOps que historicamente no se cobraba",
+    "Techo USD 12.000 es duro, no negociable; cualquier desvio come margen KLG primero (CUNIX factura fijo al cliente)",
+    "Plazo 60 dias con cuota 80/20 pone presion de caja sobre KLG: 80% del cobro queda contra Productos 1-4 y 20% atado al piloto formal",
+    "Confidencialidad indefinida (TDR XII) y responsabilidad solidaria sobre asesores/subcontratistas: KLG hereda la obligacion via CUNIX",
+    "Legislacion Chile aplicable - cualquier disputa se dirime fuera de Argentina"
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "El scope es tecnicamente abarcable (reuso de artefactos CUNIX V1/V2 abril 2025 y stack software libre estandar). El techo USD 12.000 bajo modelo pipeline-partner (ratio 0.4286) deja a KLG con ~USD 5.143 para un rango tradicional de ~270-410 horas, lo que da un precio efectivo por hora muy bajo (~USD 15/h). Solo con palanca SDD (sdd_viabilidad viable para la mayor parte del scope) se logra bajar a ~160-250h y mover el precio por hora a niveles defendibles (~USD 25/h). Plazo de 60 dias es apretado pero factible con sprints de 15 dias alineados a los 5 productos del TDR.",
+    "sugerencias": "Avanzar solo si se compromete ejecucion SDD agresiva en M1-M4 (CRUDs, motor parametrico, reportes, CMS). Negociar con CUNIX desacoplar el Producto 5 (piloto formal) como linea de QA aparte, o incluirlo con reduccion acotada. Cerrar formalmente formulas IMPGAI/IMPGPP antes de iniciar M2."
+  },
+  "sdd_viabilidad": "viable",
+  "bloqueantes_sdd": [],
+  "sdd_notas": "No se detectan bloqueantes duros ni suaves de SDD: el TDR no prohibe IA generativa, no exige auditoria externa de codigo, no fija plantillas institucionales de documentacion ni metodologia especifica mas alla de agil con sprints de 15 dias (compatible con SDD). La confidencialidad del TDR XII aplica a informacion institucional/datos, no bloquea specs tecnicas. Palancas SDD mas fuertes aqui: motor parametrico IMPGAI/IMPGPP desde SDD metodologico, CRUDs de usuarios/CMS, templates de reportes PDF/Excel y audit log derivado de spec. Prueba piloto (M5) tiene baja reduccion SDD por testing manual intrinseco (seguridad, accesibilidad, carga). Ahorro global estimado ~35-45% sobre el escenario tradicional, lo que vuelve el techo USD 12.000 defendible para KLG."
+}

@@ -1,0 +1,502 @@
+{
+  "schema_version": 5,
+  "cliente": "anid-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 1264,
+  "vigencia": {
+    "meses_desarrollo": 6,
+    "meses_garantia": 3,
+    "fecha_limite": null
+  },
+  "convenio_marco": "500-1000-UTM-desarrollo-software",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Modernizacion del Sistema de Informes Academicos en Linea (SIAL) de ANID para seguimiento tecnico de becarios: levantamiento AS IS/TO BE, rediseno, desarrollo Angular 16+ / PHP 8 Symfony, integracion con autenticacion ANID y sistemas institucionales, migracion desde Informix hacia Postgres, pruebas, puesta en produccion y transferencia. Plazo 6 meses, pago por hitos (30/25/25/20%). Factoria mixta con equipo interno ANID. El TDR autoriza expresamente a ANID a solicitar trabajo en sus dependencias, lo que choca con la operacion 100% remota de KLG.",
+  "modulos": [
+    {
+      "nombre": "Analisis y levantamiento (AS IS / TO BE)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Levantamiento de necesidades con becarios, revisores DTP y stakeholders ANID",
+          "perfil": "ux",
+          "horas_bajo": 60,
+          "horas_alto": 90,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Entrevistas y validacion humana; IA solo asiste con sintesis de notas",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "SDD estructura mejor el prd pero entrevistas siguen siendo humanas."
+        },
+        {
+          "desc": "Modelamiento procesos AS IS (presentacion, revision, observacion, subsanacion, seguimiento informes)",
+          "perfil": "ux",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Diagramacion BPMN acelerable",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Modelamiento procesos TO BE + journey map becario y revisor",
+          "perfil": "ux",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Templates y variantes agilizables",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Backlog, historias de usuario y criterios de aceptacion (validados por ANID)",
+          "perfil": "pm",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Generacion de HU a partir del PRD + refinamiento con IA",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "HUs derivadas del PRD y domain model del SDD."
+        }
+      ]
+    },
+    {
+      "nombre": "Diseno tecnico (arquitectura C4, modelo de datos, integraciones)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Arquitectura C4 (contexto, contenedores, componentes) alineada al stack ANID",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Templates C4 + draw.io scripting agilizable",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Templates de decisiones arquitectonicas reutilizables (sdd_01)."
+        },
+        {
+          "desc": "Diseno modelo conceptual + fisico (migracion Informix a Postgres, mapeo de entidades)",
+          "perfil": "backend-sr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Analisis legacy humano; scripting de migracion asistido con IA",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Entidades salen del domain model SDD; migraciones generadas."
+        },
+        {
+          "desc": "Diseno de API REST (contratos OpenAPI, errores, autenticacion)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "OpenAPI scaffolding automatizable",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Contrato API en sdd_03 vinculante; tipos TS auto-generados."
+        },
+        {
+          "desc": "Especificacion de integraciones con sistemas institucionales ANID + autenticacion/perfiles",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Documentacion de integraciones depende del acceso real a sistemas ANID",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Diseno UI/UX (wireframes + prototipo navegable de pantallas clave)",
+          "perfil": "ux",
+          "horas_bajo": 48,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Generacion de variantes de layout con IA",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "UX especifica; componentes generados desde contratos SDD."
+        }
+      ]
+    },
+    {
+      "nombre": "Backend PHP 8 / Symfony (modernizacion y nuevas funcionalidades)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Scaffolding Symfony + estructura de proyecto + capa de datos (Doctrine Informix/Postgres)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Boilerplate Symfony autogenerable",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Scaffolding + migraciones generados desde SDD."
+        },
+        {
+          "desc": "Modulo presentacion de informes academicos por becario (CRUD + versionado + estados)",
+          "perfil": "backend-sr",
+          "horas_bajo": 56,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Logica de estados especifica; CRUD acelerable con IA",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Endpoints y validaciones salen del contrato API SDD."
+        },
+        {
+          "desc": "Modulo revision de informes (asignacion a revisores, workflow de aprobacion/rechazo)",
+          "perfil": "backend-sr",
+          "horas_bajo": 64,
+          "horas_alto": 104,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Workflow custom; IA ayuda con tests y boilerplate",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Workflow modelado como invariantes RN-XX."
+        },
+        {
+          "desc": "Modulo observaciones y subsanaciones (ciclo iterativo, notificacion, historico)",
+          "perfil": "backend-sr",
+          "horas_bajo": 48,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Ciclo de subsanacion con reglas de negocio ANID",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Ciclo de estados modelado en domain SDD."
+        },
+        {
+          "desc": "Consulta de resultados + trazabilidad / auditoria de actuaciones",
+          "perfil": "backend-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Audit trail estandar",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Audit log derivado de patrones SDD."
+        },
+        {
+          "desc": "Autenticacion / perfiles ANID (SSO institucional) + RBAC",
+          "perfil": "backend-sr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Integracion con IdP ANID requiere coordinacion humana",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Frontend Angular 16+",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Setup Angular + routing + layout institucional + guards + interceptors",
+          "perfil": "frontend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Scaffolding Angular acelerable",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tipos TS auto-generados desde OpenAPI del SDD."
+        },
+        {
+          "desc": "Pantallas becario (listado, presentacion informe, carga adjuntos, estado)",
+          "perfil": "frontend-sr",
+          "horas_bajo": 64,
+          "horas_alto": 104,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Formularios complejos con validaciones",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Formularios generados desde contratos."
+        },
+        {
+          "desc": "Pantallas revisor (bandeja, revision, observaciones, aprobacion)",
+          "perfil": "frontend-sr",
+          "horas_bajo": 64,
+          "horas_alto": 104,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "UI de workflow",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Flujos derivados del domain model SDD."
+        },
+        {
+          "desc": "Pantallas consulta de resultados + reportes / exports",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Tablas + filtros estandar",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Componentes de listado generados."
+        },
+        {
+          "desc": "Accesibilidad (Ley 21.180) + i18n + responsive",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Checklist WCAG asistido con IA",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Integraciones con sistemas institucionales ANID",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Integracion con sistema de becas / fuente de datos de becarios",
+          "perfil": "backend-sr",
+          "horas_bajo": 48,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Documentacion legacy puede ser pobre",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Legacy sin docs; aceleracion limitada."
+        },
+        {
+          "desc": "Integracion con servicios de notificacion / mail institucional",
+          "perfil": "backend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "API conocidas, boilerplate acelerable",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Patron de notificacion estandar."
+        },
+        {
+          "desc": "Manejo de errores, reintentos y trazabilidad de transacciones",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Patrones de resiliencia conocidos",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Patron derivado de SDD nonfunctional."
+        }
+      ]
+    },
+    {
+      "nombre": "Migracion de datos legacy (Informix a Postgres)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Analisis de datos legacy en Informix + mapeo semantico",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Analisis humano del dato real",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Datos reales requieren revision humana."
+        },
+        {
+          "desc": "Scripts ETL + validacion + reconciliacion de datos",
+          "perfil": "backend-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Scripting ETL acelerable",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "ETL en legacy limita el ahorro SDD."
+        }
+      ]
+    },
+    {
+      "nombre": "QA y pruebas",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Plan de pruebas + casos funcionales + regresion",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Generacion de casos a partir de HUs",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Casos derivados de RN-XX del domain SDD."
+        },
+        {
+          "desc": "Pruebas unitarias backend + frontend (cobertura)",
+          "perfil": "qa",
+          "horas_bajo": 48,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "IA genera unit tests desde codigo",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Unit tests derivados uno a uno de invariantes RN-XX."
+        },
+        {
+          "desc": "Pruebas de integracion + aceptacion con areas usuarias ANID",
+          "perfil": "qa",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Coordinacion humana",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Ajustes y correcciones derivados de pruebas",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Bug fixing clasico",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Refactor + ajuste del SDD propaga a codigo."
+        }
+      ]
+    },
+    {
+      "nombre": "Puesta en produccion y soporte inicial",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "CI/CD en Jenkins + control de versiones Kallithea",
+          "perfil": "devops",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Templates CI/CD acelerables",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Templates reutilizables de sdd_infra."
+        },
+        {
+          "desc": "Plan de despliegue + rollback + respaldo",
+          "perfil": "devops",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Coordinacion con infra ANID",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Despliegue productivo + estabilizacion + soporte inicial",
+          "perfil": "devops",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Coordinacion humana con equipos ANID",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Documentacion, transferencia y capacitacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Documentacion tecnica (arquitectura, API, modelo datos) — incrementada por transferencia de codigo fuente",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Generacion desde codigo + templates",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Los SDDs son la documentacion; se re-formatean al template ANID."
+        },
+        {
+          "desc": "Manual de usuario + manuales operativos",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Templates + capturas asistidas",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Base documental SDD re-formateable."
+        },
+        {
+          "desc": "Handover formal + sesiones de traspaso a equipo tecnico ANID — incrementado por transferencia de codigo fuente",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Sesiones humanas",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Documentacion de handover sale del SDD."
+        },
+        {
+          "desc": "Capacitacion a usuarios finales designados por ANID",
+          "perfil": "ux",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Sesiones humanas",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Gestion de proyecto y ceremonias Scrum",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Scrum Master / PM (ceremonias, Jira, coordinacion con equipo ANID en modalidad factoria mixta)",
+          "perfil": "pm",
+          "horas_bajo": 180,
+          "horas_alto": 240,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Minutas e informes asistidos con IA",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Reuniones + demos + validaciones con stakeholders ANID",
+          "perfil": "pm",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Humano",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": ""
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "El TDR exige entrega de codigo fuente, documentacion y capacitacion al cierre: se contempla +10-15% en documentacion y handover.",
+    "Stack obligatorio: Angular 16+, PHP 8 Symfony 5+, Informix (actual) y Postgres (nueva). Equipo acreditara experiencia en todos.",
+    "Modalidad de factoria mixta: integracion con equipos ANID, uso de Jira, Kallithea, Jenkins institucionales.",
+    "Autenticacion / perfiles reutilizan componentes institucionales ANID disponibles.",
+    "ANID valida product backlog, HUs y criterios de aceptacion antes del desarrollo de cada sprint.",
+    "Pago por hitos (30/25/25/20%) coherente con las 4 fases del TDR.",
+    "Garantia de fiel cumplimiento 5% con vigencia 90 dias post termino."
+  ],
+  "riesgos": [
+    "La migracion de Informix a Postgres puede sacar a la luz inconsistencias en los datos legacy, con impacto en cronograma.",
+    "Equipo minimo exige 2 o mas certificaciones vigentes por profesional (Design Thinking, Lean Design, LabGob, UX, Scrum para el Analista; Angular/Symfony, DevOps/CI-CD, Scrum para el Dev): perfil escaso en el mercado.",
+    "Multas: 1% diario con tope 10% por hito y 20% en hito final; multa 20% por no reparar fallas post-implementacion.",
+    "Metodologia Scrum obligatoria y uso de Jira institucional: ceremonias y ritmo marcado por ANID.",
+    "Experiencia del oferente: 10 proyectos de desarrollo, 5 de integracion y 4 en sector publico en los ultimos 5 anos, acreditable por factura.",
+    "6 meses de plazo son ajustados para cubrir levantamiento + rediseno + desarrollo + integracion + pruebas + puesta en produccion de un sistema legacy."
+  ],
+  "supuestos_internos": [
+    "Modelado como proyecto llave en mano con pago por hitos; la bolsa de UF 1.264 se trata como precio fijo.",
+    "Rate KLG USD 20/h al partner; margen minimo 25%. UF/CLP 41.065,38 al 2026-10-28.",
+    "KLG actua como subcontratista de un oferente formal chileno que cumple la experiencia local (10/5/4 proyectos) y aporta los perfiles con certificaciones acreditables.",
+    "Transferencia de codigo fuente + IP: documentacion reforzada pero sin retrabajos si repo esta en Kallithea institucional desde el dia 1.",
+    "SDD aplicable como motor interno: ahorro bruto ~25-35% recortado por metodologia Scrum obligatoria y confidencialidad estricta."
+  ],
+  "riesgos_internos": [
+    "requerimiento de presencialidad no compatible con KLG (equipo remoto en Argentina) — referencia: TDR pagina 9, Modalidad de evaluacion, Requerimientos tecnicos minimos (1): 'dos profesionales con dedicacion exclusiva y disponibilidad de trabajar en dependencias de ANID si es requerido'. Es derecho unilateral de ANID.",
+    "Modalidad 'factoria mixta' con integracion operacional al equipo interno ANID aumenta la expectativa de co-presencia; dificil de defender como 100% remoto.",
+    "Dedicacion exclusiva de los 2 perfiles por 6 meses: imposibilita reutilizar personas entre proyectos; alto costo de oportunidad.",
+    "El TDR prohibe que los profesionales asignados esten en otros contratos vigentes con ANID sin autorizacion expresa.",
+    "UF 1.264 en 6 meses para rediseno + modernizacion de un legacy con Informix es ajustado si aparecen integraciones no documentadas.",
+    "Multas acumulables hasta 30% del contrato pueden erosionar el margen si hay deslizamientos."
+  ],
+  "viabilidad": {
+    "veredicto": "no-viable",
+    "razones": "El TDR (pagina 9, Requerimientos tecnicos minimos punto 1) exige que el equipo tenga 'disponibilidad de trabajar en dependencias de ANID si es requerido' como condicion de admisibilidad. Es derecho unilateral de ANID y choca con la restriccion estructural de KLG de operar 100% remoto desde Argentina. Ademas, la 'modalidad de factoria mixta' refuerza la expectativa de co-presencia operacional con el equipo interno ANID. Se aplica la regla dura de presencialidad y se descarta la licitacion. En lo demas el alcance es viable tecnicamente: stack conocido (Angular + Symfony + Postgres), plazo 6 meses ajustado pero factible para un equipo de 2 personas, y UF 1.264 esta dentro del tramo del Convenio Marco.",
+    "sugerencias": "Negociar con el oferente formal chileno un modelo donde KLG opera 100% remoto y el oferente cubre eventuales presencias puntuales en ANID. Si no es posible, declinar."
+  },
+  "sdd_viabilidad": "restringido",
+  "bloqueantes_sdd": [
+    "B4: metodologia Scrum/Kanban con sprints, ceremonias y Jira institucional obligatoria (fuente: TDR pagina 3 'Enfoque metodologico' + pagina 4 'Stack tecnologico - Metodologia')",
+    "B5: confidencialidad estricta de toda informacion ANID, con prohibicion de copiar y obligacion de devolver/destruir backups (fuente: TDR paginas 5-6 seccion 7 'Politica de confidencialidad' + Resolucion Exenta N°5349/2011)",
+    "B3: documentacion y entregables en formatos institucionales por fases con anexos N°4 a N°7 (fuente: TDR paginas 7-8 'Planificacion de Fases' + Anexos)"
+  ],
+  "sdd_notas": "SDD aplicable con restricciones: la metodologia Scrum obligatoria y los formatos institucionales no bloquean SDD pero obligan a re-formatear outputs. La confidencialidad estricta sobre informacion ANID podria restringir el uso de IA generativa externa para procesar specs con datos sensibles — mitigable usando IA local sobre specs anonimizadas. Ahorro bruto esperado ~25-35% (perfil 'rediseno + migracion de dominio conocido'); con el factor 0.9 por restriccion queda neto ~22-32%. Palancas mas fuertes: documentacion tecnica y manuales (los SDDs son la documentacion), tests unitarios desde invariantes del domain model y scaffolding Symfony/Angular desde contratos API."
+}

@@ -1,0 +1,499 @@
+{
+  "schema_version": 5,
+  "cliente": "estudio-bujer",
+  "moneda_original": "ARS",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": null,
+  "vigencia": {
+    "meses_desarrollo": null,
+    "meses_garantia": null,
+    "fecha_limite": null
+  },
+  "convenio_marco": null,
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Desarrollo greenfield de sistema de gestion de cobranzas para Estudio Bujer (Argentina), Etapa 1, con stack moderno Supabase (PostgreSQL + Auth + Storage + Edge Functions) y frontend Next.js en Vercel. Alcance: 6 modulos funcionales (bandeja diaria, clientes/carteras, deudores/expedientes, planes/cuotas, pagos/comprobantes, administracion/roles) mas plataforma base, QA, PM y handover. Cuentas de infraestructura y codigo quedan a nombre del estudio al cierre. Proyecto privado sin pliego formal.",
+  "modulos": [
+    {
+      "nombre": "Setup y plataforma base",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Setup inicial repos, Next.js, Vercel, Supabase, convenciones",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Scaffolding Next.js y configuracion de proveedores es altamente boilerplate.",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Templates de proyecto re-usables desde SDD de infra."
+        },
+        {
+          "desc": "Modelo de datos PostgreSQL (tablas, FKs, RLS, indices) e iteracion",
+          "perfil": "backend-sr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Esquema inicial se acelera; afinamiento de RLS requiere criterio.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Migraciones y RLS salen del spec_data_model."
+        },
+        {
+          "desc": "Auth con Supabase Auth, sesiones y guards en frontend",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Flujos estandar de Supabase.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Patron de auth definido en sdd_02 / sdd_api_contracts."
+        },
+        {
+          "desc": "CI/CD GitHub Actions, ambientes dev/staging/prod en Vercel",
+          "perfil": "devops",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Workflows YAML repetibles.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Deploy templates re-usables desde sdd_infra."
+        },
+        {
+          "desc": "Design system minimo (tokens, componentes base, layout, navegacion)",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Componentes base generables con asistencia.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Componentes rutinarios generados desde tipos TS auto-generados."
+        }
+      ]
+    },
+    {
+      "nombre": "Inicio y bandeja diaria",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Queries agregadas (tareas, pagos por validar, cuotas vencidas, casos sin seguimiento, indicadores)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Queries SQL agregadas con criterio de negocio.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Agregaciones derivadas del domain model + RN."
+        },
+        {
+          "desc": "UI bandeja/dashboard con widgets, filtros y accesos directos a expediente",
+          "perfil": "frontend-sr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "UX especifica del flujo diario del estudio.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Componentes de tablas/widgets rutinarios; UX custom humana."
+        },
+        {
+          "desc": "Reglas de 'caso sin seguimiento' y configuracion de umbrales con el estudio",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Requiere validacion con usuarios reales.",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Reglas numeradas en domain model aceleran implementacion."
+        }
+      ]
+    },
+    {
+      "nombre": "Clientes acreedores y carteras",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "CRUD clientes acreedores (persona/empresa) con contactos institucionales",
+          "perfil": "backend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "CRUD estandar con validaciones.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Endpoints y validaciones generadas desde sdd_api_contracts."
+        },
+        {
+          "desc": "Modelo y gestion de carteras + vinculacion con expedientes",
+          "perfil": "backend-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Relaciones N-N con reglas de negocio moderadas.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Modelo de agrupamiento definido en domain model."
+        },
+        {
+          "desc": "UI listado + ficha cliente + ficha cartera + navegacion a expedientes",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Formularios y tablas estandar.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Formularios/tablas auto-generables desde tipos TS."
+        }
+      ]
+    },
+    {
+      "nombre": "Deudores y expedientes",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Modelo deudor + ficha unificada + contactos (vinculacion N-N con expedientes de distintos acreedores)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Modelo con invariantes de no-cruce de deudas entre acreedores.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Invariantes RN-XX documentadas en domain model."
+        },
+        {
+          "desc": "Busqueda por DNI, nombre e identificador externo con indices y UX",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Full-text o trigram estandar.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Indices derivados del spec_data_model."
+        },
+        {
+          "desc": "Expediente: estructura, saldos calculados, importes/pagos/saldo, estados",
+          "perfil": "backend-sr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Logica de saldos sensible, requiere precision.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Reglas de saldo numeradas en domain model."
+        },
+        {
+          "desc": "UI ficha deudor + ficha expediente (tabs, saldo, planes, pagos, notas)",
+          "perfil": "frontend-sr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "UX especifica del flujo del estudio.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Componentes rutinarios acelerados; UX custom humana."
+        },
+        {
+          "desc": "Notas y gestiones con historial y proxima accion",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patron de timeline/notas conocido.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Componente timeline derivado de spec de modulo."
+        }
+      ]
+    },
+    {
+      "nombre": "Planes de pago y cuotas",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Modelo plan + cuotas, estados (propuesta/acordado) y cronograma automatico",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Calculo de cronograma con reglas de redondeo y fechas.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Reglas de cronograma formalizadas en domain model."
+        },
+        {
+          "desc": "Workflow propuesta preparada -> plan acordado con autorizaciones",
+          "perfil": "backend-sr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Maquina de estados simple.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Estados y transiciones derivados del spec de modulo."
+        },
+        {
+          "desc": "Modificacion de planes con registro de cambios (quien, cuando, que)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Audit trail con criterio sobre que campos trackear.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Patron de audit log auto-generable."
+        },
+        {
+          "desc": "UI planes: listado, detalle, cronograma, edicion con historial",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Componentes tabla + formulario + timeline.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Formularios y tablas generados desde tipos TS."
+        }
+      ]
+    },
+    {
+      "nombre": "Pagos y comprobantes",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Carga manual de pago (importe, fecha, referencia, expediente) + adjunto a Supabase Storage",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Upload + validaciones; patron conocido.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Endpoint y storage derivados del contrato API."
+        },
+        {
+          "desc": "Workflow de validacion de pagos por usuario autorizado",
+          "perfil": "backend-sr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Autorizacion + estados.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Estados derivados del spec de modulo."
+        },
+        {
+          "desc": "Aplicacion de pago validado a deuda/cuota + recalculo de saldos y estados",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Logica financiera sensible, requiere pruebas rigurosas.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Reglas RN-XX guian tests pero logica es humana."
+        },
+        {
+          "desc": "UI pagos: carga, listado, cola de validacion, aplicacion y visor de comprobante",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Formulario, tabla, preview de archivos.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Componentes rutinarios generables."
+        },
+        {
+          "desc": "Registro de eventos de carga/validacion/correccion (bitacora especifica)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Patron audit log.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Eventos derivados del spec."
+        }
+      ]
+    },
+    {
+      "nombre": "Accesos y administracion del sistema",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "RBAC: roles, permisos granulares (consultar/cargar/validar/modificar) y asignacion a usuarios",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Permisos acordados con cliente; estructura conocida.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Matriz de permisos formalizada en spec."
+        },
+        {
+          "desc": "UI administracion de usuarios, roles y matriz de permisos",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Formularios y tablas estandar.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Formularios/tablas generables desde tipos TS."
+        },
+        {
+          "desc": "Bitacora de eventos sensibles (validacion de pagos, modificacion de planes, cambios de permisos)",
+          "perfil": "backend-sr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Audit log transversal.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Eventos sensibles enumerados en spec."
+        },
+        {
+          "desc": "Visor/consulta de bitacora con filtros",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Tabla filtrable.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Tabla rutinaria generable."
+        }
+      ]
+    },
+    {
+      "nombre": "QA",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Tests unitarios de reglas de negocio (saldos, cronogramas, aplicacion de pagos)",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patrones repetitivos a partir de RN.",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Tests derivados de RN-XX del domain model uno a uno."
+        },
+        {
+          "desc": "Tests de integracion sobre endpoints principales",
+          "perfil": "qa",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Patrones conocidos.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Casos derivados del contrato API."
+        },
+        {
+          "desc": "E2E flujos criticos (crear expediente -> plan -> pago -> validacion -> saldo)",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Playwright/Cypress; setup inicial + flujos.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Flujos descritos en PRD; scripts base generables."
+        },
+        {
+          "desc": "QA manual con el estudio (cartera piloto y ejemplos reales)",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 5,
+          "ai_notas": "Sesiones humanas con el cliente.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "PM, documentacion y handover",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "PM, coordinacion con el estudio, refinamientos, demos",
+          "perfil": "pm",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Minutas e informes asistidos; coordinacion humana.",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Analisis funcional / relevamiento de reglas y matriz de permisos con el estudio",
+          "perfil": "pm",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Templates de levantamiento acelerados.",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "SDDs ordenan el levantamiento desde el inicio."
+        },
+        {
+          "desc": "Documentacion tecnica (arquitectura, API, modelo de datos, operacion) ampliada por transferencia de codigo",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 40,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Doc tecnica genera buenos drafts asistidos.",
+          "sdd_reduccion_pct": 65,
+          "sdd_notas": "Los SDDs SON la documentacion, se re-formatean."
+        },
+        {
+          "desc": "Capacitacion de usuarios del estudio (sesiones + material)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Material acelerado; sesiones humanas.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Handover formal: transferencia de cuentas, codigo, accesos, documentacion al estudio",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Checklists y documentacion asistida.",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Documentacion acelerada; sesiones humanas."
+        },
+        {
+          "desc": "Puesta en produccion y estabilizacion inicial",
+          "perfil": "devops",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Checklists de deploy.",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "Stack acordado: Next.js en Vercel, PostgreSQL + Auth + Storage + Edge Functions en Supabase, CI/CD en GitHub Actions.",
+    "Las cuentas de infraestructura (Vercel, Supabase, Render, dominio) se crean a nombre del estudio con su correo y medio de pago; Pragma recibe accesos de colaboracion durante el desarrollo.",
+    "Al finalizar la etapa se entrega codigo fuente, documentacion y accesos administrativos para que el estudio pueda operar o continuar con otro equipo.",
+    "Capa gratuita de proveedores suficiente para la etapa inicial; cualquier plan pago requiere aprobacion previa del estudio.",
+    "La carga inicial de datos es manual; importacion masiva de Excel queda fuera del alcance.",
+    "La matriz definitiva de roles y permisos se define en la fase de relevamiento con el estudio.",
+    "La verificacion del ingreso real del dinero se realiza por fuera del sistema (no hay integracion bancaria en esta etapa).",
+    "Capacitacion incluida es orientativa sobre el uso de los modulos entregados (no reemplaza manuales productivos extendidos).",
+    "Fuera de alcance Etapa 1: WhatsApp, Siro, Anura, liquidaciones a acreedores, facturacion electronica ARCA, importacion masiva de carteras, indicadores gerenciales avanzados, reconstruccion de historicos, integracion bancaria."
+  ],
+  "riesgos": [
+    "Reglas de aplicacion de pagos y recalculo de saldos son sensibles: errores en logica financiera impactan directo en rendicion al acreedor. Requiere QA con ejemplos reales del estudio.",
+    "La vinculacion N-N deudor/expedientes de distintos acreedores obliga a aislar saldos por acreedor; mal diseno genera errores administrativos.",
+    "La matriz de permisos y las reglas de 'caso sin seguimiento' no estan definidas; cambios tardios en estos criterios pueden impactar bandeja y RBAC.",
+    "Dependencia de limites de capa gratuita de Vercel/Supabase/Render; si el volumen crece durante el desarrollo puede requerir migrar a plan pago antes de lo previsto."
+  ],
+  "supuestos_internos": [
+    "Proyecto privado greenfield con dominio claro: aplicable escenario SDD con reducciones altas (35-45%).",
+    "El precio final al cliente lo define KLG; no hay monto declarado en la propuesta.",
+    "Estimacion construida en ARS para un cliente argentino directo (sin partner intermediario)."
+  ],
+  "riesgos_internos": [
+    "Monto final no esta declarado en la propuesta; la cotizacion economica la decide KLG en una etapa posterior, con riesgo de desalineacion entre expectativa del estudio y precio ofertado.",
+    "Riesgo cambiario ARS: ejecucion plurimensual en moneda local requiere clausula de ajuste o cotizacion a corto plazo para proteger margen.",
+    "El estudio no tiene equipo tecnico propio: toda la validacion funcional recae en operadores no tecnicos, lo que puede alargar ciclos de QA manual.",
+    "Transferencia de codigo + cuentas al estudio al cierre: ningun lock-in post-entrega; recupero por mantencion no esta garantizado.",
+    "Alcance Etapa 1 explicitamente delimitado: cualquier solicitud dentro de 'crecimiento' (WhatsApp, Siro, ARCA, etc.) debe entrar a Etapa 2 con cotizacion propia, no absorberse en esta."
+  ],
+  "viabilidad": {
+    "veredicto": "viable",
+    "razones": "Proyecto greenfield con stack moderno, dominio acotado y bien descrito, sin bloqueantes institucionales, sin restricciones de presencialidad y con alcance Etapa 1 bien delimitado. No existen razones economicas para descartarlo porque la propuesta no fija monto; el precio lo define KLG.",
+    "sugerencias": "Formalizar el relevamiento inicial (reglas de bandeja + matriz de permisos + reglas de aplicacion de pagos) antes de arrancar el desarrollo para evitar re-trabajo. Cerrar por escrito el alcance de 'Etapa 1' vs 'ampliaciones' para proteger el scope."
+  },
+  "sdd_viabilidad": "viable",
+  "bloqueantes_sdd": [],
+  "sdd_notas": "Escenario SDD plenamente aplicable: proyecto greenfield privado, dominio claro, sin plantillas institucionales obligatorias, sin auditoria externa de codigo, sin prohibicion de IA generativa. Ahorro global esperado en el rango 35-45% con palancas fuertes en CRUDs (clientes, carteras, usuarios), scaffolding, migraciones, documentacion tecnica y tests derivados de RN del domain model."
+}

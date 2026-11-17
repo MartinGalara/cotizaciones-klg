@@ -1,0 +1,243 @@
+{
+  "schema_version": 5,
+  "cliente": "dgtm-armada-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 10929,
+  "vigencia": {
+    "meses_desarrollo": 12,
+    "meses_garantia": 3,
+    "fecha_limite": "2027-08-30"
+  },
+  "convenio_marco": null,
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "DIRECTEMAR (Armada de Chile) licita el desarrollo de un nuevo Sistema de Emision de Documentos de Cobro (Ordenes de Ingreso/Egreso) y Gestion de Cobranza, con integraciones a sistemas legados de la Armada (SIAN, INTERMAR, Registro de Naves, Contabilidad CGU, planillas de practicaje/pilotaje/inspecciones) y medios de pago (Banco Estado, Transbank/Webpay POS y online). Stack impuesto (MS SQL 2022, Docker/Linux, LDAP AD, JWT, MFA email). Hitos hasta 30-ago-2027 + soporte 48 meses + garantia 3 meses. Presencialidad exigida para instalacion, marcha blanca y capacitacion (bloqueo estructural KLG).",
+  "modulos": [
+    {
+      "nombre": "Analisis funcional y diseno del sistema (Hito 1 - 15%)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Levantamiento de requerimientos con Depto Finanzas + TECMAR + Div. Recaudaciones (60 Capitanias de Puerto)", "perfil": "fullstack-sr", "horas_bajo": 120, "horas_alto": 180, "ai_agilizable_pct": 20, "ai_notas": "Estructuracion de entrevistas y minutas asistida por IA", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Mockups UI/UX de todos los modulos", "perfil": "ux", "horas_bajo": 80, "horas_alto": 140, "ai_agilizable_pct": 25, "ai_notas": "Generacion de wireframes iniciales con IA", "sdd_reduccion_pct": 5, "sdd_notas": ""},
+        {"desc": "Modelo de base de datos (entidades, indices, RLS, plan de cuentas)", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 30, "ai_notas": "Modelado apoyado con IA", "sdd_reduccion_pct": 35, "sdd_notas": "Entidades salen del SDD domain model."},
+        {"desc": "Arquitectura de software (Docker, capas, contratos API)", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 25, "ai_notas": "Templates arquitecturales KLG", "sdd_reduccion_pct": 30, "sdd_notas": "Templates de decisiones arquitecturales SDD."},
+        {"desc": "Documentacion de diseno (levantamiento + arquitectura + mockups + modelo BD)", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 50, "ai_notas": "IA acelera redaccion tecnica", "sdd_reduccion_pct": 65, "sdd_notas": "Los SDDs son la documentacion; se re-formatean al template DIRECTEMAR."}
+      ]
+    },
+    {
+      "nombre": "Setup + infraestructura + seguridad transversal",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Setup proyecto, Gitlab privado del adjudicatario, estructura de repos", "perfil": "devops", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 45, "ai_notas": "Scaffolding + templates", "sdd_reduccion_pct": 60, "sdd_notas": "Boilerplate + templates KLG."},
+        {"desc": "Docker host en Linux + configuracion MS SQL Server 2022", "perfil": "devops", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 30, "ai_notas": "Configuraciones apoyadas por IA", "sdd_reduccion_pct": 30, "sdd_notas": "Templates infra SDD."},
+        {"desc": "CI/CD para ambientes prueba y produccion", "perfil": "devops", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "Pipelines de referencia", "sdd_reduccion_pct": 40, "sdd_notas": "Deploy templates reusables."},
+        {"desc": "Autenticacion LDAP Active Directory + JWT + MFA correo institucional", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 30, "ai_notas": "Patrones conocidos", "sdd_reduccion_pct": 45, "sdd_notas": "Contratos API JWT desde SDD."},
+        {"desc": "RBAC (roles/perfiles por modulo, permisos granulares)", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 35, "ai_notas": "Scaffolding + validaciones", "sdd_reduccion_pct": 50, "sdd_notas": "RBAC del SDD api_contracts."},
+        {"desc": "TLS 1.3 + certificados + hardening ciberseguridad (Ley 21.663, ISO 27001, DS 83)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Requiere validacion humana", "sdd_reduccion_pct": 25, "sdd_notas": "RNF definidos en SDD."}
+      ]
+    },
+    {
+      "nombre": "Modulo Emision de Documentos de Cobro (Hito 2 parte 1)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Modelo de dominio OO.II. + OO.EE. con estados y trazabilidad", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 25, "ai_notas": "Logica de negocio compleja", "sdd_reduccion_pct": 35, "sdd_notas": "Entidades e invariantes desde SDD domain model."},
+        {"desc": "Emision OO.II. en pesos y dolar con calculo automatico de mora e intereses", "perfil": "backend-sr", "horas_bajo": 100, "horas_alto": 160, "ai_agilizable_pct": 20, "ai_notas": "Reglas de negocio del DS 427", "sdd_reduccion_pct": 30, "sdd_notas": "RN-XX numeradas del SDD."},
+        {"desc": "Integracion valor dolar observado desde Banco Central / CMF", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "API REST documentada", "sdd_reduccion_pct": 40, "sdd_notas": "Contrato API definido."},
+        {"desc": "Generacion PDF de OO.II. y OO.EE. con template oficial DIRECTEMAR", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 45, "ai_notas": "Template PDF asistido por IA", "sdd_reduccion_pct": 55, "sdd_notas": "Boilerplate + template generado."},
+        {"desc": "Envio automatico via correo electronico al usuario maritimo", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 32, "ai_agilizable_pct": 45, "ai_notas": "Patron conocido", "sdd_reduccion_pct": 55, "sdd_notas": "CRUD + integracion email desde SDD."},
+        {"desc": "Frontend emision (formularios complejos, seleccion multi-tarifa, unidad ejecutora)", "perfil": "frontend-sr", "horas_bajo": 100, "horas_alto": 160, "ai_agilizable_pct": 30, "ai_notas": "UX especifica", "sdd_reduccion_pct": 30, "sdd_notas": "Tipos TS auto-generados de OpenAPI."},
+        {"desc": "Logica separacion montos DIRECTEMAR / FONLIT / Viaticos / Terceros", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 15, "ai_notas": "Logica compleja plan de cuentas", "sdd_reduccion_pct": 25, "sdd_notas": "RN del plan de cuentas en SDD."}
+      ]
+    },
+    {
+      "nombre": "Modulo Gestion de Documentos de Cobro (Hito 2 parte 2)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Maquina de estados (impaga/pagada/anulada/incobrable/depositada)", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 25, "ai_notas": "Logica de transicion", "sdd_reduccion_pct": 45, "sdd_notas": "Estados definidos en SDD domain model."},
+        {"desc": "Autorizaciones especiales del Usuario Finanzas (cambio moneda, excepciones)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 25, "ai_notas": "Reglas de autorizacion", "sdd_reduccion_pct": 40, "sdd_notas": ""},
+        {"desc": "Audit trail y trazabilidad (usuario, timestamps, comentarios)", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 45, "ai_notas": "Patron audit trail", "sdd_reduccion_pct": 55, "sdd_notas": "Audit trail generado desde SDD."},
+        {"desc": "Frontend gestion documentos con filtros y cambios de estado", "perfil": "frontend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 30, "ai_notas": "UX especifica", "sdd_reduccion_pct": 35, "sdd_notas": "Componentes desde tipos TS."},
+        {"desc": "Comprobantes de pago (PDF + duplicados)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Template + boilerplate", "sdd_reduccion_pct": 55, "sdd_notas": "Templates generados."}
+      ]
+    },
+    {
+      "nombre": "Modulo Administracion del Sistema (Hito 2 parte 3)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "CRUD usuarios internos, roles/perfiles y asociacion a modulos", "perfil": "backend-ssr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 45, "ai_notas": "CRUD estandar", "sdd_reduccion_pct": 55, "sdd_notas": "CRUD generado desde OpenAPI."},
+        {"desc": "Parametros globales + locales por modulo", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 45, "ai_notas": "CRUD con validaciones", "sdd_reduccion_pct": 55, "sdd_notas": "Scaffolding desde spec."},
+        {"desc": "Frontend administracion (usuarios, roles, parametros)", "perfil": "frontend-ssr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 40, "ai_notas": "Formularios estandar", "sdd_reduccion_pct": 50, "sdd_notas": "Formularios/tablas desde OpenAPI."},
+        {"desc": "Auditoria de cambios administrativos", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Patron audit", "sdd_reduccion_pct": 55, "sdd_notas": "Audit inmutable desde SDD."}
+      ]
+    },
+    {
+      "nombre": "Modulo Gestion de Cobranza (Hito 3 parte 1)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Seguimiento de OO.II. impagas y consulta por Rut/Unidad Ejecutora", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 80, "ai_agilizable_pct": 30, "ai_notas": "Logica de filtros", "sdd_reduccion_pct": 45, "sdd_notas": "Endpoints desde SDD."},
+        {"desc": "Apremios de cobranza (llamados agendados, emails automaticos, suspension de servicios)", "perfil": "backend-sr", "horas_bajo": 80, "horas_alto": 140, "ai_agilizable_pct": 20, "ai_notas": "Logica de negocio compleja", "sdd_reduccion_pct": 30, "sdd_notas": "RN de apremios definidas en SDD."},
+        {"desc": "API consulta de suspension para sistemas externos", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "API REST estandar", "sdd_reduccion_pct": 50, "sdd_notas": "Contrato API OpenAPI."},
+        {"desc": "Alertas automaticas en fechas clave y pop-ups a Usuario Local", "perfil": "backend-ssr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 35, "ai_notas": "Scheduler + notifs", "sdd_reduccion_pct": 45, "sdd_notas": ""},
+        {"desc": "Compromisos de pago y comentarios por OO.II. o grupo", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 40, "ai_notas": "CRUD + validaciones", "sdd_reduccion_pct": 45, "sdd_notas": ""},
+        {"desc": "Frontend gestion cobranza (dashboards, alertas, filtros)", "perfil": "frontend-sr", "horas_bajo": 80, "horas_alto": 140, "ai_agilizable_pct": 30, "ai_notas": "UX compleja", "sdd_reduccion_pct": 30, "sdd_notas": "Componentes base desde tipos TS."}
+      ]
+    },
+    {
+      "nombre": "Modulo Reportes de Gestion y Trazabilidad (Hito 3 parte 2)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Motor de reportes parametrizables por filtros combinados", "perfil": "backend-sr", "horas_bajo": 80, "horas_alto": 120, "ai_agilizable_pct": 30, "ai_notas": "Query builder", "sdd_reduccion_pct": 45, "sdd_notas": "Engine de reportes basado en SDD."},
+        {"desc": "Reportes especificos: vista rapida, emision diaria, conciliacion diaria, cuadratura mensual", "perfil": "backend-sr", "horas_bajo": 100, "horas_alto": 160, "ai_agilizable_pct": 30, "ai_notas": "Templates de reporte", "sdd_reduccion_pct": 40, "sdd_notas": "Reportes derivados del spec_data_model."},
+        {"desc": "Registro de Transacciones inmutable para auditoria", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 35, "ai_notas": "Patron event sourcing", "sdd_reduccion_pct": 55, "sdd_notas": "Audit inmutable desde SDD."},
+        {"desc": "Export a PDF y Excel de todos los reportes", "perfil": "backend-ssr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 50, "ai_notas": "Boilerplate export", "sdd_reduccion_pct": 55, "sdd_notas": "Boilerplate generado."},
+        {"desc": "Frontend reportes con filtros combinados y URL sync", "perfil": "frontend-sr", "horas_bajo": 80, "horas_alto": 120, "ai_agilizable_pct": 30, "ai_notas": "UX especifica", "sdd_reduccion_pct": 35, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Modulo Pago a Terceros (Hito 3 parte 3)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Reportes parametrizables de pago a terceros (practicos, inspectores)", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 30, "ai_notas": "Reportes complejos", "sdd_reduccion_pct": 40, "sdd_notas": ""},
+        {"desc": "Logica separacion viaticos, maniobras, asignaciones especiales (DS 427)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 15, "ai_notas": "Reglas del reglamento", "sdd_reduccion_pct": 30, "sdd_notas": ""},
+        {"desc": "Frontend pago a terceros", "perfil": "frontend-ssr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 40, "ai_notas": "CRUD + reportes", "sdd_reduccion_pct": 50, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Modulo Gestion de Tarifas (Hito 4)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "CRUD de tarifas con historial (creacion, modificacion, eliminacion) segun DS 427", "perfil": "backend-ssr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 45, "ai_notas": "CRUD con audit", "sdd_reduccion_pct": 55, "sdd_notas": "CRUD generado."},
+        {"desc": "Formulas de calculo (monto fijo + porcentaje de dato especifico)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 25, "ai_notas": "Logica de calculo", "sdd_reduccion_pct": 35, "sdd_notas": ""},
+        {"desc": "Frontend administracion de tarifas", "perfil": "frontend-ssr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 40, "ai_notas": "CRUD frontend", "sdd_reduccion_pct": 50, "sdd_notas": "Formularios desde OpenAPI."}
+      ]
+    },
+    {
+      "nombre": "Integraciones con sistemas legados y externos",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Integracion SIAN (Sistema Integral de Atencion a la Nave)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Docs pobres, sistema legado", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Integracion INTERMAR", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 80, "ai_agilizable_pct": 15, "ai_notas": "Legado", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Integracion Registro de Naves", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Legado", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Integracion con sistema Contable externo (registro de hechos economicos)", "perfil": "backend-sr", "horas_bajo": 80, "horas_alto": 140, "ai_agilizable_pct": 10, "ai_notas": "Critico y complejo", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Integracion planillas practicaje / pilotaje / inspecciones", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 15, "ai_notas": "Legado", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Integracion Banco Estado (Caja Vecina, botones pago, TXT diarios pesos y dolar)", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 15, "ai_notas": "Multiple canales", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Integracion Transbank / Webpay (POS presencial + boton pago online)", "perfil": "backend-sr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 30, "ai_notas": "SDKs documentados", "sdd_reduccion_pct": 25, "sdd_notas": ""},
+        {"desc": "Vistas BD equivalentes a tablas actuales (backward compatibility con sistemas legados)", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 80, "ai_agilizable_pct": 30, "ai_notas": "Analisis + SQL", "sdd_reduccion_pct": 40, "sdd_notas": ""},
+        {"desc": "APIs para creacion de OO.II. desde sistemas legados actuales", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 35, "ai_notas": "API contract", "sdd_reduccion_pct": 45, "sdd_notas": "Contrato API desde SDD."}
+      ]
+    },
+    {
+      "nombre": "Migracion de datos historicos (desde 2003)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis de fuente y mapping de datos historicos", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 20, "ai_notas": "Analisis humano", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Scripts ETL de migracion", "perfil": "backend-sr", "horas_bajo": 80, "horas_alto": 120, "ai_agilizable_pct": 30, "ai_notas": "Scaffolding scripts", "sdd_reduccion_pct": 20, "sdd_notas": ""},
+        {"desc": "Validacion y reconciliacion de datos migrados", "perfil": "qa", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 15, "ai_notas": "QA humano", "sdd_reduccion_pct": 15, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Portal de incidencias y Mesa de Ayuda (a proveer)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Portal de tickets con SLA, escalamiento jerarquico, evidencias", "perfil": "fullstack-ssr", "horas_bajo": 80, "horas_alto": 140, "ai_agilizable_pct": 40, "ai_notas": "CRUD + workflow", "sdd_reduccion_pct": 45, "sdd_notas": "Componentes desde spec."},
+        {"desc": "Reportes SLA (exportables por criterios)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 45, "ai_notas": "Reportes estandar", "sdd_reduccion_pct": 55, "sdd_notas": ""},
+        {"desc": "Frontend portal incidencias (usuarios internos DIRECTEMAR)", "perfil": "frontend-ssr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 40, "ai_notas": "Formularios + tablas", "sdd_reduccion_pct": 45, "sdd_notas": ""},
+        {"desc": "Setup mesa de ayuda (numero telefonico Chile + email + procesos)", "perfil": "pm", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 5, "ai_notas": "Coordinacion", "sdd_reduccion_pct": 5, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "QA, testing y aseguramiento de calidad",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Unit tests (paralelo al desarrollo, ~20% del esfuerzo backend)", "perfil": "qa", "horas_bajo": 200, "horas_alto": 320, "ai_agilizable_pct": 50, "ai_notas": "Boilerplate de tests", "sdd_reduccion_pct": 55, "sdd_notas": "Tests derivados de RN-XX del SDD."},
+        {"desc": "Tests de integracion (flujos con sistemas legados y contable)", "perfil": "qa", "horas_bajo": 80, "horas_alto": 140, "ai_agilizable_pct": 30, "ai_notas": "Mocks complejos", "sdd_reduccion_pct": 50, "sdd_notas": "Casos derivados del SDD api_contracts."},
+        {"desc": "E2E tests (Playwright/Cypress) para flujos criticos", "perfil": "qa", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 30, "ai_notas": "Scripts asistidos", "sdd_reduccion_pct": 40, "sdd_notas": ""},
+        {"desc": "Setup fixtures + seed data", "perfil": "qa", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Boilerplate", "sdd_reduccion_pct": 40, "sdd_notas": ""},
+        {"desc": "Coordinacion pentesting (KLG facilita, ejecuta DIRECTEMAR o tercero)", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 10, "ai_notas": "Coord humana", "sdd_reduccion_pct": 10, "sdd_notas": ""},
+        {"desc": "Correcciones de iteraciones QA (hasta 3 gratuitas por modulo, riesgo de multas)", "perfil": "backend-sr", "horas_bajo": 80, "horas_alto": 160, "ai_agilizable_pct": 25, "ai_notas": "Refactor asistido", "sdd_reduccion_pct": 30, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Instalacion, marcha blanca, capacitacion y handover (Hito 5 - 5%)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Instalacion presencial en ambientes prueba y produccion (Valparaiso)", "perfil": "devops", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 5, "ai_notas": "Presencial", "sdd_reduccion_pct": 10, "sdd_notas": ""},
+        {"desc": "Marcha blanca 30 dias corridos por Hito (soporte activo, correccion incidencias)", "perfil": "backend-sr", "horas_bajo": 120, "horas_alto": 200, "ai_agilizable_pct": 10, "ai_notas": "Soporte real", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Manuales (instalacion, tecnico con diccionario de datos, usuario)", "perfil": "backend-sr", "horas_bajo": 100, "horas_alto": 160, "ai_agilizable_pct": 55, "ai_notas": "Docs asistidas por IA + boost por transferencia codigo", "sdd_reduccion_pct": 65, "sdd_notas": "Los SDDs son la doc base; se re-formatean al template DIRECTEMAR."},
+        {"desc": "Capacitacion tecnica + usuarios finales (min 1 semana x 8h presencial u online)", "perfil": "pm", "horas_bajo": 80, "horas_alto": 140, "ai_agilizable_pct": 10, "ai_notas": "Sesiones humanas", "sdd_reduccion_pct": 5, "sdd_notas": ""},
+        {"desc": "Handover formal a DIRECTEMAR y equipo TECMAR (transferencia codigo fuente + IP)", "perfil": "backend-sr", "horas_bajo": 50, "horas_alto": 80, "ai_agilizable_pct": 25, "ai_notas": "Docs asistidas", "sdd_reduccion_pct": 20, "sdd_notas": ""},
+        {"desc": "Transferencia repositorio Gitlab + documentacion + IP", "perfil": "devops", "horas_bajo": 20, "horas_alto": 32, "ai_agilizable_pct": 25, "ai_notas": "Automatizable parcial", "sdd_reduccion_pct": 20, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Gestion de proyecto y coordinacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "PM + Comision de Reconocimiento y Recepcion (~10% del esfuerzo)", "perfil": "pm", "horas_bajo": 240, "horas_alto": 360, "ai_agilizable_pct": 10, "ai_notas": "Minutas + informes con IA", "sdd_reduccion_pct": 5, "sdd_notas": ""},
+        {"desc": "Reuniones semanales, refinamientos, demos y actas (via Teams/online)", "perfil": "pm", "horas_bajo": 120, "horas_alto": 180, "ai_agilizable_pct": 5, "ai_notas": "Coordinacion humana", "sdd_reduccion_pct": 0, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Soporte 48 meses post-garantia (compromiso separado del pliego)",
+      "compromiso_horas": 5760,
+      "tareas": [
+        {"desc": "Mesa de ayuda 8-17h dias habiles + monitoreo + atencion incidencias", "perfil": "backend-ssr", "horas_bajo": 3840, "horas_alto": 5760, "ai_agilizable_pct": 25, "ai_notas": "Triage asistido por IA", "sdd_reduccion_pct": 20, "sdd_notas": ""},
+        {"desc": "Mantencion correctiva + parches + upgrades de componentes (48 meses)", "perfil": "backend-sr", "horas_bajo": 1440, "horas_alto": 2400, "ai_agilizable_pct": 20, "ai_notas": "Trabajo tecnico continuo", "sdd_reduccion_pct": 20, "sdd_notas": ""},
+        {"desc": "Asistencia presencial en dependencias DIRECTEMAR cuando se agotan instancias remotas", "perfil": "backend-sr", "horas_bajo": 240, "horas_alto": 480, "ai_agilizable_pct": 0, "ai_notas": "Presencial", "sdd_reduccion_pct": 5, "sdd_notas": ""},
+        {"desc": "Actualizaciones de seguridad (Ley 21.663) + informes ante vulnerabilidades", "perfil": "devops", "horas_bajo": 240, "horas_alto": 400, "ai_agilizable_pct": 20, "ai_notas": "Reportes asistidos", "sdd_reduccion_pct": 20, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Bolsa mejoras evolutivas (400 HH minimo del pliego)",
+      "compromiso_horas": 400,
+      "tareas": [
+        {"desc": "Bolsa de horas para desarrollos y mejoras evolutivas autorizadas por administrador de contrato", "perfil": "fullstack-sr", "horas_bajo": 400, "horas_alto": 400, "ai_agilizable_pct": 30, "ai_notas": "Trabajo variado; promedio", "sdd_reduccion_pct": 30, "sdd_notas": "Componentes generados desde spec cuando aplica."}
+      ]
+    }
+  ],
+  "supuestos": [
+    "Se ofertan servicios de desarrollo llave en mano + soporte 48 meses + garantia 3 meses post puesta en marcha, segun bases del pliego.",
+    "Stack impuesto por DIRECTEMAR: MS SQL Server 2022, Docker sobre Linux, Java/Node/Python/JS/TS (ultima version estable), JWT, LDAP Active Directory, MFA por correo institucional.",
+    "Se incluye transferencia integra de propiedad intelectual y codigo fuente a DIRECTEMAR al momento de la puesta en produccion (repositorio Gitlab privado del adjudicatario transferido). Esto implica documentacion tecnica exhaustiva, manuales de instalacion, tecnicos y de usuario, y capacitacion tecnica del equipo receptor de DIRECTEMAR.",
+    "Se cumple con normativa Chile: Ley 21.663 (Ciberseguridad), Ley 21.719 (Datos personales), Ley 21.180 (Transformacion digital), ISO 27001, DS 83, DS 93.",
+    "Se incluye Mesa de Ayuda con numero telefonico Chile + email + portal de incidencias (SLA con multas UF); integracion contable externa (CGU) es critica y se incluyen ~9 integraciones con sistemas legados (SIAN, INTERMAR, Registro Naves, Planillas practicaje/pilotaje/inspecciones, Contabilidad, Banco Estado, Transbank/Webpay, valor dolar BC/CMF).",
+    "Migracion de datos historicos desde el sistema actual (en produccion desde 2003) esta incluida.",
+    "Se contempla al menos 400 HH de bolsa para desarrollos y mejoras evolutivas dentro del contrato, autorizadas por el administrador de contrato.",
+    "El plazo total de desarrollo es de aprox. 12 meses (Hito 1 al 30-nov-2026; Hitos 2-5 al 30-ago-2027) con 5 hitos secuenciales sujetos a QA de DIRECTEMAR o tercero autorizado."
+  ],
+  "riesgos": [
+    "Regimen de multas UF exigente: 3 UF por dia de atraso por Hito; 5 UF por cada rechazo desde el 4to en QA con tope de 5 correcciones (6ta = termino anticipado); topes de 60/45 UF por Hitos y multas por SLA. Requiere planificacion estricta y buffer de calidad.",
+    "Documentacion tecnica y funcional de los sistemas legados (SIAN, INTERMAR, Registro Naves, Planillas, Contabilidad CGU) puede ser pobre o inexistente, lo que aumenta el esfuerzo real de integracion mas alla del rango bajo.",
+    "Comision de Reconocimiento y Recepcion (Jefe Finanzas + asesor Finanzas + asesor TECMAR) tiene 5 dias habiles para observar y 10 dias habiles el adjudicatario para corregir; hitos son secuenciales (no se puede avanzar al Hito N+1 sin Hito N aprobado).",
+    "El pliego exige asistencia presencial del adjudicatario en dependencias de la DIRECTEMAR (Valparaiso) para: instalacion en servidor, marcha blanca, capacitacion, personal permanente en sitio y asistencia presencial ante falla cuando no se resuelve remoto (bases tecnicas puntos 5.a, 5.i, 5.j, 6.j y clausula 24). Este es un requerimiento estructural del cliente.",
+    "Ley 21.663 de Ciberseguridad exige medidas tecnicas y administrativas + pruebas de pentesting por terceros autorizados durante toda la vigencia del contrato; subsanacion de hallazgos dentro de plazos de bases (potencial esfuerzo adicional no cuantificado).",
+    "Ley 21.719 de Datos Personales entra en vigencia el 01-dic-2026 (mismo periodo del desarrollo); el sistema debe proveer herramientas para cumplirla desde el arranque.",
+    "Ventanas de bloqueo mensuales para actualizaciones/parches: entre dia 25 del mes en curso y dia 10 del mes siguiente por cierres contables (limita ventanas de deploy).",
+    "El proceso anterior (ID 3134-10-LR26) se declaro desierto por no cumplir requisitos, lo que sugiere umbrales tecnicos y de experiencia altos."
+  ],
+  "supuestos_internos": [
+    "KLG participa como subcontratista tecnico del partner intermediario; el partner asume la interfaz formal con DIRECTEMAR y las obligaciones de presencia local en Valparaiso (personal permanente en dependencias, instalacion, marcha blanca, capacitacion, asistencia ante falla).",
+    "Rate KLG al partner USD 20/h; costo interno KLG USD 13/h. Margen minimo para viabilidad 25%.",
+    "Precio total pliego: $434.042.600 CLP IVA incluido = UF 10.929 aprox (UF ~39.708). Desarrollo $314M (~UF 7.907) + Soporte 48m $120M (~UF 3.022). El input inicial menciono UF 9.436 (numeros del presupuesto de mercado 2024, previo al ajuste por robustez y reajuste anual); se uso el actualizado del pliego."
+  ],
+  "riesgos_internos": [
+    "requerimiento de presencialidad no compatible con KLG (equipo remoto en Argentina) — referencia: Bases Tecnicas punto 5.a (asistencia presencial en dependencias DIRECTEMAR ante falla), 5.i.3 (instalacion del SISTEMA integramente por profesionales del adjudicatario supervisado en sitio), 5.j (capacitacion presencial o online en dependencias DIRECTEMAR), 6.j (instalacion presencial en servidores DIRECTEMAR), clausula 24 (personas que trabajaran en las dependencias de la DIRECTEMAR).",
+    "Cliente militar (Armada de Chile) — Codigo de Justicia Militar Arts. 255-257 sanciona divulgacion de informacion clasificada con penas de presidio; expone al equipo de desarrollo a riesgo penal adicional si la informacion se clasifica como reservada.",
+    "El proceso previo (3134-10-LR26) se declaro desierto — umbral tecnico alto y probable friccion para ofertas competitivas; segundo intento con especificaciones actualizadas.",
+    "Bolsa de 400 HH evolutivas + soporte 48 meses agregan cola de compromiso operacional de largo plazo con riesgo cambiario (UF vs USD) y de rotacion de equipo.",
+    "Regimen de multas anuales tope 300 UF puede erosionar margen si hay incidentes de SLA repetidos; ademas 6ta correccion QA = termino anticipado (riesgo binario).",
+    "Ventanas de deploy restringidas por cierre contable mensual dificultan hotfixes y aumentan costo operativo del soporte."
+  ],
+  "viabilidad": {
+    "veredicto": "no-viable",
+    "razones": "Descarte por presencialidad estructural: el pliego exige asistencia presencial permanente de personal del adjudicatario en dependencias de DIRECTEMAR (Valparaiso) para instalacion en servidor, marcha blanca por Hito, capacitacion inicial y a usuarios finales, asistencia presencial ante falla cuando se agotan instancias remotas, y menciona explicitamente a 'personas que trabajaran en las dependencias de la DIRECTEMAR' con reglas de convivencia militar. KLG opera 100% remoto desde Argentina y no puede cumplir este requerimiento por si sola. Adicionalmente, es un cliente militar (Armada) con exposicion penal por Codigo de Justicia Militar y el proceso previo se declaro desierto (umbral tecnico alto).",
+    "sugerencias": "Solo viable si el partner asume integramente la parte presencial (equipo local en Valparaiso para instalacion, marcha blanca, capacitacion y guardia presencial ante fallas). KLG podria ejecutar todo el desarrollo, integraciones, QA, soporte remoto L2/L3 y documentacion, delegando en el partner: (a) firma como oferente y responsabilidad contractual, (b) presencia fisica en Valparaiso durante hitos criticos, (c) mesa de ayuda con numero telefonico Chile, (d) supervision presencial de instalacion en servidores DIRECTEMAR. El detalle de horas queda listo para negociar con partner en ese esquema."
+  },
+  "sdd_viabilidad": "restringido",
+  "bloqueantes_sdd": [
+    "B3: documentacion obligatoria en formato/manuales especificos (manual de instalacion, manual tecnico con diccionario de datos, manual de usuario) — fuente: Bases Tecnicas punto 5.k y Anexo 1 punto 1. Los SDDs se re-formatean al template DIRECTEMAR al final.",
+    "B5: confidencialidad estricta militar aplicable a specs y codigo por tratarse de sistema de recaudacion de la Armada — fuente: Bases Tecnicas punto 4 (Normas Penales sobre materias clasificadas, Codigo Justicia Militar Arts. 255-257) y clausula 23 (Confidencialidad y Reserva). Obliga a mantener SDDs en infraestructura KLG controlada."
+  ],
+  "sdd_notas": "Escenario SDD restringido: la palanca fuerte esta en documentacion tecnica (manuales generados desde los SDDs y re-formateados al template DIRECTEMAR), CRUDs y boilerplate de los modulos administrativos, y tests derivados de RN-XX del domain model. La palanca cae en integraciones con sistemas legados (SIAN, INTERMAR, Contabilidad CGU, planillas de practicaje) donde la documentacion externa es pobre, y en tareas presenciales (instalacion, marcha blanca, capacitacion) donde el ahorro es marginal. Ahorro global esperado 25-30% del esfuerzo tradicional."
+}

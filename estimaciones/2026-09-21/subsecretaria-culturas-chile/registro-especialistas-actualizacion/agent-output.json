@@ -1,0 +1,187 @@
+{
+  "schema_version": 5,
+  "cliente": "subsecretaria-culturas-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 750.0,
+  "vigencia": {
+    "meses_desarrollo": 2,
+    "meses_garantia": 12,
+    "fecha_limite": "2026-11-27"
+  },
+  "convenio_marco": "2234535",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Renovacion del Sistema de Gestion del Registro de Especialistas para la Subsecretaria de las Culturas y las Artes (Chile). Alcance efectivo: Etapa 1 (Registro, Convocatoria y Postulacion) con auth ClaveUnica (OIDC), integracion a servicio de pension de alimentos, RBAC, auditoria y stack React+PHP sobre Docker/GitLab CI/CD. Plazo agresivo (40 dias habiles) y presupuesto UF 750 hacen el proyecto economicamente ajustado; SDD aplica y ayuda a comprimir horas de desarrollo rutinario y documentacion.",
+  "modulos": [
+    {
+      "nombre": "Gestion de proyecto y coordinacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Carta Gantt, plan de actividades, metodologia agil, definicion de equipo y roles (entregable inicial)", "perfil": "pm", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Templates de plan y Gantt asistidos", "sdd_reduccion_pct": 10, "sdd_notas": ""},
+        {"desc": "Reuniones de seguimiento, demos por sprint, minutas y coordinacion con TIC/Fomento/Gabinete", "perfil": "pm", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 15, "ai_notas": "Minutas automatizadas", "sdd_reduccion_pct": 5, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Analisis funcional y diseño de solucion",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Levantamiento AS IS y TO BE, entrevistas con Depto Fomento, definicion de procesos institucionales", "perfil": "fullstack-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 20, "ai_notas": "Estructuracion de hallazgos con IA", "sdd_reduccion_pct": 15, "sdd_notas": "Mejor estructura desde el inicio"},
+        {"desc": "Requerimientos funcionales y no funcionales, historias de usuario, reglas de negocio", "perfil": "fullstack-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Redaccion de HU y RN asistida", "sdd_reduccion_pct": 30, "sdd_notas": "SDDs formalizan RN-XX directamente"},
+        {"desc": "Arquitectura tecnica React+PHP + diseño de API RESTful + modelo de datos", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Templates de arquitectura", "sdd_reduccion_pct": 35, "sdd_notas": "sdd_03_api_contracts + spec_data_model"}
+      ]
+    },
+    {
+      "nombre": "Infraestructura, contenedores y CI/CD",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Docker + Docker Compose para React/PHP+Nginx, config de servicios y variables", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Templates Dockerfile/compose", "sdd_reduccion_pct": 55, "sdd_notas": "Templates deploy re-usables desde infra SDD"},
+        {"desc": "Pipeline GitLab CI/CD (build, tests, validaciones, deploy a dev/qa/prod)", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Boilerplate .gitlab-ci.yml generado", "sdd_reduccion_pct": 50, "sdd_notas": "Pipelines derivados del SDD infra"},
+        {"desc": "Configuracion de 3 ambientes (dev/qa/prod) y estrategia de ramas/tags", "perfil": "devops", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "", "sdd_reduccion_pct": 30, "sdd_notas": "Templates de ambientes"}
+      ]
+    },
+    {
+      "nombre": "Autenticacion y autorizacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Integracion Clave Unica (SSO OIDC/OAuth2) — flujos, callbacks, refresh, manejo de sesion", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Documentacion de ClaveUnica requiere lectura humana; IA ayuda en scaffolding OIDC", "sdd_reduccion_pct": 20, "sdd_notas": "Contrato OIDC especificado en SDD"},
+        {"desc": "Registro alternativo por email + verificacion + bloqueo de duplicados por RUT/DNI", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "CRUD estandar con verificacion mail", "sdd_reduccion_pct": 50, "sdd_notas": "Flujo tipico generable desde spec"},
+        {"desc": "JWT (Sanctum / TymonJWT) + rate limiting + CORS + guards frontend", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Patrones bien conocidos", "sdd_reduccion_pct": 50, "sdd_notas": "Auth boilerplate desde SDD API"},
+        {"desc": "RBAC — perfiles postulante/funcionario/seleccionador + permisos + guardas backend", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Reglas de permisos especificas", "sdd_reduccion_pct": 40, "sdd_notas": "RBAC declarado en sdd_03_api_contracts"}
+      ]
+    },
+    {
+      "nombre": "Registro de especialistas",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Modelo de especialista (chileno/extranjero, con/sin RUT), validaciones de identidad y duplicados", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "", "sdd_reduccion_pct": 40, "sdd_notas": "Entidades desde SDD domain model"},
+        {"desc": "Ficha personal/profesional/administrativa (datos, direccion, discapacidad, etc.)", "perfil": "fullstack-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 45, "ai_notas": "Formularios y validaciones estandar", "sdd_reduccion_pct": 55, "sdd_notas": "Formularios generados desde tipos TS auto-gen"},
+        {"desc": "Adjunto de documentos digitales (certificados, antecedentes) con storage seguro", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 40, "ai_notas": "Patron upload seguro", "sdd_reduccion_pct": 45, "sdd_notas": "Boilerplate upload"},
+        {"desc": "Mantenedor de perfiles/palabras clave y asignacion multiple a especialistas", "perfil": "fullstack-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 45, "ai_notas": "CRUD + M:N con tags", "sdd_reduccion_pct": 55, "sdd_notas": "CRUD generado desde SDD"}
+      ]
+    },
+    {
+      "nombre": "Gestion de convocatorias",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Modelo y CRUD de fondos, lineas y modalidades", "perfil": "backend-ssr", "horas_bajo": 20, "horas_alto": 32, "ai_agilizable_pct": 45, "ai_notas": "CRUD anidado clasico", "sdd_reduccion_pct": 55, "sdd_notas": "Generable desde spec"},
+        {"desc": "Configuracion de periodos, activacion/desactivacion, requisitos minimos y reglas por convocatoria", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 25, "ai_notas": "Reglas dinamicas de negocio", "sdd_reduccion_pct": 30, "sdd_notas": "Estructura de reglas desde SDD"},
+        {"desc": "UI de administracion de convocatorias (frontend)", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 40, "ai_notas": "Formularios y tablas", "sdd_reduccion_pct": 50, "sdd_notas": "Componentes desde tipos TS"}
+      ]
+    },
+    {
+      "nombre": "Gestion de postulaciones",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Formulario dinamico de postulacion con campos y validaciones por fondo/linea/modalidad", "perfil": "fullstack-sr", "horas_bajo": 40, "horas_alto": 64, "ai_agilizable_pct": 25, "ai_notas": "Motor de forms dinamicos requiere criterio", "sdd_reduccion_pct": 30, "sdd_notas": "Definiciones en SDD; UI custom"},
+        {"desc": "Maquina de estados de postulacion (POSTULADO, EN REVISION, NO ADMITIDO, PRESELECCIONADO, SELECCIONADO, DESHABILITADA) con reglas de transicion", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Logica de negocio central", "sdd_reduccion_pct": 30, "sdd_notas": "Estados y transiciones vienen del SDD"},
+        {"desc": "Regla anti-duplicado (una postulacion por combinacion fondo/linea/modalidad por convocatoria)", "perfil": "backend-sr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 30, "ai_notas": "", "sdd_reduccion_pct": 40, "sdd_notas": "RN-XX explicita en SDD"},
+        {"desc": "Adjunto de nuevos documentos a la postulacion (solo estado POSTULADO)", "perfil": "backend-ssr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 40, "ai_notas": "", "sdd_reduccion_pct": 50, "sdd_notas": "Patron ya especificado"},
+        {"desc": "UI de postulante: postular, editar, ver estado (solo lectura post revision)", "perfil": "frontend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "UX especifica del postulante", "sdd_reduccion_pct": 30, "sdd_notas": "Componentes base auto-generados"}
+      ]
+    },
+    {
+      "nombre": "Administracion del sistema",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Gestion de usuarios internos y roles/permisos", "perfil": "fullstack-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 45, "ai_notas": "CRUD estandar", "sdd_reduccion_pct": 55, "sdd_notas": "Generable desde SDD"},
+        {"desc": "Configuracion de parametros del sistema", "perfil": "backend-ssr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 45, "ai_notas": "", "sdd_reduccion_pct": 55, "sdd_notas": "Boilerplate"},
+        {"desc": "Inhabilitar/habilitar postulante con cascada a postulaciones (DESHABILITADA)", "perfil": "backend-sr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 25, "ai_notas": "Regla de cascada", "sdd_reduccion_pct": 35, "sdd_notas": "RN-XX explicita en SDD"}
+      ]
+    },
+    {
+      "nombre": "Integracion pension de alimentos",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Integracion con servicio institucional/registro publico de deuda de pension de alimentos (consulta por RUT + logica de inhabilitacion)", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 15, "ai_notas": "Documentacion externa a validar; parte manual", "sdd_reduccion_pct": 15, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Auditoria y trazabilidad",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Registro de auditoria (usuario, fecha, accion, registro afectado, estado anterior/nuevo) transversal", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Patron audit trail conocido", "sdd_reduccion_pct": 50, "sdd_notas": "Cross-cutting definido en SDD"},
+        {"desc": "Consulta de auditoria para usuarios autorizados (UI + filtros)", "perfil": "frontend-ssr", "horas_bajo": 12, "horas_alto": 24, "ai_agilizable_pct": 45, "ai_notas": "Tabla + filtros", "sdd_reduccion_pct": 50, "sdd_notas": "Componentes auto-generados"}
+      ]
+    },
+    {
+      "nombre": "Seguridad OWASP ASVS",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Hardening: hashing, TLS, headers, sanitizacion, prevencion SQLi/XSS/CSRF, gestion de secretos", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Checklists automatizables", "sdd_reduccion_pct": 30, "sdd_notas": "RNF en sdd_04_nonfunctional"},
+        {"desc": "SAST + reporte de codigo limpio (Altas/Criticas)", "perfil": "devops", "horas_bajo": 12, "horas_alto": 24, "ai_agilizable_pct": 30, "ai_notas": "Herramientas SAST estandar", "sdd_reduccion_pct": 25, "sdd_notas": "Config estandar"},
+        {"desc": "Pentest / ethical hacking + remediaciones", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 10, "ai_notas": "Pentest manual", "sdd_reduccion_pct": 10, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "QA y testing",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Plan de pruebas y casos de prueba funcional", "perfil": "qa", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Generacion asistida de casos", "sdd_reduccion_pct": 50, "sdd_notas": "Casos derivados de RN-XX del SDD"},
+        {"desc": "Tests unitarios backend (Laravel/Symfony)", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 50, "ai_notas": "Tests repetitivos", "sdd_reduccion_pct": 60, "sdd_notas": "Tests uno-a-uno desde RN-XX"},
+        {"desc": "Tests E2E de flujos criticos (registro, postulacion, admin)", "perfil": "qa", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 30, "ai_notas": "Scripts Playwright/Cypress", "sdd_reduccion_pct": 40, "sdd_notas": "Escenarios derivados de contratos API"},
+        {"desc": "Setup fixtures + seed data", "perfil": "qa", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 40, "ai_notas": "", "sdd_reduccion_pct": 55, "sdd_notas": "Seeds desde spec_data_model"},
+        {"desc": "Iteraciones con QA/contraparte del cliente", "perfil": "qa", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 10, "ai_notas": "Coordinacion humana", "sdd_reduccion_pct": 10, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Documentacion tecnica y transferencia",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Documentacion tecnica (arquitectura, modelo de datos, API, despliegue) — ampliada por exigencia de transferencia de codigo + IP", "perfil": "fullstack-sr", "horas_bajo": 32, "horas_alto": 56, "ai_agilizable_pct": 55, "ai_notas": "Redaccion tecnica asistida; incluye ~15% adicional por transferencia obligatoria", "sdd_reduccion_pct": 65, "sdd_notas": "SDDs son la documentacion, se re-formatean al template institucional"},
+        {"desc": "Manuales de operacion, administracion y de usuario", "perfil": "fullstack-ssr", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 55, "ai_notas": "Manual asistido con IA", "sdd_reduccion_pct": 60, "sdd_notas": "Base sale del SDD"},
+        {"desc": "Documentacion de integraciones (ClaveUnica, pension alimentos)", "perfil": "backend-sr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 45, "ai_notas": "", "sdd_reduccion_pct": 60, "sdd_notas": "Contratos ya especificados"},
+        {"desc": "Handover formal + capacitacion tecnica al equipo TIC (habilitar operacion autonoma)", "perfil": "fullstack-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 15, "ai_notas": "Sesiones humanas", "sdd_reduccion_pct": 20, "sdd_notas": "Material acelerado pero sesiones humanas"}
+      ]
+    },
+    {
+      "nombre": "Puesta en produccion y estabilizacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Plan de despliegue, validacion productiva, informe de puesta en marcha", "perfil": "devops", "horas_bajo": 16, "horas_alto": 32, "ai_agilizable_pct": 25, "ai_notas": "Coordinacion con infra cliente", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Estabilizacion 30 dias corridos: atencion de incidentes, correcciones y ajustes", "perfil": "fullstack-sr", "horas_bajo": 40, "horas_alto": 80, "ai_agilizable_pct": 20, "ai_notas": "Analisis de incidentes reales", "sdd_reduccion_pct": 15, "sdd_notas": "Poca reduccion — bugs reales"}
+      ]
+    }
+  ],
+  "supuestos": [
+    "Alcance efectivo cotizado: Etapa 1 (Registro, Convocatoria y Postulacion). Etapa 2 (evaluacion/seleccion) queda fuera del monto UF 750 y se aborda como fase posterior contratada por separado.",
+    "Cliente proveera credenciales de integracion con ClaveUnica (produccion y sandbox) dentro de los primeros 5 dias habiles.",
+    "El servicio de consulta de deuda de pension de alimentos esta disponible via API institucional documentada.",
+    "Cliente aporta GitLab institucional operativo y ambientes dev/qa/prod con acceso remoto habilitado desde inicio.",
+    "Todas las reuniones (levantamiento, demos, seguimiento) se realizan por Microsoft Teams o Google Meet. No hay presencial requerido.",
+    "Se entrega transferencia completa de codigo fuente + IP al cierre, con documentacion tecnica ampliada para habilitar operacion autonoma del equipo TIC.",
+    "Metodologia agil segun ceremonias razonables (sprints cortos, demos, backlog), sin exigencia de framework Scrum estricto.",
+    "Contraparte funcional (Departamento de Fomento) disponible para validaciones semanales en ventana acordada."
+  ],
+  "riesgos": [
+    "Plazo agresivo: 40 dias habiles para levantamiento + diseño + desarrollo + QA + puesta en produccion es apretado. Cualquier demora en definiciones de negocio comprime QA y estabilizacion.",
+    "Formulario de postulacion dinamico por fondo/linea/modalidad puede escalar en complejidad segun reglas reales — a validar en levantamiento.",
+    "Integracion con servicio de deuda de pension de alimentos depende de disponibilidad y calidad de documentacion del servicio institucional.",
+    "Pentest y SAST podrian gatillar remediaciones no previstas si el alcance de vulnerabilidades es amplio.",
+    "Fecha objetivo (proceso 2027) presiona por priorizacion agresiva sobre alcance minimo funcional."
+  ],
+  "supuestos_internos": [
+    "Presupuesto UF 750 (~USD 32k) es muy ajustado para el alcance completo declarado. Solo entra Etapa 1; Etapa 2 y siguientes deben negociarse aparte.",
+    "Aplicar escenario SDD para comprimir horas en documentacion, CRUDs y tests. Sin SDD el proyecto queda debajo del margen minimo (25%).",
+    "Convenio Marco 2234535 puede aplicar tramo de descuento adicional — restar antes de calcular margen final.",
+    "Estabilizacion 30 dias corridos + garantia 1 año post entrega es carga recurrente KLG no facturable directa; distribuir en overhead.",
+    "Transferencia de codigo fuente + IP + capacitacion agresiva reduce chance de mantencion evolutiva posterior con este cliente."
+  ],
+  "riesgos_internos": [
+    "Rentabilidad marginal: con horas del rango bajo y aplicando SDD, el margen operativo real cae al piso del 25%. Cualquier desvio en integraciones o remediacion pentest lo pone en rojo.",
+    "Cliente exige guia de continuidad tecnologica sin dependencia del proveedor → no hay ancla comercial post-entrega.",
+    "Etapa 2 mencionada pero no incluida: riesgo que el cliente presione durante Etapa 1 para incluir features de evaluacion/seleccion sin recontratacion.",
+    "Estabilizacion 30 dias corridos + garantia 1 año implican dedicacion residual que debe reservarse; no facturable en el hito.",
+    "TDR menciona 'brechas tecnicas y funcionales que impidieron el despliegue completo' de la solucion previa CDC 2024 — sugerente de retrabajo o expectativas altas sobre calidad del entregable."
+  ],
+  "viabilidad": {
+    "veredicto": "ajustado",
+    "razones": "Presupuesto UF 750 (aprox USD 32k) y plazo de 40 dias habiles calzan de manera muy ajustada con el alcance declarado. Con horas del rango bajo y aplicando escenario SDD, entra dentro del margen minimo del 25%. Sin SDD y con horas del rango alto, el proyecto queda debajo del piso de viabilidad. No hay presencialidad exigida (chequeado: TDR solo describe integraciones tecnicas, gobernanza documental y transferencia de conocimiento; ninguna clausula de reuniones presenciales ni instalacion en dependencias del cliente).",
+    "sugerencias": "Cerrar Etapa 1 como scope contractual explicito antes de firmar. Negociar Etapa 2 como fase separada. Confirmar que integraciones (ClaveUnica + pension alimentos) tengan documentacion disponible antes de arranque para evitar retrabajo. Apalancar SDD desde el dia 0 para acelerar CRUDs, tests y documentacion tecnica."
+  },
+  "sdd_viabilidad": "viable",
+  "bloqueantes_sdd": [
+    "B4 (leve): metodologia agil obligatoria — SDD encaja como artefactos de diseño dentro de la metodologia agil, sin perdida significativa de ahorro (fuente: TDR seccion 3.c y 5.1.a)"
+  ],
+  "sdd_notas": "SDD aplica plenamente: no hay prohibicion de IA generativa, no hay auditoria formal externa linea-a-linea de codigo, no hay plantilla institucional obligatoria de documentacion (solo contenido minimo). Palancas SDD mas fuertes en este pliego: documentacion tecnica (que ademas se amplia por transferencia obligatoria de IP), tests unitarios derivados de RN de las postulaciones, CRUDs de convocatorias/perfiles/usuarios generados desde spec, y componentes frontend auto-generados desde tipos OpenAPI. Perfil greenfield con dominio claro → reduccion total esperada en el rango 35-40% del escenario tradicional."
+}

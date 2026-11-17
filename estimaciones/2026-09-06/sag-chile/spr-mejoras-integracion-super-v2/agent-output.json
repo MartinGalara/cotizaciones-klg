@@ -1,0 +1,194 @@
+{
+  "schema_version": 5,
+  "cliente": "sag-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 1400,
+  "vigencia": {
+    "meses_desarrollo": 8,
+    "meses_garantia": null,
+    "fecha_limite": null
+  },
+  "convenio_marco": "Convenio Marco Desarrollo de Software (Chilecompra)",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Desarrollo de 8 mejoras funcionales sobre el Sistema de Subdivision de Predios Rusticos (SPR) del SAG, incluyendo integracion con la plataforma SUPER, nuevo SSO institucional, firma electronica de resoluciones, integracion con mecanismo de IA proporcionado por el SAG y validacion de pagos contra Portal de Pagos. Stack impuesto: NodeJS + Angular + SQL Server + microservicios en Kubernetes, gestionado en Azure DevOps del SAG. Metodologia agil (Scrum) obligatoria. Plazo 8 meses, dos hitos (70/30). Presupuesto 1400 UF IVA incluido.",
+  "modulos": [
+    {
+      "nombre": "A. Integracion SPR - SUPER",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis funcional de estados, secuencialidad y responsables SUPER; lineamientos SAG", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "IA ayuda a estructurar mapping de estados; validacion humana con SAG", "sdd_reduccion_pct": 15, "sdd_notas": "Levantamiento estructurado desde SDD del dominio"},
+        {"desc": "Diseno de contratos API de integracion (OpenAPI) SPR<->SUPER", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "OpenAPI + tipos generados", "sdd_reduccion_pct": 45, "sdd_notas": "Contratos derivados de sdd_03_api_contracts"},
+        {"desc": "Implementacion microservicio de integracion (envio de estados, actualizacion de avance)", "perfil": "backend-sr", "horas_bajo": 48, "horas_alto": 72, "ai_agilizable_pct": 30, "ai_notas": "Boilerplate y serializacion asistidos", "sdd_reduccion_pct": 30, "sdd_notas": "Logica de mapping es especifica; scaffolding acelerado"},
+        {"desc": "Envio del acto administrativo final firmado a SUPER (payload + evidencia)", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Logica de negocio y validaciones custom", "sdd_reduccion_pct": 25, "sdd_notas": ""},
+        {"desc": "Consistencia y trazabilidad de la informacion intercambiada (retries, idempotencia, logs)", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Patrones conocidos", "sdd_reduccion_pct": 30, "sdd_notas": "Patron de resiliencia parametrizado"},
+        {"desc": "Ajustes en front SPR para reflejar estados/avance interoperables", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 28, "ai_agilizable_pct": 40, "ai_notas": "Componentes Angular estandar", "sdd_reduccion_pct": 40, "sdd_notas": "Tipos TS auto-generados desde OpenAPI"},
+        {"desc": "Pruebas de integracion end-to-end contra ambientes SUPER (mock/QA)", "perfil": "qa", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Casos de prueba semi-automaticos", "sdd_reduccion_pct": 40, "sdd_notas": "Casos derivados de contratos"}
+      ]
+    },
+    {
+      "nombre": "B. Cambio de mecanismo de autenticacion institucional (SSO)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis del nuevo IdP institucional SAG y mapeo con perfiles/permisos existentes", "perfil": "backend-sr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 20, "ai_notas": "Doc oficial", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Implementacion de flujo SSO (OAuth/SAML) en backend NodeJS", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Libs establecidas", "sdd_reduccion_pct": 40, "sdd_notas": "Patron auth reutilizable"},
+        {"desc": "Ajustes en frontend Angular (login, callback, refresh, guards)", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Boilerplate Angular", "sdd_reduccion_pct": 40, "sdd_notas": "Guards y interceptores estandar"},
+        {"desc": "Migracion y compatibilidad con perfiles y permisos vigentes; continuidad operativa", "perfil": "backend-sr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 20, "ai_notas": "Analisis case-by-case", "sdd_reduccion_pct": 20, "sdd_notas": ""},
+        {"desc": "Pruebas funcionales y de seguridad del nuevo SSO", "perfil": "qa", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 20, "ai_notas": "", "sdd_reduccion_pct": 30, "sdd_notas": "Casos derivados de contrato de auth"}
+      ]
+    },
+    {
+      "nombre": "C. Reasignacion de solicitudes entre funcionarios",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Diseno funcional y modelo de datos (motivo, historico, actor, timestamp)", "perfil": "backend-ssr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 30, "ai_notas": "", "sdd_reduccion_pct": 35, "sdd_notas": "Entidades desde domain model"},
+        {"desc": "Endpoint reasignacion + validaciones de rol/permiso", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "CRUD guiado", "sdd_reduccion_pct": 50, "sdd_notas": "CRUD generado desde OpenAPI"},
+        {"desc": "Registro de auditoria y trazabilidad del cambio", "perfil": "backend-ssr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 40, "ai_notas": "", "sdd_reduccion_pct": 50, "sdd_notas": ""},
+        {"desc": "UI Angular: modal reasignacion, listado de reasignaciones, filtros", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "Componentes tabla/form estandar", "sdd_reduccion_pct": 50, "sdd_notas": "Formularios generados desde tipos TS"},
+        {"desc": "Pruebas funcionales", "perfil": "qa", "horas_bajo": 8, "horas_alto": 12, "ai_agilizable_pct": 20, "ai_notas": "", "sdd_reduccion_pct": 40, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "D. Generacion y firma electronica de resoluciones",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis del flujo (generacion, revision, aprobacion, firma, almacenamiento)", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 20, "ai_notas": "", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Motor de generacion documental (plantillas + merge de datos)", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 30, "ai_notas": "Templating asistido", "sdd_reduccion_pct": 35, "sdd_notas": "Templates parametrizados desde spec"},
+        {"desc": "Workflow de revision/aprobacion con estados y roles", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 25, "ai_notas": "", "sdd_reduccion_pct": 30, "sdd_notas": "Maquina de estados desde SDD"},
+        {"desc": "Integracion con servicio de firma electronica institucional (FirmaGob / equivalente SAG)", "perfil": "backend-sr", "horas_bajo": 32, "horas_alto": 48, "ai_agilizable_pct": 15, "ai_notas": "Integracion legacy con particularidades", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Almacenamiento seguro del documento firmado + trazabilidad completa", "perfil": "backend-ssr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 30, "ai_notas": "", "sdd_reduccion_pct": 35, "sdd_notas": ""},
+        {"desc": "UI Angular: bandeja de resoluciones, editor, botones revision/firma", "perfil": "frontend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 35, "ai_notas": "Componentes semicomplejos", "sdd_reduccion_pct": 30, "sdd_notas": ""},
+        {"desc": "Pruebas funcionales del ciclo completo generacion-firma-descarga", "perfil": "qa", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 20, "ai_notas": "", "sdd_reduccion_pct": 30, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "E. Retroceso de solicitudes a etapa anterior",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Diseno funcional del retroceso controlado (etapas, motivos, autorizaciones)", "perfil": "backend-sr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 25, "ai_notas": "", "sdd_reduccion_pct": 25, "sdd_notas": ""},
+        {"desc": "Endpoint retroceso + validaciones de integridad + motivo", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 28, "ai_agilizable_pct": 35, "ai_notas": "", "sdd_reduccion_pct": 40, "sdd_notas": "Reglas RN-XX del domain model"},
+        {"desc": "Historial de actuaciones (append-only, versionado del estado)", "perfil": "backend-ssr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 30, "ai_notas": "", "sdd_reduccion_pct": 40, "sdd_notas": ""},
+        {"desc": "UI Angular: dialogo de retroceso, seleccion de etapa, motivo obligatorio", "perfil": "frontend-ssr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 40, "ai_notas": "", "sdd_reduccion_pct": 45, "sdd_notas": "Formulario generado"},
+        {"desc": "Pruebas funcionales y regresion del flujo global de estados", "perfil": "qa", "horas_bajo": 12, "horas_alto": 16, "ai_agilizable_pct": 20, "ai_notas": "", "sdd_reduccion_pct": 30, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "F. Restriccion / optimizacion visualizacion de auditoria",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis de performance actual y definicion de politica de acceso a auditoria", "perfil": "backend-sr", "horas_bajo": 8, "horas_alto": 12, "ai_agilizable_pct": 20, "ai_notas": "", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Optimizacion consulta (indices, paginacion, filtros server-side, particionado)", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 28, "ai_agilizable_pct": 25, "ai_notas": "", "sdd_reduccion_pct": 25, "sdd_notas": ""},
+        {"desc": "Ajustes UI para filtros + paginacion + control de acceso", "perfil": "frontend-ssr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 40, "ai_notas": "", "sdd_reduccion_pct": 45, "sdd_notas": ""},
+        {"desc": "Pruebas de carga sobre volumen historico", "perfil": "qa", "horas_bajo": 8, "horas_alto": 14, "ai_agilizable_pct": 10, "ai_notas": "", "sdd_reduccion_pct": 15, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "G. Validacion documental mediante IA (mecanismo SAG)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis del mecanismo IA provisto por el SAG (contratos, formatos, seguridad)", "perfil": "backend-sr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 15, "ai_notas": "Documentacion probablemente escasa", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Cliente de integracion (envio de documentos, recepcion de resultado)", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 25, "ai_notas": "", "sdd_reduccion_pct": 25, "sdd_notas": ""},
+        {"desc": "Procesamiento de resultado, incorporacion al flujo de tramitacion", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 25, "ai_notas": "", "sdd_reduccion_pct": 25, "sdd_notas": ""},
+        {"desc": "Registro y trazabilidad de validaciones (auditoria)", "perfil": "backend-ssr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 30, "ai_notas": "", "sdd_reduccion_pct": 40, "sdd_notas": ""},
+        {"desc": "UI Angular: mostrar resultado de validacion IA en la HU asociada", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 35, "ai_notas": "", "sdd_reduccion_pct": 40, "sdd_notas": "Componentes generados desde OpenAPI"},
+        {"desc": "Pruebas funcionales con documentos reales/simulados", "perfil": "qa", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 15, "ai_notas": "", "sdd_reduccion_pct": 15, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "H. Registro y validacion de pagos manuales (SPS + Portal de Pagos)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Analisis funcional del flujo SPS y contrato con Portal de Pagos", "perfil": "backend-sr", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 20, "ai_notas": "", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Integracion con Portal de Pagos (consulta estado SPS)", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 20, "ai_notas": "Integracion legacy sin docs profundas", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Endpoint registro de pago manual + validaciones (existe, corresponde, pagada)", "perfil": "backend-ssr", "horas_bajo": 16, "horas_alto": 28, "ai_agilizable_pct": 35, "ai_notas": "", "sdd_reduccion_pct": 40, "sdd_notas": "Validaciones desde RN-XX"},
+        {"desc": "Transicion automatica a etapa recepcion cuando el pago se valida", "perfil": "backend-ssr", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 30, "ai_notas": "", "sdd_reduccion_pct": 35, "sdd_notas": ""},
+        {"desc": "UI Angular: formulario ingreso SPS + feedback de validacion", "perfil": "frontend-ssr", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 40, "ai_notas": "", "sdd_reduccion_pct": 45, "sdd_notas": "Formulario generado desde tipos TS"},
+        {"desc": "Pruebas funcionales end-to-end con Portal de Pagos QA", "perfil": "qa", "horas_bajo": 12, "horas_alto": 20, "ai_agilizable_pct": 15, "ai_notas": "", "sdd_reduccion_pct": 15, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Overhead de proyecto (setup, kick off, ceremonias, coordinacion)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Reunion tecnica inicial + revision Guia de Desarrollo SAG + kick off", "perfil": "pm", "horas_bajo": 16, "horas_alto": 24, "ai_agilizable_pct": 10, "ai_notas": "", "sdd_reduccion_pct": 5, "sdd_notas": ""},
+        {"desc": "Setup del proyecto en Azure DevOps (repos, pipelines, Wiki, tableros)", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 40, "ai_notas": "Templates SAG existentes", "sdd_reduccion_pct": 45, "sdd_notas": "Infra templates reusables"},
+        {"desc": "Carta Gantt y planificacion general de Sprints", "perfil": "pm", "horas_bajo": 8, "horas_alto": 16, "ai_agilizable_pct": 25, "ai_notas": "", "sdd_reduccion_pct": 10, "sdd_notas": ""},
+        {"desc": "Scrum Master: ceremonias (planning, daily, review, retro) durante 8 meses", "perfil": "pm", "horas_bajo": 160, "horas_alto": 220, "ai_agilizable_pct": 5, "ai_notas": "Minutas asistidas", "sdd_reduccion_pct": 5, "sdd_notas": ""},
+        {"desc": "Coordinacion tecnica con QA SAG y contrapartes (backlog, refinamiento)", "perfil": "pm", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 10, "ai_notas": "", "sdd_reduccion_pct": 5, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Aseguramiento de calidad (QA propio proveedor)",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Plan de Pruebas maestro + estrategia QA", "perfil": "qa", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 30, "ai_notas": "Templates reutilizables", "sdd_reduccion_pct": 40, "sdd_notas": "Plan derivado de contratos y RN"},
+        {"desc": "Diseno y ejecucion de casos por sprint (funcional + regresion)", "perfil": "qa", "horas_bajo": 120, "horas_alto": 180, "ai_agilizable_pct": 25, "ai_notas": "Casos derivados de HU", "sdd_reduccion_pct": 40, "sdd_notas": "Casos generados desde SDD por HU"},
+        {"desc": "Matriz de trazabilidad HU-CA-CP + informes por sprint", "perfil": "qa", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 40, "ai_notas": "Semi-automatico", "sdd_reduccion_pct": 55, "sdd_notas": "Trazabilidad auto-generada desde SDD/HU"},
+        {"desc": "Coordinacion con QA interno SAG (defectos, retesting)", "perfil": "qa", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 10, "ai_notas": "", "sdd_reduccion_pct": 10, "sdd_notas": ""}
+      ]
+    },
+    {
+      "nombre": "Documentacion, despliegue y garantia",
+      "compromiso_horas": null,
+      "tareas": [
+        {"desc": "Documentacion tecnica (arquitectura, API, base de datos) en Wiki Azure DevOps", "perfil": "backend-sr", "horas_bajo": 40, "horas_alto": 60, "ai_agilizable_pct": 50, "ai_notas": "Docs asistidas", "sdd_reduccion_pct": 60, "sdd_notas": "SDDs re-formateados a Wiki SAG"},
+        {"desc": "Documentacion funcional, configuracion, despliegue y rollback", "perfil": "backend-ssr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 45, "ai_notas": "", "sdd_reduccion_pct": 55, "sdd_notas": "Docs generadas desde specs"},
+        {"desc": "Handover formal + sesiones de traspaso al equipo SAG (transferencia codigo fuente + IP)", "perfil": "backend-sr", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 10, "ai_notas": "Sesiones humanas", "sdd_reduccion_pct": 15, "sdd_notas": ""},
+        {"desc": "Apoyo al paso a produccion (deploy en infra SAG) y ventana de estabilizacion", "perfil": "devops", "horas_bajo": 24, "horas_alto": 40, "ai_agilizable_pct": 15, "ai_notas": "", "sdd_reduccion_pct": 10, "sdd_notas": ""},
+        {"desc": "Reserva de garantia (correccion de bugs post-entrega)", "perfil": "fullstack-ssr", "horas_bajo": 60, "horas_alto": 100, "ai_agilizable_pct": 25, "ai_notas": "", "sdd_reduccion_pct": 20, "sdd_notas": ""}
+      ]
+    }
+  ],
+  "supuestos": [
+    "Ambientes de desarrollo, QA y produccion son provistos por el SAG (no se estima infraestructura propia).",
+    "El detalle funcional se recibe como Historias de Usuario con criterios de aceptacion registrados en Azure DevOps del SAG.",
+    "El mecanismo de validacion documental por IA es provisto y hosteado por el SAG; el proveedor solo integra contra el.",
+    "El servicio de firma electronica institucional (o equivalente) esta operativo y con documentacion tecnica disponible.",
+    "El nuevo IdP institucional (SSO) esta operativo con documentacion tecnica de contratos disponible al inicio del proyecto.",
+    "La plataforma SUPER expone los contratos de integracion documentados y ambientes QA/homologacion accesibles.",
+    "El Portal de Pagos expone endpoint de consulta de estado por SPS documentado y con ambiente QA.",
+    "Equipo minimo obligatorio: 4 profesionales senior (Arquitecto, Desarrollador, Scrum Master, QA) con las tecnologias exigidas (NodeJS, Angular, SQL Server, microservicios, Kubernetes, Azure DevOps).",
+    "Todos los profesionales acreditan >= 5 anos de experiencia post-titulacion (requisito minimo del pliego).",
+    "El SAG mantiene la propiedad exclusiva y plena del codigo fuente e IP; incluye handover formal y transferencia al equipo SAG al finalizar (impacto ~10-15% en documentacion y handover ya considerado).",
+    "El codigo se gestiona exclusivamente en Azure DevOps del SAG (prohibido usar repositorios externos).",
+    "Metodologia Scrum obligatoria con Sprints, dailies opcionales, reviews y retros.",
+    "La comunicacion oficial es via correo institucional y Microsoft Teams; las reuniones se ejecutan por Teams.",
+    "El horario de coordinacion es lunes a jueves 07:00-19:00 y viernes 07:00-18:00 hora Chile (aprox 4 hs de solape horario con Argentina)."
+  ],
+  "riesgos": [
+    "El mecanismo de IA del SAG es provisto por el cliente: cualquier cambio de contrato o demora en su disponibilidad impacta el hito 1.",
+    "Integracion con SUPER, Portal de Pagos y firma electronica dependen de terceros; latencia de coordinacion puede afectar el cronograma de 8 meses.",
+    "El pliego exige que el equipo pueda asistir a reuniones presenciales previamente coordinadas — requiere ser aclarado antes de la oferta.",
+    "El pago del hito 1 (70%) esta condicionado a la finalizacion de 4 requerimientos criticos (A, B, D, G); un atraso en cualquiera bloquea el pago mayor.",
+    "Restricciones del Convenio Marco (descuento por tramo UTM Chilecompra) reducen el precio efectivo cobrable respecto al monto nominal 1400 UF.",
+    "Guia de Desarrollo SAG obliga a patrones especificos (microservicios, Kubernetes, plantillas institucionales) — costo de adecuacion a lineamientos.",
+    "Prohibicion expresa del SAG de enviar codigo fuente o datos sensibles a herramientas de IA publicas no aprobadas (Normativa 11.9.4 Guia v6)."
+  ],
+  "supuestos_internos": [
+    "El equipo obligatorio de 4 senior full-dedicacion durante 8 meses es un consumo grande de perfiles caros; margen se comprime.",
+    "El overhead de Scrum Master senior full-dedicado (requisito minimo) es sub-optimo para KLG donde tipicamente Scrum se distribuye.",
+    "El limite de asignacion simultanea (Dev <= 3 proyectos SAG, SM <= 4 proyectos SAG) obliga a declaracion jurada y limita reutilizacion de perfiles.",
+    "El escenario SDD queda restringido: la normativa 11.9.4 SAG prohibe enviar codigo propietario a IA publica, lo que limita nuestras herramientas habituales (Claude Code, Copilot cloud) al codigo del proyecto — el ahorro SDD real cae fuerte."
+  ],
+  "riesgos_internos": [
+    "requerimiento de presencialidad no compatible con KLG (equipo remoto en Argentina) — referencia: Requerimiento pag. 12, seccion 'Consideraciones Generales' punto II: 'El equipo del proveedor debera tener disponibilidad para asistir, cuando el SAG lo requiera, a reuniones presenciales previamente coordinadas'.",
+    "Presupuesto 1400 UF IVA incluido para 8 meses con equipo minimo de 4 senior es ajustado; el descuento Chilecompra por tramo UTM lo comprime aun mas.",
+    "El SAG dispone de QA interno propio, lo que suma iteraciones de correccion no siempre acotadas — riesgo de rework post-QA cliente.",
+    "Firma electronica institucional y Portal de Pagos suelen ser sistemas legacy con documentacion pobre — riesgo de sobrecosto en integraciones G, D y H.",
+    "Dependencia de que el 'mecanismo de IA del SAG' este operativo y estable en el timing del hito 1 (70% del pago).",
+    "Modelo llave en mano dificultado por el hecho de que el codigo se gestiona en Azure DevOps del SAG y hay reglas institucionales estrictas — menor autonomia operativa."
+  ],
+  "viabilidad": {
+    "veredicto": "no-viable",
+    "razones": "Bloqueo estructural: el pliego (pag. 12, Consideraciones Generales punto II) exige que el equipo del proveedor tenga disponibilidad para asistir, cuando el SAG lo requiera, a reuniones presenciales previamente coordinadas. KLG opera 100% remoto desde Argentina y esa clausula, incluso siendo un derecho unilateral del cliente, gatilla el descarte automatico segun la politica interna. Complementariamente, el presupuesto 1400 UF IVA incluido para 8 meses con equipo minimo de 4 senior post-descuento Chilecompra deja margen muy ajustado.",
+    "sugerencias": "Si el partner puede aclarar/negociar que las reuniones presenciales sean opcionales (o virtuales via Teams como el resto de la comunicacion oficial declarada en el mismo pliego), la licitacion volveria a evaluarse. El detalle de horas por modulo ya esta preparado para esa negociacion."
+  },
+  "sdd_viabilidad": "no-aplica",
+  "bloqueantes_sdd": [
+    "B1: prohibicion explicita de enviar codigo fuente propietario, datos sensibles o secretos del SAG a herramientas de IA publicas o no aprobadas (fuente: guia_desarrollo_v6 seccion 11.9.4 'Uso de IA para desarrollar eficientemente')",
+    "B4: metodologia Scrum obligatoria con Sprints, planning, daily, review y retro (fuente: requerimiento pag. 9-11 'Alcance de la contratacion' + Requerimiento Tecnico Minimo 6 'Experiencia del Scrum Master')",
+    "B3: documentacion obligatoria en Wiki de Azure DevOps del SAG y plantillas institucionales (fuente: requerimiento pag. 10-12 'Documentacion' + guia_desarrollo_v6 seccion 11.7)"
+  ],
+  "sdd_notas": "SDD queda en 'no-aplica' por bloqueante duro B1: la normativa SAG 11.9.4 prohibe enviar codigo fuente propietario a herramientas de IA publicas o no aprobadas, lo que restringe SDD a un stack de IA local (Ollama u otras aprobadas por el SAG). El ahorro real cae al 30-50% del previsto. Recomendacion: negociar con el SAG un stack de IA hosteado por KLG (aire-gapped, sin exfiltracion) o declinar el escenario SDD para esta licitacion. Adicionalmente, B4 (Scrum obligatorio) y B3 (docs en plantilla institucional) son suaves y compatibles con SDD como artefactos de diseno + re-formateo final."
+}

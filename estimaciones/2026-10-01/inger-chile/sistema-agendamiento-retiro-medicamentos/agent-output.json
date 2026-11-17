@@ -1,0 +1,629 @@
+{
+  "schema_version": 5,
+  "cliente": "inger-chile",
+  "moneda_original": "CLP",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": null,
+  "vigencia": {
+    "meses_desarrollo": null,
+    "meses_garantia": null,
+    "fecha_limite": null
+  },
+  "convenio_marco": null,
+  "transferencia_codigo_fuente": false,
+  "resumen_ejecutivo": "Sistema web para INGER (hospital geriatrico chileno) para agendamiento autonomo de retiro de medicamentos en farmacia, con control de aforo, subrogancias y bitacora. Alcance claro, dominio acotado, desacoplado de la ficha clinica (solo identificadores). Documento es alcance tecnico interno, no pliego formal: faltan datos administrativos/economicos.",
+  "modulos": [
+    {
+      "nombre": "Setup inicial, arquitectura y modelo de datos",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Setup repo, estructura base backend+frontend, lineamientos, CI inicial",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Scaffolding, templates y boilerplate acelerables con IA.",
+          "sdd_reduccion_pct": 65,
+          "sdd_notas": "Scaffolding y templates generados desde spec."
+        },
+        {
+          "desc": "Diseno arquitectura y decisiones tecnicas (desacoplamiento, transaccionalidad, responsive)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Templates de decisiones; validacion humana.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Templates de decisiones ya definidos en SDDs KLG."
+        },
+        {
+          "desc": "Modelo de datos (ordenes, citas, bloques horarios, usuarios, subrogancias, bitacora)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Entidades acelerables; indices y restricciones de concurrencia requieren criterio humano.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Entidades salen de SDD domain model; migraciones generadas."
+        }
+      ]
+    },
+    {
+      "nombre": "Autenticacion y RBAC (operadores, jefatura, admin)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Login usuario/pass para personal interno con sesiones + timeout 2hs (RF09)",
+          "perfil": "backend-sr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patron conocido; IA acelera boilerplate.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Patron auth ya spec-ificado; CRUD de sesion generable."
+        },
+        {
+          "desc": "RBAC con roles (Paciente, Operador, TENS, Jefatura/Admin, Subrogante)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Matriz de permisos repetitiva; logica humana.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Matriz RBAC definida en sdd_api_contracts."
+        },
+        {
+          "desc": "ABM de usuarios internos del sistema",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "CRUD estandar.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "CRUD generado desde OpenAPI."
+        }
+      ]
+    },
+    {
+      "nombre": "Carga de ordenes de retiro (HU01, RF01, RF02)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Carga unitaria de orden con validaciones (sin datos clinicos)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Formulario + validaciones acelerables.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Formulario y validaciones derivadas de domain model."
+        },
+        {
+          "desc": "Carga masiva por planilla estructurada con validacion y feedback de errores",
+          "perfil": "backend-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Parser y validaciones por fila.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Pipeline bulk-import KLG re-usable."
+        },
+        {
+          "desc": "Generacion de clave unica aleatoria no secuencial de alta longitud por orden",
+          "perfil": "backend-sr",
+          "horas_bajo": 8,
+          "horas_alto": 16,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Generador criptografico simple.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Patron en spec; implementacion generable."
+        }
+      ]
+    },
+    {
+      "nombre": "Notificaciones y envio de convocatoria (HU02, RF03)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Integracion canal de envio (email y/o SMS) con proveedor",
+          "perfil": "backend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "SDK de proveedor; config humana.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Contrato de proveedor spec-ificado; wrapper reusable."
+        },
+        {
+          "desc": "Template de notificacion con enlace seguro (sin datos clinicos)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Template HTML/text acelerable.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Template parametrizable derivable."
+        },
+        {
+          "desc": "Registro de envio en bitacora (fecha, hora, destinatario)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 8,
+          "horas_alto": 12,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Hook sobre proveedor.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Modelo bitacora definido en SDD."
+        }
+      ]
+    },
+    {
+      "nombre": "Portal publico paciente - agendamiento (HU03, RF04, RF05, RF11)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Interfaz publica responsive de validacion de clave unica",
+          "perfil": "frontend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "UI simple pero UX critica; parte humana.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "UX especifica; tipos generados desde OpenAPI."
+        },
+        {
+          "desc": "Backend validacion de clave + expiracion + mensajes neutros (RF04)",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Endpoint acotado con reglas claras.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Reglas RN de validacion en spec."
+        },
+        {
+          "desc": "UI seleccion de dia y bloque horario (grilla responsive)",
+          "perfil": "frontend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Componente de calendario custom.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "UX custom; componentes base generables."
+        },
+        {
+          "desc": "Backend consulta de disponibilidad por bloque con cupos (RF05)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Logica de aforo; queries optimizadas.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Entidades y queries derivadas de domain model."
+        },
+        {
+          "desc": "Mecanismo transaccional anti-sobreventa (lock pesimista/optimista en reserva)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Logica critica de concurrencia; validacion humana.",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Patron de concurrencia definido en SDD."
+        },
+        {
+          "desc": "Comprobante digital + inhabilitacion de clave post-reserva",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Pantalla simple + estado.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Flujo definido en spec; UI generable."
+        }
+      ]
+    },
+    {
+      "nombre": "Nomina de preparacion anticipada (HU04, RF06)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Logica de consolidado cronologico del dia siguiente habil",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Query con reglas de dia habil.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Query derivada del domain model."
+        },
+        {
+          "desc": "Vista web del listado + export/impresion (PDF/XLSX)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Export estandar; template simple.",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Reporte parametrizable derivado del template SDD."
+        }
+      ]
+    },
+    {
+      "nombre": "Validacion de entrega en ventanilla (HU05, RF07)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "UI operador ventanilla: busqueda por codigo/ID paciente, estado cita",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "UI de busqueda estandar; UX optimizada para velocidad.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Pantallas CRUD con tipos auto-generados."
+        },
+        {
+          "desc": "Endpoint busqueda y endpoint confirmacion entrega (atomico, no duplicable)",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Endpoints acotados; regla de bloqueo.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Reglas de estado en spec; endpoints generables."
+        }
+      ]
+    },
+    {
+      "nombre": "Subrogancia programada e inmediata (HU06, HU07, RF08)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Modelo de subrogancia: titular, suplente, rango temporal, auto-revocacion",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Logica temporal + jobs de revocacion.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Modelo definido en domain SDD."
+        },
+        {
+          "desc": "Subrogancia programada por titular (HU06): UI + flujo",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Formulario + fechas; UI estandar.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Formulario y validaciones generables."
+        },
+        {
+          "desc": "Subrogancia por contingencia por jefatura (HU07) + motivo + registro",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Flujo similar; permisos elevados.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Reusa patron de subrogancia programada."
+        },
+        {
+          "desc": "Doble trazabilidad en bitacora (ejecutor + titular subrogado)",
+          "perfil": "backend-sr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Hook en logging con contexto de sesion.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Contexto de auditoria spec-ificado."
+        }
+      ]
+    },
+    {
+      "nombre": "Configuracion de calendario y aforo (HU08)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "ABM dias habiles, rangos horarios, duracion de bloque, cupos",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Configuracion rica; UI con validaciones.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Entidades y UI de configuracion generables."
+        },
+        {
+          "desc": "Bloqueo de dias festivos y ventanas de suspension",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "CRUD de excepciones.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "CRUD estandar."
+        }
+      ]
+    },
+    {
+      "nombre": "Reportes y estadisticas (HU09)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Dashboard con metricas: % agendamiento, inasistencias, tiempos de entrega",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Widgets estandar + queries.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Widgets generables desde tipos de API."
+        },
+        {
+          "desc": "Filtros por periodo y unidad + export a formatos estandar",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Patron estandar KLG.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Pipeline de exports reusable."
+        }
+      ]
+    },
+    {
+      "nombre": "Bitacora y auditoria inmutable (HU10, RF12)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Infraestructura de bitacora append-only (sin edicion/eliminacion)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Logging estructurado con restricciones DB.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Modelo bitacora en domain SDD."
+        },
+        {
+          "desc": "Hooks de auditoria en todas las operaciones (carga, agendamiento, entrega, subrogancia, config)",
+          "perfil": "backend-sr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Decoradores/interceptores reutilizables.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Puntos de auditoria enumerados en spec."
+        },
+        {
+          "desc": "UI consulta de bitacora con filtros",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Tabla con filtros estandar.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tabla y filtros generables."
+        }
+      ]
+    },
+    {
+      "nombre": "Seguridad transversal (RF09, RF10)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Timeout de sesion 2h en terminales internas (RF09)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 8,
+          "horas_alto": 12,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Config estandar.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Patron de sesion spec-ificado."
+        },
+        {
+          "desc": "Rate limiting en endpoints publicos (RF10)",
+          "perfil": "backend-sr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Middleware; tuning humano.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Config de rate limit en spec no funcional."
+        },
+        {
+          "desc": "Hardening general (HTTPS, CSP, CSRF, headers, validaciones de entrada)",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Checklist OWASP; validacion humana.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Checklist no funcional en sdd_04."
+        }
+      ]
+    },
+    {
+      "nombre": "QA, pruebas automatizadas y UAT",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Tests unitarios de reglas criticas (anti-sobreventa, revocacion subrogancia, inhabilitacion clave)",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Casos repetitivos acelerables.",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Tests uno a uno derivados de RN-XX del domain model."
+        },
+        {
+          "desc": "E2E Playwright de flujos criticos (agendamiento paciente, entrega, subrogancia)",
+          "perfil": "qa",
+          "horas_bajo": 48,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Scaffolding acelerable; flujos criticos humanos.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Flujos derivados de user stories del SDD."
+        },
+        {
+          "desc": "QA exploratoria + soporte UAT con el INGER",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Validacion humana.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "DevOps, despliegue y puesta en produccion",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "CI/CD + ambientes dev/qa/prod",
+          "perfil": "devops",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Pipeline estandar KLG.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Templates de infra reusables (sdd_infra)."
+        },
+        {
+          "desc": "Infra base (web+db+jobs) y hardening de ambientes",
+          "perfil": "devops",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Terraform; variables por ambiente.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Templates IaC reusables."
+        },
+        {
+          "desc": "Puesta en produccion, verificaciones y rollback plan",
+          "perfil": "devops",
+          "horas_bajo": 16,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Coordinacion con cliente; checklist.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Documentacion, capacitacion y handover",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Documentacion tecnica (API, arquitectura, modelo de datos)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Boilerplate documental acelerable.",
+          "sdd_reduccion_pct": 65,
+          "sdd_notas": "Los SDDs son la documentacion; se re-formatean."
+        },
+        {
+          "desc": "Manuales de usuario (operador, jefatura, admin)",
+          "perfil": "fullstack-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Capturas + descripcion; patron repetible.",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Secciones derivadas de HU del SDD."
+        },
+        {
+          "desc": "Capacitacion a usuarios internos del INGER (remota)",
+          "perfil": "pm",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Sesiones humanas.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Handover tecnico",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Preparacion acelerable; sesiones humanas.",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Material deriva de los SDDs."
+        }
+      ]
+    },
+    {
+      "nombre": "Gestion de proyecto y coordinacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "PM, planificacion, seguimiento y coordinacion con INGER",
+          "perfil": "pm",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "IA asiste minutas e informes.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Reuniones de refinamiento, demos y ceremonias (remotas)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 5,
+          "ai_notas": "Humano.",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": ""
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "Todas las reuniones, demos y ceremonias se realizan en modalidad remota (Teams/Meet/Zoom). KLG opera 100% remoto desde Argentina.",
+    "El canal de notificacion (email y/o SMS) y su proveedor son provistos y financiados por INGER; KLG integra con el SDK/API del proveedor seleccionado.",
+    "El sistema clinico hospitalario central expone (o se le dejan disponibles) identificadores de orden y codigos de paciente; no se requiere modificacion de ese sistema.",
+    "No se gestionan ni almacenan datos clinicos sensibles (diagnosticos, farmacos, dosis, patologias) conforme RF01 y HU01 CA2.",
+    "La solucion se despliega en infraestructura cloud gestionada por KLG o en infraestructura del INGER con accesos remotos adecuados.",
+    "El autenticador de usuarios internos es local al sistema (no se integra con directorio institucional en esta fase); si se requiere SSO corporativo, se cotiza como extension.",
+    "La maquetacion UX del portal paciente se basa en los 4 prototipos entregados por INGER; refinamientos visuales mayores quedan fuera de alcance."
+  ],
+  "riesgos": [
+    "El documento es un alcance tecnico interno (Unidad de Informatica INGER), no un pliego de licitacion formal: no hay plazos, hitos de pago, SLA ni modelo contractual definidos.",
+    "La integracion con el sistema clinico hospitalario central (transferencia de identificadores) no esta documentada tecnicamente; podrian aparecer costos adicionales si se requiere desarrollo del lado del sistema central.",
+    "La seleccion del proveedor de notificaciones (email/SMS) impacta costos operativos recurrentes a cargo del INGER.",
+    "El mecanismo anti-sobreventa requiere pruebas de carga/concurrencia dedicadas; incidentes en produccion sin estas pruebas afectarian la operacion."
+  ],
+  "supuestos_internos": [
+    "Este documento NO es un TDR de licitacion formal. Es un 'Documento de Alcance y Especificacion de Requerimientos' interno de la Unidad de Informatica del INGER (Marcos Cifuentes / Luis Arias, Sep 2026). Faltan datos administrativos clave (monto, plazo, hitos, equipo minimo, convenio marco, bases administrativas, SLA) para evaluacion economica completa.",
+    "Probablemente derive en: (a) licitacion formal posterior (recotizar sobre bases), (b) contratacion directa, o (c) desarrollo interno INGER. Mantener estimacion como base para los 3 escenarios.",
+    "Rangos amplios en modulos de concurrencia (anti-sobreventa) y UX paciente para absorber posibles cambios cuando el documento se vuelva pliego formal.",
+    "No se declara expresamente transferencia de codigo fuente+IP, pero al ser organismo publico chileno hospitalario, es muy probable que la version final del pliego la exija: proyectar aumento 10-15% en documentacion/handover al recotizar.",
+    "Dominio alcanzado (agendamiento + aforo + bitacora, sin datos clinicos) es ideal para SDD: alto ahorro potencial."
+  ],
+  "riesgos_internos": [
+    "Al no haber plazo declarado, cualquier estimacion horaria asume ritmo KLG estandar; si el pliego formal exige entrega agresiva (<4 meses) habria que revisar equipo y costo.",
+    "INGER es servicio publico de salud chileno: potenciales exigencias futuras de Ley 21.719 (Datos Personales Chile), auditoria externa de codigo, documentacion segun plantilla MINSAL — todos posibles bloqueantes SDD en la version formal del pliego.",
+    "Riesgo de que, al formalizarse el pliego, aparezca clausula de presencialidad (habitual en hospitales chilenos). En ese escenario, aplica regla dura KLG: descarte."
+  ],
+  "viabilidad": {
+    "veredicto": "viable",
+    "razones": "Dominio tecnico claro y acotado: agendamiento + control de aforo + bitacora + subrogancias, con desacoplamiento explicito de la ficha clinica (RF01). Los 12 RF y 10 HU estan bien formulados y encajan en el stack habitual KLG. No se detectan requerimientos de presencialidad ni restricciones tecnicas incompatibles. Factibilidad tecnica alta.",
+    "sugerencias": "Esperar a la version formal del pliego para evaluacion economica completa. Validar con INGER el proveedor de notificaciones y el mecanismo de interoperabilidad con el sistema clinico central. Proponer piloto por 60 dias para calibrar aforo y UX paciente."
+  },
+  "sdd_viabilidad": "viable",
+  "bloqueantes_sdd": [],
+  "sdd_notas": "Pliego sin bloqueantes SDD duros ni suaves: no exige IA externa prohibida, no exige auditoria linea a linea, no fija plantilla institucional ni metodologia obligatoria, y la confidencialidad aplica a datos clinicos (que el sistema no gestiona por diseno). Dominio ideal para SDD: desarrollo greenfield con dominio acotado, alto porcentaje de CRUDs, reglas de negocio formalizables como invariantes RN (anti-sobreventa, inhabilitacion de clave, auto-revocacion de subrogancia) y documentacion derivable de los SDDs. Ahorro esperado alto (rango 35-45% total). Palancas mas fuertes: bitacora/auditoria, CRUDs de configuracion, nomina de preparacion, docs y tests."
+}

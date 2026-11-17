@@ -1,0 +1,694 @@
+{
+  "schema_version": 5,
+  "cliente": "corfo-chile",
+  "moneda_original": "UF",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 9230.7801,
+  "vigencia": {
+    "meses_desarrollo": 6,
+    "meses_garantia": null,
+    "fecha_limite": null
+  },
+  "convenio_marco": "2239-19-LR23",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "Relicitacion CORFO para desarrollo e implementacion del SGP BackOffice — plataforma interna de gestion de proyectos beneficiados con subsidios. Alcance: 8 modulos funcionales (configuracion, cartera, revision informes, revision modificaciones, solicitudes, gestion financiera, mantenedores, gestion de cierre, reporteria) sobre stack .NET Core 8 C# / React 18 FluentUI 9 / SQL Server 2022 con integracion a Framework Corfo, API Corfo (archivos y firma electronica) y WS legados SOAP. Plazo 6 meses, 6 hitos de pago. La Gran Compra anterior fue declarada desierta.",
+  "modulos": [
+    {
+      "nombre": "Setup, arquitectura y DevOps",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Setup inicial del proyecto, integracion con Framework Corfo, estructura de repos y base solucion .NET 8 + React 18 FluentUI 9",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Scaffolding y bootstrapping de solucion agilizables con IA.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Boilerplate y scaffolding generables desde spec de infra."
+        },
+        {
+          "desc": "Diseno arquitectonico end-to-end + documentacion en Enterprise Architect (plantilla Corfo)",
+          "perfil": "backend-sr",
+          "horas_bajo": 56,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Templates arquitectonicos apoyados por IA; decisiones humanas.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Templates de decisiones reusables desde SDD infra."
+        },
+        {
+          "desc": "CI/CD con Azure DevOps + servicios contenerizados Docker + cobertura Coverlet Collector",
+          "perfil": "devops",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Pipelines YAML y Dockerfiles generables con IA.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Templates de deploy reusables (Clarix/AdminProp)."
+        },
+        {
+          "desc": "Modelo de datos SQL Server 2022 + diccionario de datos + scripts de migracion",
+          "perfil": "backend-sr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "DDL y diccionario aceleran con IA sobre entidades definidas.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Modelo fisico sale de sdd_02_domain_model + spec_data_model."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Configuracion (RBAC, perfiles, permisos)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend RBAC granular por funcionalidad (crear/editar/leer/eliminar) + perfiles configurables",
+          "perfil": "backend-sr",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Patrones RBAC estandar con asistencia IA.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Permisos definidos como invariantes RN-XX en domain model."
+        },
+        {
+          "desc": "Frontend administracion de perfiles, permisos y usuarios (FluentUI 9)",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 72,
+          "horas_alto": 108,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Formularios y tablas admin bien tipados.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Componentes generados desde tipos TS de OpenAPI."
+        },
+        {
+          "desc": "CRUD de configuraciones parametricas del sistema",
+          "perfil": "backend-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "CRUD estandar sobre patrones conocidos.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "CRUD generado desde OpenAPI. Boilerplate agilizable."
+        },
+        {
+          "desc": "Tests unitarios BE+FE + integracion (cobertura Coverlet)",
+          "perfil": "qa",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Tests derivados de contratos.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests salen de RN-XX del domain model."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Gestion Cartera de Proyectos",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend gestion cartera: estados, transiciones, asignacion, datos claves del proyecto",
+          "perfil": "backend-sr",
+          "horas_bajo": 120,
+          "horas_alto": 180,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Logica de negocio compleja del ciclo de vida del beneficio.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "State machines derivadas del domain model."
+        },
+        {
+          "desc": "Frontend cartera + busqueda avanzada + filtros combinados + detalle proyecto",
+          "perfil": "frontend-sr",
+          "horas_bajo": 100,
+          "horas_alto": 150,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "UX especifica sobre patron de tablas maestras.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Tipos TS auto-generados; UX custom sigue humana."
+        },
+        {
+          "desc": "CRUD y auditoria completa de cambios sobre proyectos (audit trail)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Audit trail patronizable.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Auditoria como pattern generado desde spec."
+        },
+        {
+          "desc": "Tests unitarios e integracion del modulo cartera",
+          "perfil": "qa",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Casos de prueba derivados de spec.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests salen 1:1 de RN-XX."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Revision de Informes",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend workflow de revision de informes tecnicos y financieros con estados y observaciones",
+          "perfil": "backend-sr",
+          "horas_bajo": 100,
+          "horas_alto": 150,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Workflow con logica de negocio propia.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Workflow definido en spec del modulo."
+        },
+        {
+          "desc": "Frontend visor de informes + comentarios + trazabilidad revision",
+          "perfil": "frontend-sr",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "UX custom con FluentUI.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Componentes tipados desde OpenAPI."
+        },
+        {
+          "desc": "Integracion con API Corfo de firma electronica (simple y avanzada) sobre cartas de resultados",
+          "perfil": "backend-sr",
+          "horas_bajo": 60,
+          "horas_alto": 90,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Integracion legacy con documentacion propietaria; trial-and-error.",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Integracion legacy poco agilizable."
+        },
+        {
+          "desc": "Generacion de cartas de resultados con templates",
+          "perfil": "backend-sr",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Templates de documentos agilizables.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Generacion templatizada desde spec."
+        },
+        {
+          "desc": "Tests unitarios e integracion revision informes",
+          "perfil": "qa",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Casos derivados de RN.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests desde domain model."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Revision de Modificaciones",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend workflow de revision de modificaciones a proyectos (planificacion, beneficiario, participantes)",
+          "perfil": "backend-sr",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Reglas de negocio propias de CORFO.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Workflow desde spec_module."
+        },
+        {
+          "desc": "Frontend workflow modificaciones + historial + comparador",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Vistas de diff comunes con IA.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Componentes desde tipos OpenAPI."
+        },
+        {
+          "desc": "CRUD con audit trail sobre modificaciones",
+          "perfil": "backend-ssr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patron CRUD conocido.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "CRUD desde OpenAPI."
+        },
+        {
+          "desc": "Tests unitarios e integracion",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Tests derivados de spec.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests desde RN-XX."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Solicitudes (comunicacion bidireccional beneficiario-Corfo)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend gestion de solicitudes: estados, tipos, ruteo por area de negocio, SLA",
+          "perfil": "backend-sr",
+          "horas_bajo": 90,
+          "horas_alto": 130,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Reglas de ruteo custom.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Estados y transiciones desde spec del modulo."
+        },
+        {
+          "desc": "Frontend bandeja de solicitudes + threads + adjuntos",
+          "perfil": "frontend-sr",
+          "horas_bajo": 90,
+          "horas_alto": 130,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "UX propia con FluentUI 9.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Componentes tipados desde OpenAPI."
+        },
+        {
+          "desc": "Notificaciones por email transaccional (integracion mail Corfo)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Templates de email agilizables.",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Templates de notificacion desde spec."
+        },
+        {
+          "desc": "CRUD, adjuntos y auditoria de solicitudes",
+          "perfil": "backend-ssr",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patron conocido.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "CRUD generado desde OpenAPI."
+        },
+        {
+          "desc": "Tests unitarios e integracion modulo solicitudes",
+          "perfil": "qa",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Casos desde spec.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests desde RN-XX."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Gestion Financiera (rendiciones y pagos)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend rendiciones financieras: validaciones, calculos, reglas contables, motor de reglas MS Rules Engine",
+          "perfil": "backend-sr",
+          "horas_bajo": 140,
+          "horas_alto": 200,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Logica contable y compliance custom; poca aceleracion con IA.",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Reglas contables definidas en RN-XX; codigo circundante agiliza."
+        },
+        {
+          "desc": "Frontend rendiciones + carga masiva de documentos + validaciones en vivo",
+          "perfil": "frontend-sr",
+          "horas_bajo": 90,
+          "horas_alto": 130,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Formularios financieros complejos.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Formularios generados desde spec de datos."
+        },
+        {
+          "desc": "Motor de gestion de pagos + integraciones a cuentas bancarias (WS legado SOAP)",
+          "perfil": "backend-sr",
+          "horas_bajo": 110,
+          "horas_alto": 160,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Integracion critica con sistemas legacy.",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Integracion legacy poco agilizable; contratos SOAP tipados."
+        },
+        {
+          "desc": "Reportes financieros basicos del modulo (para gestion interna)",
+          "perfil": "backend-sr",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Reportes patronizables.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Reportes generables desde modelo de datos."
+        },
+        {
+          "desc": "Tests unitarios e integracion modulo financiero (foco alto por criticidad)",
+          "perfil": "qa",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Casos desde reglas contables.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests derivados de RN-XX contables."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Mantenedores",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend CRUD de multiples tablas maestras (areas, tipos, categorias, regiones, etc)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Multiples CRUDs identicos; boilerplate ideal para IA.",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "CRUD generados masivamente desde OpenAPI."
+        },
+        {
+          "desc": "Frontend administracion de mantenedores (grillas + formularios generalizados)",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Componente generico reusado.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Grillas y forms generados desde tipos TS."
+        },
+        {
+          "desc": "Tests unitarios modulo mantenedores",
+          "perfil": "qa",
+          "horas_bajo": 24,
+          "horas_alto": 36,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Tests repetitivos ideales para IA.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests desde spec de entidades."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Gestion de Cierre",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Backend proceso de cierre de proyectos: validaciones finales, generacion resolutivo",
+          "perfil": "backend-sr",
+          "horas_bajo": 90,
+          "horas_alto": 130,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Reglas de cierre CORFO custom.",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Workflow de cierre desde spec del modulo."
+        },
+        {
+          "desc": "Frontend workflow de cierre + checklist + confirmaciones",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "UX propia con FluentUI.",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Componentes desde OpenAPI."
+        },
+        {
+          "desc": "Generacion cartas de cierre + integracion firma electronica",
+          "perfil": "backend-sr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Integracion API Corfo firma.",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Integracion legacy poco agilizable."
+        },
+        {
+          "desc": "Tests unitarios e integracion cierre",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Tests desde spec.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests desde RN-XX."
+        }
+      ]
+    },
+    {
+      "nombre": "Modulo Reporteria",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Diseno de reportes + templates + parametrizacion (con Areas de Negocio Corfo)",
+          "perfil": "backend-sr",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Templates de reporte agilizables.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Templates y consultas desde spec."
+        },
+        {
+          "desc": "Backend reporteria + exports (CSV/XLSX/PDF)",
+          "perfil": "backend-sr",
+          "horas_bajo": 90,
+          "horas_alto": 130,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Exports estandar con IA.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "Exports generados desde modelo."
+        },
+        {
+          "desc": "Frontend dashboards + filtros + graficos institucionales",
+          "perfil": "frontend-ssr",
+          "horas_bajo": 72,
+          "horas_alto": 108,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Widgets patronizados.",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Dashboards desde tipos OpenAPI."
+        },
+        {
+          "desc": "Tests unitarios e integracion reporteria",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Tests desde spec.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Tests desde RN-XX."
+        }
+      ]
+    },
+    {
+      "nombre": "Integraciones transversales (Framework Corfo, APIs, SOAP legado, Motor de Reglas)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Integracion Framework Corfo + WebAPI Corfo (manejo de archivos)",
+          "perfil": "backend-sr",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Framework propietario sin documentacion publica.",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Integracion legacy poco agilizable."
+        },
+        {
+          "desc": "Integracion WS SOAP legado (ej: PX000020_CuentasBancarias y otros)",
+          "perfil": "backend-sr",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "SOAP + descubrimiento manual de contratos.",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": "Integracion legacy poco agilizable."
+        },
+        {
+          "desc": "Configuracion y uso de Microsoft Rules Engine (motor de reglas transversal)",
+          "perfil": "backend-sr",
+          "horas_bajo": 64,
+          "horas_alto": 96,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Configuracion custom sobre motor MS.",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Reglas expresables desde RN-XX del domain model."
+        }
+      ]
+    },
+    {
+      "nombre": "QA formal, E2E y aceptacion con cliente",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "E2E de flujos criticos (rendiciones, cierre, firma electronica, solicitudes)",
+          "perfil": "qa",
+          "horas_bajo": 90,
+          "horas_alto": 130,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Scripts base agilizables; escenarios humanos.",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "E2E derivados de contratos API."
+        },
+        {
+          "desc": "Setup fixtures + seed data + cobertura Coverlet Collector",
+          "perfil": "qa",
+          "horas_bajo": 40,
+          "horas_alto": 60,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Seed y fixtures agilizables.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Fixtures generados desde spec de datos."
+        },
+        {
+          "desc": "Iteraciones formales de QA con equipo del cliente (correcciones hito a hito)",
+          "perfil": "qa",
+          "horas_bajo": 72,
+          "horas_alto": 108,
+          "ai_agilizable_pct": 5,
+          "ai_notas": "Depende del equipo QA de Corfo.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Gestion de proyecto y analisis funcional",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Jefe de proyecto: coordinacion, reuniones ejecutivas mensuales, tacticas quincenales, operativas diarias (6 meses)",
+          "perfil": "pm",
+          "horas_bajo": 280,
+          "horas_alto": 360,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "IA asiste en minutas e informes.",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Analista funcional: levantamiento fino, refinamiento de historias, validacion con areas de negocio",
+          "perfil": "pm",
+          "horas_bajo": 160,
+          "horas_alto": 220,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Mejor estructura con IA; entrevistas humanas.",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Coordinacion de entregables e informes por hito (6 hitos) + gestion de riesgos",
+          "perfil": "pm",
+          "horas_bajo": 80,
+          "horas_alto": 120,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Templates de informes agilizables.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Documentacion, handover y capacitacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Documentacion tecnica en Enterprise Architect (plantilla institucional Corfo) — incluye impacto por transferencia de codigo fuente",
+          "perfil": "backend-sr",
+          "horas_bajo": 72,
+          "horas_alto": 108,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Documentacion tecnica agilizable con IA.",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Documentacion sale de los SDDs re-formateados a la plantilla EA."
+        },
+        {
+          "desc": "Documentacion funcional y manuales en Wiki Azure DevOps",
+          "perfil": "backend-ssr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 45,
+          "ai_notas": "Docs funcionales agilizables.",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Docs derivadas de spec_module."
+        },
+        {
+          "desc": "Capacitacion a funcionarios y equipo tecnico de Corfo (incluye handover formal por transferencia)",
+          "perfil": "fullstack-sr",
+          "horas_bajo": 48,
+          "horas_alto": 72,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Materiales agilizables; sesiones humanas.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Puesta en produccion, migracion, coordinacion con infra Corfo y estabilizacion",
+          "perfil": "devops",
+          "horas_bajo": 48,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Coordinacion humana con equipos internos.",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "Stack .NET Core 8 C# + React 18 + FluentUI 9 + SQL Server 2022 + Docker segun art. 31 de la Intencion de Compra.",
+    "Metodologia agil con salidas por modulos y 6 hitos de pago segun art. 32.",
+    "Documentacion en Enterprise Architect y Wiki Azure DevOps con plantillas Corfo.",
+    "Uso obligatorio de Framework Corfo, API Corfo (archivos + firma electronica) y Motor de Reglas Microsoft.",
+    "Transferencia de codigo fuente y propiedad intelectual a Corfo al finalizar el contrato — impacto ~10-15% sobre horas de documentacion, handover y capacitacion.",
+    "Cobertura de codigo obligatoria (Coverlet Collector) en BE y FE para toda clase creada.",
+    "Requerimientos funcionales estan completos y aprobados por Corfo (art. 33.C).",
+    "6 meses de ejecucion con hitos por modulo. Reuniones ejecutivas mensuales, tacticas quincenales y operativas diarias."
+  ],
+  "riesgos": [
+    "Integraciones con WS legado SOAP (ej: cuentas bancarias) y APIs Corfo propietarias — riesgo tipico de trial-and-error contra sistemas reales.",
+    "Motor de Reglas Microsoft es tecnologia especifica que puede requerir curva de aprendizaje.",
+    "Firma electronica simple y avanzada tiene sensibilidad legal (Ley 19.799) — validacion humana intensiva.",
+    "6 meses son ajustados para 8 modulos + integraciones + capacitacion. Cronograma de la Gran Compra anterior fue causal de descarte de 6 de 7 oferentes.",
+    "Umbral de puntaje tecnico de corte fue 85 puntos en el proceso previo; propuesta tecnica debe ser muy detallada (SOAINT obtuvo solo 37).",
+    "Sanciones por incumplimiento de hitos pueden alcanzar hasta 30% del monto total."
+  ],
+  "supuestos_internos": [
+    "Contrato bajo Convenio Marco 2239-19-LR23 requiere aplicar descuento por tramo UTM antes de calcular reservas.",
+    "Presupuesto CLP 365M (~UF 9230) es un techo — la oferta puede ir por debajo. Analizar sensibilidad de precio contra margen minimo 25%.",
+    "Modelo comercial 'proyecto' con pagos por hito (10% + 30% + intermedios). Riesgo de flujo de caja hasta hito 2."
+  ],
+  "riesgos_internos": [
+    "requerimiento de presencialidad no compatible con KLG (equipo remoto en Argentina) — referencia: pliego art. 33.A.a (Corfo puede solicitar reuniones/asistencia en dependencias en Moneda 921, piso 5, Santiago Centro) y art. 33.A.b (obligacion de llevar notebooks a las oficinas de Corfo para ser validados y subidos al dominio antes de la llegada del equipo).",
+    "SOAINT (unico admisible del proceso anterior) obtuvo solo 37 puntos vs. umbral 85 — barrera tecnica de evaluacion alta.",
+    "Como partner podriamos ser subcontratistas de un proveedor del Convenio Marco: revisar mecanica y margen efectivo.",
+    "Alto ratio de rechazo en el proceso anterior (6 de 7 propuestas inadmisibles por incumplir cronograma) — presentacion tecnica debe ser milimetrica.",
+    "Framework Corfo y APIs propietarias sin documentacion publica: riesgo de descubrimiento durante ejecucion no estimado con precision."
+  ],
+  "viabilidad": {
+    "veredicto": "no-viable",
+    "razones": "PRESENCIALIDAD (razon principal): Art. 33.A.a del pliego autoriza a Corfo a solicitar reuniones presenciales en sus dependencias (Moneda 921, piso 5, Santiago Centro) y art. 33.A.b obliga al Contratista a llevar notebooks fisicos a las oficinas de Corfo para ser configurados en el dominio antes de la llegada del equipo. Ambas clausulas son incompatibles con la operativa 100% remota de KLG desde Argentina y gatillan el descarte automatico por la regla dura de presencialidad. La estimacion de horas/modulos/perfiles se realiza igual para negociacion eventual con partner si Corfo autorizara excepcion 100% remoto.",
+    "sugerencias": "Solo pursuit si el partner puede negociar excepcion 100% remoto (Teams para todas las reuniones y provision virtual de equipamiento) o si el partner asume la parte presencial con recursos locales en Chile y KLG opera como subcontratista offshore de la parte de desarrollo."
+  },
+  "sdd_viabilidad": "restringido",
+  "bloqueantes_sdd": [
+    "B4: metodologia agil obligatoria con salidas por modulos y esquema de reuniones ejecutivas/tacticas/operativas (fuente: art. 33.D 'Alcance general' y art. 33.B 'Seguimiento')",
+    "B3: documentacion obligatoria en Enterprise Architect y Wiki Azure DevOps con plantillas institucionales Corfo (fuente: art. 31 puntos 5 y 6)",
+    "B3: uso obligatorio de Framework Corfo como marco de trabajo institucional (fuente: art. 31 punto b)"
+  ],
+  "sdd_notas": "SDD aplica con restricciones: los SDDs sirven como borradores de trabajo y se re-formatean al final a las plantillas Enterprise Architect y Wiki Azure DevOps requeridas por Corfo. La metodologia agil declarada encaja como contenedor de los artefactos SDD; ahorro esperado se conserva ~90%. Palancas SDD mas fuertes en este pliego: modulo mantenedores (multiples CRUDs identicos), configuracion (RBAC patronizable), reporteria (templates), y documentacion tecnica. Palancas debiles: integraciones legacy (Framework Corfo, WS SOAP, Motor de Reglas MS) y firma electronica API Corfo."
+}

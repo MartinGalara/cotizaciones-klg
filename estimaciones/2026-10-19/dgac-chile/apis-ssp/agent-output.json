@@ -1,0 +1,478 @@
+{
+  "schema_version": 5,
+  "cliente": "dgac-chile",
+  "moneda_original": "CLP",
+  "modelo_comercial": "proyecto",
+  "bolsa_total_horas": null,
+  "precio_total_pliego": 8784982,
+  "vigencia": {
+    "meses_desarrollo": 1,
+    "meses_garantia": 6,
+    "fecha_limite": null
+  },
+  "convenio_marco": "2239-19-LR23",
+  "transferencia_codigo_fuente": true,
+  "resumen_ejecutivo": "DGAC Chile (organismo militar/aviacion) requiere desarrollar 4 APIs REST (Licencias, Empresas, Aerodromos, Aeronaves) sobre Java 17 + Spring Boot 3.4 + Keycloak/OAuth2, apoyadas en una BD de integracion que consolida informacion desde 5 fuentes institucionales (SIPA, CUBO, SAC, OSCAR, ARSV). El plazo es muy ajustado (30 dias, hito unico) y el presupuesto es minusculo (CLP 8.78M IVA incluido, ~USD 9k) para el scope real que incluye ETL/scheduler, modelo de conciliacion, CI/CD institucional (GitLab, Jenkins, SonarQube, Dependency Track, Instana, OWASP ZAP) y cesion total de IP. Ademas el pliego habilita presencialidad unilateral en dependencias DGAC (bloqueo estructural para KLG).",
+  "modulos": [
+    {
+      "nombre": "Setup, arquitectura e integracion CI/CD institucional",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Scaffolding Spring Boot 3.4.4 + Java 17, estructura Maven multimodulo, config inicial",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Scaffolding Spring Boot estandar, altamente agilizable con generadores",
+          "sdd_reduccion_pct": 65,
+          "sdd_notas": "Scaffolding generado desde SDD infra + templates re-usables"
+        },
+        {
+          "desc": "Integracion con pipeline institucional DGAC (GitLab, Jenkins, Artifactory, SonarQube, DependencyTrack, Instana, OWASP ZAP)",
+          "perfil": "devops",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Integracion con stack institucional cerrado, trial-and-error contra plataformas DGAC",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Diseno de arquitectura tecnica y decisiones (ADRs, diagramas de componentes)",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Template de decisiones arquitectonicas pre-existente",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Templates arquitectonicos reutilizables"
+        },
+        {
+          "desc": "Configuracion GitFlow + ramas + politicas de commit segun estandar DGAC",
+          "perfil": "devops",
+          "horas_bajo": 8,
+          "horas_alto": 12,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Config estandar",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "BD de integracion (modelo staging + conciliacion + consolidado)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Diseno modelo fisico: tablas staging por fuente, estructuras de conciliacion, tablas consolidadas",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Diseno estructural, requiere analisis humano del dominio aeronautico",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "Entidades y modelo salen del SDD domain model; se ajustan indices y RLS"
+        },
+        {
+          "desc": "Migraciones Flyway/Liquibase + scripts creacion + indices optimizados",
+          "perfil": "backend-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Scripts repetitivos agilizables desde el modelo",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Migraciones generadas desde el SDD data model"
+        },
+        {
+          "desc": "Trazabilidad de origen de datos (metadata, timestamps, source hash)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Patron estandar de audit metadata",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Patron de trazabilidad definido en SDD"
+        },
+        {
+          "desc": "Reglas de negocio para conciliacion y matching entre fuentes (RUT/DNI, codigos OACI, matricula)",
+          "perfil": "backend-sr",
+          "horas_bajo": 32,
+          "horas_alto": 56,
+          "ai_agilizable_pct": 20,
+          "ai_notas": "Logica de dominio con casos borde reales del rubro aeronautico",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "RN-XX del SDD guian las reglas; tests derivados"
+        }
+      ]
+    },
+    {
+      "nombre": "ETL/Integracion de datos multi-fuente (SIPA, CUBO, SAC, OSCAR, ARSV)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Analisis y levantamiento de esquemas, conectividad y permisos para las 5 fuentes institucionales",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Requiere entrevistas y validacion con equipos duenos de cada fuente",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Conectores de extraccion SIPA (PostgreSQL) — fuente principal para Licencias",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Queries ya definidas en el pliego pero adaptables",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Queries referencia del SDD guian implementacion"
+        },
+        {
+          "desc": "Conectores de extraccion CUBO, SAC, OSCAR, ARSV (fuentes para Empresas, Aerodromos, Aeronaves)",
+          "perfil": "backend-sr",
+          "horas_bajo": 48,
+          "horas_alto": 80,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Fuentes legacy, documentacion limitada en el pliego",
+          "sdd_reduccion_pct": 15,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Pipeline de transformacion + normalizacion + validacion + matching + persistencia consolidada",
+          "perfil": "backend-sr",
+          "horas_bajo": 56,
+          "horas_alto": 88,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Logica de conciliacion compleja con casos borde reales",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Pipeline guiado por RN del SDD; serializacion generada"
+        }
+      ]
+    },
+    {
+      "nombre": "Scheduler y automatizacion de procesos batch",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Scheduler Spring (@Scheduled o Quartz) con registro de ejecucion y control de errores",
+          "perfil": "backend-ssr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Patron estandar de scheduler",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Scheduler generado desde template SDD"
+        },
+        {
+          "desc": "Mecanismo de reproceso y recuperacion ante fallos",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Logica custom con decisiones humanas sobre idempotencia",
+          "sdd_reduccion_pct": 30,
+          "sdd_notas": "Patron de reproceso en SDD"
+        }
+      ]
+    },
+    {
+      "nombre": "Seguridad (Spring Security + OAuth2 + Keycloak + JWT)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Configuracion OAuth2 Resource Server + validacion JWT contra Keycloak institucional",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Patron Spring Security conocido, config contra Keycloak DGAC requiere pruebas",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Config de seguridad derivada del SDD api_contracts"
+        },
+        {
+          "desc": "RBAC a nivel endpoint + politicas de acceso por rol",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "RBAC estandar sobre anotaciones Spring",
+          "sdd_reduccion_pct": 45,
+          "sdd_notas": "RBAC derivado directamente del SDD api_contracts"
+        },
+        {
+          "desc": "Hardening segun ANEXO B/C/D (OWASP ZAP, umbrales SonarQube, gestion de alertas)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 25,
+          "ai_notas": "Iteracion con herramientas DGAC",
+          "sdd_reduccion_pct": 25,
+          "sdd_notas": "Requerimientos no funcionales en SDD guian hardening"
+        }
+      ]
+    },
+    {
+      "nombre": "API Licencias y Habilitaciones",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "GET /api/licencias (rutDni + numeroLicencia) + modelo de respuesta + agregacion habilitaciones",
+          "perfil": "backend-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Endpoint REST con query ya definida en el pliego",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "CRUD/consulta generado desde OpenAPI del SDD api_contracts"
+        },
+        {
+          "desc": "Logica de seleccion de vigencia mas reciente + manejo de titulares homonimos",
+          "perfil": "backend-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 35,
+          "ai_notas": "Reglas de negocio especificas",
+          "sdd_reduccion_pct": 40,
+          "sdd_notas": "Reglas RN-XX del SDD domain model"
+        }
+      ]
+    },
+    {
+      "nombre": "API Empresas",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "GET /api/empresas con filtros y paginacion sobre catalogo consolidado",
+          "perfil": "backend-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Endpoint REST sobre tabla consolidada",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "CRUD generado desde OpenAPI"
+        },
+        {
+          "desc": "Reglas de conciliacion especificas de empresas (nombre fantasia vs razon social, RUT)",
+          "perfil": "backend-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Reglas de dominio",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "RN del SDD guian conciliacion"
+        }
+      ]
+    },
+    {
+      "nombre": "API Aerodromos",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "GET /api/aerodromos/{codigoOaci} + modelo de respuesta consolidado",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Endpoint REST simple por path parameter",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Endpoint generado desde OpenAPI"
+        },
+        {
+          "desc": "Validaciones de codigo OACI y manejo de errores 404/400",
+          "perfil": "backend-ssr",
+          "horas_bajo": 8,
+          "horas_alto": 12,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Validaciones repetitivas",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Validaciones derivadas del contrato API"
+        }
+      ]
+    },
+    {
+      "nombre": "API Aeronaves",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "GET /api/aeronaves con filtros (nacional/internacional) + paginacion",
+          "perfil": "backend-ssr",
+          "horas_bajo": 20,
+          "horas_alto": 32,
+          "ai_agilizable_pct": 50,
+          "ai_notas": "Endpoint REST sobre catalogo consolidado",
+          "sdd_reduccion_pct": 55,
+          "sdd_notas": "Endpoint generado desde OpenAPI"
+        },
+        {
+          "desc": "Normalizacion matriculas + merge entre fuentes OSCAR / ARSV",
+          "perfil": "backend-ssr",
+          "horas_bajo": 12,
+          "horas_alto": 20,
+          "ai_agilizable_pct": 30,
+          "ai_notas": "Reglas de dominio aeronautico",
+          "sdd_reduccion_pct": 35,
+          "sdd_notas": "RN del SDD domain model"
+        }
+      ]
+    },
+    {
+      "nombre": "Testing y QA (unit + integracion + SonarQube + OWASP ZAP)",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Tests unitarios con JUnit 5 + Mockito (cobertura segun umbrales SonarQube)",
+          "perfil": "qa",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Tests boilerplate agilizables",
+          "sdd_reduccion_pct": 60,
+          "sdd_notas": "Tests derivados de RN-XX del SDD domain model"
+        },
+        {
+          "desc": "Tests de integracion con TestContainers (PostgreSQL, Keycloak)",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Setup estandar",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Casos de prueba salen del contrato API"
+        },
+        {
+          "desc": "QA funcional end-to-end contra ambientes DGAC + validacion con contraparte",
+          "perfil": "qa",
+          "horas_bajo": 32,
+          "horas_alto": 48,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "QA humano iterando con la contraparte DGAC",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Documentacion, entregables y handover",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "Documentacion Swagger/SpringDoc OpenAPI segun estandar DGAC",
+          "perfil": "backend-ssr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Swagger auto-generado + ajustes",
+          "sdd_reduccion_pct": 65,
+          "sdd_notas": "Documentacion sale del SDD re-formateada al template DGAC"
+        },
+        {
+          "desc": "Manuales de usuario, sistema e instalacion",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 55,
+          "ai_notas": "Documentos redactados con asistencia de IA. Incluye uplift por transferencia IP",
+          "sdd_reduccion_pct": 65,
+          "sdd_notas": "SDDs son la fuente, se re-formatean al template institucional"
+        },
+        {
+          "desc": "Checklist ANEXO B + informe de cumplimiento de requerimientos no funcionales",
+          "perfil": "backend-sr",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 40,
+          "ai_notas": "Checklist estructurado",
+          "sdd_reduccion_pct": 50,
+          "sdd_notas": "Checklist mapea directo al SDD nonfunctional"
+        },
+        {
+          "desc": "Transferencia formal de codigo + sesiones de handover al equipo TIC DGAC (cesion IP)",
+          "perfil": "backend-sr",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 15,
+          "ai_notas": "Sesiones humanas + ajuste docs. Incluye uplift por transferencia de IP exigida",
+          "sdd_reduccion_pct": 20,
+          "sdd_notas": "Documentacion se acelera; sesiones humanas no"
+        },
+        {
+          "desc": "Puesta en produccion coordinada con infra DGAC + certificado de conformidad",
+          "perfil": "devops",
+          "horas_bajo": 16,
+          "horas_alto": 24,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "Coordinacion real con equipo DGAC",
+          "sdd_reduccion_pct": 10,
+          "sdd_notas": ""
+        }
+      ]
+    },
+    {
+      "nombre": "Gestion de proyecto y coordinacion",
+      "compromiso_horas": null,
+      "tareas": [
+        {
+          "desc": "PM + Scrum master + coordinacion con contraparte DGAC durante los 30 dias",
+          "perfil": "pm",
+          "horas_bajo": 40,
+          "horas_alto": 64,
+          "ai_agilizable_pct": 10,
+          "ai_notas": "IA solo asiste en minutas e informes",
+          "sdd_reduccion_pct": 5,
+          "sdd_notas": ""
+        },
+        {
+          "desc": "Reuniones, refinamientos y demos con contraparte TIC + Logistica DGAC",
+          "perfil": "pm",
+          "horas_bajo": 24,
+          "horas_alto": 40,
+          "ai_agilizable_pct": 5,
+          "ai_notas": "Coordinacion humana",
+          "sdd_reduccion_pct": 0,
+          "sdd_notas": ""
+        }
+      ]
+    }
+  ],
+  "supuestos": [
+    "El cliente provee acceso VPN a ambientes de desarrollo y a las 5 fuentes de datos (SIPA, CUBO, SAC, OSCAR, ARSV) desde el dia 1.",
+    "La contraparte tecnica de DGAC esta disponible para validar reglas de conciliacion y resolver dudas sobre el dominio aeronautico en tiempos razonables.",
+    "El equipo Keycloak institucional habilita el client registrado + roles necesarios antes del inicio de desarrollo de seguridad.",
+    "El Convenio Marco 2239-19-LR23 aplica descuento por tramo UTM — el precio final al cliente se calcula sobre el precio base con descuento.",
+    "El pliego exige cesion total de propiedad intelectual + transferencia de codigo fuente al finalizar (incluye manuales, scripts BD, inventario de componentes de terceros).",
+    "Reuniones virtuales via Teams/Meet son aceptadas; sesiones de levantamiento, demos y handover se ejecutan en modalidad remota.",
+    "El equipo debe cumplir horario administrativo DGAC (8:30 a 17:30 hora Chile) para las instancias de coordinacion."
+  ],
+  "riesgos": [
+    "Plazo muy ajustado (30 dias corridos para un hito unico que incluye BD de integracion + ETL multi-fuente + 4 APIs + seguridad + CI/CD institucional + documentacion).",
+    "Integracion con 5 fuentes institucionales con documentacion limitada (CUBO, SAC, OSCAR, ARSV) puede generar retrabajos si las queries de referencia no estan completas.",
+    "El stack de CI/CD institucional (GitLab, Jenkins, SonarQube, DependencyTrack, Instana, Artifactory, OWASP ZAP) requiere adaptacion a politicas DGAC que suelen demandar iteracion.",
+    "Multas por incumplimiento de hitos: 1% por dia de retraso con tope 20% del hito final; superar 30 dias habilita termino anticipado del contrato.",
+    "Umbrales de calidad SonarQube y OWASP ZAP institucionales pueden gatillar iteraciones adicionales no previstas.",
+    "Garantia de 6 meses implica reservar capacidad para subsanar defectos sin cargo adicional."
+  ],
+  "supuestos_internos": [
+    "Monto del pliego es CLP 8.784.982 IVA incluido (~CLP 7.38M neto / ~USD 7.6k) — scope real excede ampliamente este presupuesto. Opera como loss-leader o se cotiza entendiendo que no es viable salvo descuento imposible.",
+    "Convenio Marco 2239-19-LR23 obliga a descuento por tramo UTM. Para esta cotizacion (entre 100 y 1000 UTM, tramo 2) hay que restar el porcentaje antes de calcular reservas.",
+    "Participacion como subcontratista de un adjudicatario del Convenio Marco — KLG no esta inscrito directamente.",
+    "El margen interno exigido (25%) dificilmente se alcanza con el presupuesto declarado dado el scope. Candidata a declinar u ofrecer alcance reducido explicito."
+  ],
+  "riesgos_internos": [
+    "requerimiento de presencialidad no compatible con KLG (equipo remoto en Argentina) — referencia: seccion 1.8 CONDICIONES DEL SERVICIO punto 1 (horario de trabajo) del TDR: 'la DGAC podra solicitar su ejecucion de forma presencial en dependencias de la DGAC o en modalidad via remota a traves de una VPN'. Es derecho unilateral del cliente para mantenimiento evolutivo.",
+    "Horario 8:30 a 17:30 hora Chile — compatible con AR en huso de verano pero genera friccion operativa.",
+    "Garantia 6 meses post-conformidad obliga a reservar capacidad del equipo original para subsanar sin cargo.",
+    "Monto en CLP implica exposicion cambiaria; si CLP se devalua vs USD durante los 30 dias + 6 meses de garantia, el margen interno real baja.",
+    "Si el adjudicatario del convenio marco negocia honorarios a KLG debajo del rate interno, el proyecto pasa a sub-costo rapidamente."
+  ],
+  "viabilidad": {
+    "veredicto": "no-viable",
+    "razones": "Bloqueo estructural de presencialidad: el pliego autoriza a la DGAC a solicitar unilateralmente ejecucion presencial del mantenimiento evolutivo en sus dependencias (seccion 1.8 Condiciones del Servicio). KLG opera 100% remoto desde Argentina — descarte automatico por regla dura. Secundariamente, el presupuesto declarado (CLP 8.78M IVA incluido, ~USD 9k bruto) es ampliamente insuficiente para el scope real (BD de integracion con 5 fuentes + ETL + scheduler + 4 APIs + seguridad OAuth2/Keycloak + CI/CD institucional + documentacion + cesion IP + garantia 6 meses) en el plazo exigido (30 dias corridos).",
+    "sugerencias": "Si el partner puede negociar explicitamente la exclusion de la clausula de presencialidad (solo via remota VPN) y ampliar presupuesto/plazo, se podria reevaluar. Caso contrario, declinar."
+  },
+  "sdd_viabilidad": "viable",
+  "bloqueantes_sdd": [],
+  "sdd_notas": "Pliego 100% compatible con SDD: no prohibe IA generativa, no exige auditoria externa de codigo, no obliga metodologia especifica y la confidencialidad declarada aplica a datos productivos e informacion institucional (no limita el uso de specs internas KLG). El scope (4 APIs REST + modelo de datos + ETL) es ideal para SDD: contratos API con OpenAPI/SpringDoc, dominio con RN explicitas en el ANEXO A, tests derivables uno-a-uno. Ahorro global esperado 35-45% del total si el proyecto se ejecutara, con palancas mas fuertes en documentacion (60-70%), tests (50-60%) y endpoints CRUD/consulta (50-55%)."
+}

@@ -22,3 +22,17 @@ Thumbs.db
 inbox/
 !inbox/.gitkeep
 catalogo/fx-cache.json
+
+# Secretos locales — NUNCA versionar
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.local.yml
+*.local.json
+*.ticket
+*.key
+*.pem
+secrets.yaml
+secrets.*.yaml
+secrets.*.json

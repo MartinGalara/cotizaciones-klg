@@ -132,6 +132,7 @@ from scripts.lib.mercado_publico import BASE_URL
 from scripts.lib.scanner import (
     esta_vigente,
     load_cache,
+    load_ultimo_scan,
     save_cache,
     scan_range,
     url_ficha,
@@ -173,6 +174,33 @@ def test_cache_roundtrip(tmp_path):
 
 def test_cache_devuelve_vacio_si_no_existe(tmp_path):
     assert load_cache(tmp_path / "no-existe.json") == set()
+
+
+def test_save_cache_persiste_ultimo_scan(tmp_path):
+    path = tmp_path / "scanner-cache.local.json"
+    save_cache({"A-1"}, path=path, ultimo_scan=date(2026, 12, 15))
+
+    assert load_ultimo_scan(path) == date(2026, 12, 15)
+    assert load_cache(path) == {"A-1"}
+
+
+def test_save_cache_sin_ultimo_scan_no_rompe_load_cache(tmp_path):
+    path = tmp_path / "scanner-cache.local.json"
+    save_cache({"A-1"}, path=path)   # sin ultimo_scan
+
+    assert load_cache(path) == {"A-1"}
+    assert load_ultimo_scan(path) is None
+
+
+def test_load_ultimo_scan_devuelve_none_si_archivo_no_existe(tmp_path):
+    assert load_ultimo_scan(tmp_path / "no-existe.json") is None
+
+
+def test_load_ultimo_scan_devuelve_none_si_formato_invalido(tmp_path):
+    path = tmp_path / "scanner-cache.local.json"
+    path.write_text('{"codigos_vistos": [], "ultimo_scan_fecha": "fecha-mala"}', encoding="utf-8")
+
+    assert load_ultimo_scan(path) is None
 
 
 # --- scan_range ---

@@ -26,10 +26,13 @@ from scripts.lib.scanner import (
     DEFAULT_CACHE_PATH,
     load_cache,
     load_config,
+    load_ultimo_scan,
     save_cache,
     scan_range,
     url_ficha,
 )
+
+BARRIDO_INICIAL_DIAS = 30
 from scripts.lib.secrets import get_mercado_publico_ticket, mask_ticket
 
 
@@ -44,11 +47,24 @@ def _parse_args():
     p.add_argument("--include-cold", action="store_true", help="Incluir COLD (licencias) en el output.")
     p.add_argument("--no-cache", action="store_true", help="Ignorar cache de dedupe.")
     p.add_argument("--incluir-cerradas", action="store_true", help="Incluir licitaciones con fecha de cierre pasada.")
+    p.add_argument(
+        "--desde-ultimo-scan", action="store_true",
+        help=f"Rango automatico desde el ultimo scan (solape de 1 dia). Primera vez: ultimos {BARRIDO_INICIAL_DIAS} dias.",
+    )
     return p.parse_args()
 
 
 def _rango_fechas(args) -> tuple[dt.date, dt.date]:
     hoy = dt.date.today()
+    if getattr(args, "desde_ultimo_scan", False):
+        ultimo = load_ultimo_scan()
+        if ultimo is None:
+            desde = hoy - dt.timedelta(days=BARRIDO_INICIAL_DIAS - 1)
+            print(f"(primera vez: barrido inicial de {BARRIDO_INICIAL_DIAS} dias)")
+        else:
+            desde = ultimo   # solape de 1 dia: re-escanea el dia del ultimo scan
+            print(f"(desde ultimo scan: {ultimo}, con solape de 1 dia)")
+        return desde, hoy
     if args.dias:
         return hoy - dt.timedelta(days=args.dias - 1), hoy
     desde = dt.date.fromisoformat(args.desde) if args.desde else hoy - dt.timedelta(days=1)
@@ -159,10 +175,10 @@ def main():
         encoding="utf-8",
     )
 
-    save_cache(set(resultado.cache_actualizada))
+    save_cache(set(resultado.cache_actualizada), ultimo_scan=hasta)
 
     print(f"\nMarkdown: {md_path}")
-    print(f"Cache:    {DEFAULT_CACHE_PATH} ({len(resultado.cache_actualizada)} codigos)")
+    print(f"Cache:    {DEFAULT_CACHE_PATH} ({len(resultado.cache_actualizada)} codigos, ultimo_scan={hasta})")
 
 
 if __name__ == "__main__":

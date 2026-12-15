@@ -121,14 +121,31 @@ def load_cache(path: Path = DEFAULT_CACHE_PATH) -> set[str]:
     return set(data.get("codigos_vistos") or [])
 
 
-def save_cache(codigos_vistos: set[str], path: Path = DEFAULT_CACHE_PATH) -> None:
+def load_ultimo_scan(path: Path = DEFAULT_CACHE_PATH) -> date | None:
+    """Fecha del hasta= del ultimo scan ejecutado, o None si no existe."""
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    raw = data.get("ultimo_scan_fecha")
+    if not raw:
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
+def save_cache(
+    codigos_vistos: set[str],
+    path: Path = DEFAULT_CACHE_PATH,
+    ultimo_scan: date | None = None,
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    payload: dict = {"codigos_vistos": sorted(codigos_vistos)}
+    if ultimo_scan is not None:
+        payload["ultimo_scan_fecha"] = ultimo_scan.isoformat()
     path.write_text(
-        json.dumps(
-            {"codigos_vistos": sorted(codigos_vistos)},
-            indent=2,
-            ensure_ascii=False,
-        ),
+        json.dumps(payload, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
 

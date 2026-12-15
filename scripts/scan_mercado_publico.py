@@ -1,0 +1,162 @@
+"""CLI: escanea licitaciones nuevas en api.mercadopublico.cl y produce un ranking.
+
+Uso:
+    python scripts/scan_mercado_publico.py --dias 5
+    python scripts/scan_mercado_publico.py --desde 2026-12-10 --hasta 2026-12-14
+    python scripts/scan_mercado_publico.py --dias 1 --include-cold
+
+Output:
+    - stdout: resumen diario + ranking HOT/WARM.
+    - estimaciones/scanner/<timestamp>.md: ranking completo en markdown.
+    - catalogo/scanner-cache.local.json: codigos vistos (dedupe).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import sys
+from pathlib import Path
+
+sys.path.insert(0, ".")
+
+from scripts.lib.scanner import (
+    COLD,
+    HOT,
+    WARM,
+    DEFAULT_CACHE_PATH,
+    load_cache,
+    load_config,
+    save_cache,
+    scan_range,
+    url_ficha,
+)
+from scripts.lib.secrets import get_mercado_publico_ticket, mask_ticket
+
+
+OUTPUT_DIR = Path("estimaciones/scanner")
+
+
+def _parse_args():
+    p = argparse.ArgumentParser(description="Scanner de Mercado Publico Chile.")
+    p.add_argument("--desde", type=str, help="Fecha desde (YYYY-MM-DD).")
+    p.add_argument("--hasta", type=str, help="Fecha hasta (YYYY-MM-DD).")
+    p.add_argument("--dias", type=int, help="Ultimos N dias (sobreescribe --desde/--hasta).")
+    p.add_argument("--include-cold", action="store_true", help="Incluir COLD (licencias) en el output.")
+    p.add_argument("--no-cache", action="store_true", help="Ignorar cache de dedupe.")
+    return p.parse_args()
+
+
+def _rango_fechas(args) -> tuple[dt.date, dt.date]:
+    hoy = dt.date.today()
+    if args.dias:
+        return hoy - dt.timedelta(days=args.dias - 1), hoy
+    desde = dt.date.fromisoformat(args.desde) if args.desde else hoy - dt.timedelta(days=1)
+    hasta = dt.date.fromisoformat(args.hasta) if args.hasta else hoy
+    if desde > hasta:
+        raise SystemExit(f"--desde {desde} es posterior a --hasta {hasta}")
+    return desde, hasta
+
+
+def _fmt_monto(monto: float | None, moneda: str) -> str:
+    if monto is None:
+        return "sin monto"
+    return f"{monto:,.0f} {moneda}"
+
+
+def _render_candidata_md(c) -> str:
+    d = c.detalle
+    pres = " [PRESENCIAL - KLG no viable]" if c.es_presencial else ""
+    return (
+        f"### [{d.codigo}] {d.nombre}\n\n"
+        f"- Comprador: {d.comprador}\n"
+        f"- Tipo: {d.tipo} | Moneda: {d.moneda} | Monto: {_fmt_monto(d.monto_estimado, d.moneda)}\n"
+        f"- UNSPSC: {', '.join(d.categorias_unspsc)}\n"
+        f"- Ficha: {url_ficha(d.codigo)}\n"
+        f"- Flags:{pres}\n"
+        f"\n**Descripcion:** {d.descripcion[:300]}{'...' if len(d.descripcion) > 300 else ''}\n"
+    )
+
+
+def _render_markdown(resultado, desde, hasta, include_cold: bool) -> str:
+    hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
+    warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
+    cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
+
+    out = []
+    out.append(f"# Escaneo Mercado Publico {desde} -> {hasta}\n\n")
+    out.append(f"Generado: {dt.datetime.now().isoformat(timespec='seconds')}\n\n")
+    out.append("## Resumen diario\n\n")
+    out.append("| Fecha | Publicadas | Pasa KW | Nuevas candidatas |\n")
+    out.append("|---|---:|---:|---:|\n")
+    for s in resultado.stats_por_dia:
+        out.append(f"| {s['fecha']} | {s['publicadas']} | {s['kw_pass']} | {s['nuevas']} |\n")
+    out.append(f"\nTotales: HOT={len(hot)}  WARM={len(warm)}  COLD={len(cold)}\n")
+
+    out.append(f"\n## HOT ({len(hot)})\n\n")
+    for c in hot:
+        out.append(_render_candidata_md(c))
+        out.append("\n")
+
+    out.append(f"\n## WARM ({len(warm)})\n\n")
+    for c in warm:
+        out.append(_render_candidata_md(c))
+        out.append("\n")
+
+    if include_cold:
+        out.append(f"\n## COLD ({len(cold)}) - licencias prefabricadas\n\n")
+        for c in cold:
+            out.append(_render_candidata_md(c))
+            out.append("\n")
+
+    return "".join(out)
+
+
+def main():
+    args = _parse_args()
+    desde, hasta = _rango_fechas(args)
+
+    ticket = get_mercado_publico_ticket()
+    config = load_config()
+    cache = set() if args.no_cache else load_cache()
+
+    print(f"Ticket: {mask_ticket(ticket)}")
+    print(f"Rango:  {desde} -> {hasta}")
+    print(f"Cache:  {len(cache)} codigos vistos previamente")
+    print(f"Config: {len(config.palabras_clave)} KW, HOT={config.prefijos_hot}, WARM={config.prefijos_warm}")
+    print()
+
+    resultado = scan_range(desde, hasta, ticket, config, cache_previa=cache)
+
+    hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
+    warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
+    cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
+
+    for s in resultado.stats_por_dia:
+        print(f"  {s['fecha']}: {s['publicadas']} publicadas, {s['kw_pass']} KW, {s['nuevas']} nuevas")
+    print()
+    print(f"HOT:  {len(hot)}")
+    print(f"WARM: {len(warm)}")
+    print(f"COLD: {len(cold)}")
+
+    if hot:
+        print("\n--- HOT ---")
+        for c in hot:
+            pres = " [PRESENCIAL]" if c.es_presencial else ""
+            print(f"  [{c.detalle.codigo}] {c.detalle.nombre[:70]}{pres}")
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M")
+    md_path = OUTPUT_DIR / f"{stamp}.md"
+    md_path.write_text(
+        _render_markdown(resultado, desde, hasta, args.include_cold),
+        encoding="utf-8",
+    )
+
+    save_cache(set(resultado.cache_actualizada))
+
+    print(f"\nMarkdown: {md_path}")
+    print(f"Cache:    {DEFAULT_CACHE_PATH} ({len(resultado.cache_actualizada)} codigos)")
+
+
+if __name__ == "__main__":
+    main()

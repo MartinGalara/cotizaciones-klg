@@ -1,0 +1,243 @@
+"""Tests de scripts.lib.scanner (clasificacion HOT/WARM/COLD y filtros)."""
+from __future__ import annotations
+
+from scripts.lib.mercado_publico import LicitacionDetalle
+from scripts.lib.scanner import (
+    COLD,
+    EXCLUIDA,
+    HOT,
+    WARM,
+    ScannerConfig,
+    clasificar,
+    load_config,
+    pasa_prefiltro_kw,
+)
+
+
+CFG = ScannerConfig(
+    palabras_clave=("software", "sistema", "desarrollo"),
+    prefijos_hot=("8111", "8116"),
+    prefijos_warm=("43232", "43233"),
+    prefijos_cold=("43231500",),
+    palabras_desarrollo=("desarrollo de software", "plataforma web"),
+    palabras_presencial=("visita obligatoria", "reunion presencial"),
+)
+
+
+def _det(nombre="", descripcion="", cats=(), visita="") -> LicitacionDetalle:
+    return LicitacionDetalle(
+        codigo="X", nombre=nombre, descripcion=descripcion,
+        tipo="LE", moneda="CLP", monto_estimado=None,
+        direccion_visita=visita, categorias_unspsc=cats,
+        comprador="", raw={},
+    )
+
+
+def test_kw_match_case_insensitive():
+    assert pasa_prefiltro_kw("DESARROLLO DE UN SISTEMA", CFG) is True
+
+
+def test_kw_no_match():
+    assert pasa_prefiltro_kw("Compra de vehiculos", CFG) is False
+
+
+def test_kw_tolera_nombre_vacio():
+    assert pasa_prefiltro_kw("", CFG) is False
+
+
+def test_clasificar_hot_por_prefijo_8111():
+    d = _det(cats=("81111700", "81112100"))
+    assert clasificar(d, CFG).clasificacion == HOT
+
+
+def test_clasificar_warm_sin_palabra_desarrollo():
+    d = _det(nombre="ERP municipal", descripcion="licencia anual", cats=("43232900",))
+    c = clasificar(d, CFG)
+    assert c.clasificacion == WARM
+    assert c.match_desarrollo is False
+
+
+def test_clasificar_warm_promueve_a_hot_si_hay_palabra_desarrollo():
+    d = _det(
+        nombre="Sistema de gestion",
+        descripcion="Se requiere desarrollo de software a medida",
+        cats=("43232900",),
+    )
+    c = clasificar(d, CFG)
+    assert c.clasificacion == HOT
+    assert c.match_desarrollo is True
+
+
+def test_clasificar_cold_para_licencia_prefabricada():
+    d = _det(cats=("43231500",))
+    assert clasificar(d, CFG).clasificacion == COLD
+
+
+def test_clasificar_excluida_si_cats_irrelevantes():
+    d = _det(cats=("42152400", "25101900"))
+    assert clasificar(d, CFG).clasificacion == EXCLUIDA
+
+
+def test_clasificar_hot_gana_sobre_cold():
+    d = _det(cats=("43231500", "81111800"))
+    assert clasificar(d, CFG).clasificacion == HOT
+
+
+def test_clasificar_sin_categorias_es_excluida():
+    assert clasificar(_det(cats=()), CFG).clasificacion == EXCLUIDA
+
+
+def test_presencial_por_direccion_visita():
+    d = _det(cats=("81111800",), visita="Av. Siempreviva 742")
+    assert clasificar(d, CFG).es_presencial is True
+
+
+def test_presencial_por_palabra_en_descripcion():
+    d = _det(descripcion="Visita obligatoria el lunes", cats=("81111800",))
+    assert clasificar(d, CFG).es_presencial is True
+
+
+def test_no_presencial_si_no_hay_visita_ni_palabras():
+    d = _det(descripcion="100% remoto", cats=("81111800",))
+    assert clasificar(d, CFG).es_presencial is False
+
+
+def test_load_config_lee_yaml(tmp_path):
+    cfg_file = tmp_path / "scanner-config.yaml"
+    cfg_file.write_text(
+        "palabras_clave: [software]\n"
+        "prefijos_hot: ['8111']\n"
+        "prefijos_warm: ['43232']\n"
+        "prefijos_cold: ['43231500']\n"
+        "palabras_desarrollo: ['api']\n"
+        "palabras_presencial: ['visita']\n",
+        encoding="utf-8",
+    )
+    cfg = load_config(cfg_file)
+    assert cfg.palabras_clave == ("software",)
+    assert cfg.prefijos_hot == ("8111",)
+    assert cfg.palabras_desarrollo == ("api",)
+
+
+def test_load_config_del_repo_es_valida():
+    cfg = load_config()
+    assert len(cfg.palabras_clave) > 0
+    assert "8111" in cfg.prefijos_hot
+
+
+# --- cache ---
+
+from datetime import date
+from scripts.lib.mercado_publico import BASE_URL
+from scripts.lib.scanner import (
+    load_cache,
+    save_cache,
+    scan_range,
+    url_ficha,
+)
+
+
+def test_url_ficha():
+    assert url_ficha("1057-1-LE26").endswith("idlicitacion=1057-1-LE26")
+
+
+def test_cache_roundtrip(tmp_path):
+    path = tmp_path / "scanner-cache.local.json"
+    save_cache({"A-1-LE26", "B-2-LP26"}, path=path)
+
+    assert load_cache(path) == {"A-1-LE26", "B-2-LP26"}
+
+
+def test_cache_devuelve_vacio_si_no_existe(tmp_path):
+    assert load_cache(tmp_path / "no-existe.json") == set()
+
+
+# --- scan_range ---
+
+def _canned_http(listados: dict, detalles: dict):
+    """Mock que devuelve listados por fecha y detalles por codigo."""
+    def _http(url, params):
+        assert url == BASE_URL
+        if "fecha" in params:
+            return {"Listado": listados.get(params["fecha"], [])}
+        if "codigo" in params:
+            cod = params["codigo"]
+            if cod in detalles:
+                return {"Listado": [detalles[cod]]}
+            return {"Listado": []}
+        raise AssertionError(f"params inesperados: {params}")
+    return _http
+
+
+def _item_listado(codigo, nombre):
+    return {"CodigoExterno": codigo, "Nombre": nombre, "CodigoEstado": 5, "FechaCierre": "2027-01-01T12:00:00"}
+
+
+def _item_detalle(codigo, nombre, cats, descripcion="", visita=""):
+    return {
+        "CodigoExterno": codigo, "Nombre": nombre, "Descripcion": descripcion,
+        "Tipo": "LE", "Moneda": "CLP", "MontoEstimado": 1000000.0,
+        "DireccionVisita": visita,
+        "Comprador": {"NombreOrganismo": "Test Org"},
+        "Items": {"Listado": [{"CodigoCategoria": c} for c in cats]},
+    }
+
+
+def test_scan_range_un_dia_filtra_kw_y_clasifica():
+    listados = {
+        "14122026": [
+            _item_listado("A-1-LE26", "Desarrollo software nuevo"),
+            _item_listado("B-2-LE26", "Compra de vehiculos"),  # no pasa KW
+            _item_listado("C-3-LE26", "Sistema de camaras"),
+        ],
+    }
+    detalles = {
+        "A-1-LE26": _item_detalle("A-1-LE26", "Desarrollo software", ["81111800"]),
+        "C-3-LE26": _item_detalle("C-3-LE26", "Sistema camaras", ["42152400"]),  # EXCLUIDA
+    }
+    http = _canned_http(listados, detalles)
+
+    res = scan_range(date(2026, 12, 14), date(2026, 12, 14), "T", CFG, http_get=http)
+
+    assert len(res.candidatas) == 1
+    assert res.candidatas[0].detalle.codigo == "A-1-LE26"
+    assert res.candidatas[0].clasificacion == HOT
+    assert res.stats_por_dia[0] == {
+        "fecha": "2026-12-14", "publicadas": 3, "kw_pass": 2, "nuevas": 1,
+    }
+    assert "A-1-LE26" in res.cache_actualizada
+
+
+def test_scan_range_respeta_cache_previa():
+    listados = {
+        "14122026": [_item_listado("A-1-LE26", "Desarrollo software")],
+    }
+    detalles = {"A-1-LE26": _item_detalle("A-1-LE26", "Desarrollo", ["81111800"])}
+    http = _canned_http(listados, detalles)
+
+    res = scan_range(
+        date(2026, 12, 14), date(2026, 12, 14), "T", CFG,
+        cache_previa={"A-1-LE26"}, http_get=http,
+    )
+
+    assert res.candidatas == ()
+    assert res.stats_por_dia[0]["nuevas"] == 0
+
+
+def test_scan_range_multidia():
+    listados = {
+        "13122026": [_item_listado("A-1", "sistema alpha")],
+        "14122026": [_item_listado("B-2", "sistema beta")],
+    }
+    detalles = {
+        "A-1": _item_detalle("A-1", "alpha", ["81111800"]),
+        "B-2": _item_detalle("B-2", "beta", ["43232900"], descripcion="desarrollo de software"),
+    }
+    http = _canned_http(listados, detalles)
+
+    res = scan_range(date(2026, 12, 13), date(2026, 12, 14), "T", CFG, http_get=http)
+
+    assert len(res.candidatas) == 2
+    assert len(res.stats_por_dia) == 2
+    assert res.candidatas[0].clasificacion == HOT
+    assert res.candidatas[1].clasificacion == HOT  # promocion por desarrollo

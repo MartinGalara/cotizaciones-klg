@@ -22,6 +22,8 @@ Thumbs.db
 inbox/
 !inbox/.gitkeep
 catalogo/fx-cache.json
+estimaciones/scanner/*.md
+!estimaciones/scanner/.gitkeep
 
 # Secretos locales — NUNCA versionar
 .env

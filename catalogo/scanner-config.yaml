@@ -1,0 +1,74 @@
+# Configuracion del scanner de licitaciones de Mercado Publico Chile.
+# Editable sin tocar codigo. Carga: scripts.lib.scanner.load_config()
+
+# Palabras clave para el pre-filtro sobre el Nombre de cada licitacion.
+# Si CUALQUIERA aparece, la licitacion pasa al detalle (clasificacion por UNSPSC).
+palabras_clave:
+  - software
+  - sistema
+  - aplicacion
+  - aplicación
+  - plataforma
+  - mantencion
+  - mantención
+  - desarrollo
+  - informatica
+  - informática
+  - digital
+  - web
+  - tecnolog
+  - integracion
+  - integración
+  - portal
+  - modulo
+  - módulo
+  - cloud
+
+# Prefijos UNSPSC HOT (servicios informaticos, desarrollo).
+#   8111 = Servicios de informatica (programacion, analisis, diseno)
+#   8116 = Servicios de mantenimiento/soporte de software
+prefijos_hot:
+  - "8111"
+  - "8116"
+
+# Prefijos WARM (software a medida / SaaS / sistemas de gestion).
+# Suben a HOT si descripcion contiene palabras_desarrollo.
+#   43232 = Software de aplicacion
+#   43233 = Herramientas de gestion
+prefijos_warm:
+  - "43232"
+  - "43233"
+
+# Prefijos COLD (licencias prefabricadas, reventa).
+#   43231500 = Licencias de software
+prefijos_cold:
+  - "43231500"
+
+# Palabras que promueven una WARM a HOT si aparecen en Descripcion o Nombre.
+palabras_desarrollo:
+  - "desarrollo de software"
+  - "desarrollo de sistema"
+  - "sistema a medida"
+  - "plataforma web"
+  - "plataforma digital"
+  - "aplicacion web"
+  - "aplicación web"
+  - "portal web"
+  - "integracion de sistemas"
+  - "integración de sistemas"
+  - "programacion"
+  - "programación"
+  - "api"
+  - "backend"
+  - "frontend"
+
+# Palabras que marcan como presencial (regla descarte KLG 100% remoto).
+palabras_presencial:
+  - "visita obligatoria"
+  - "visita a terreno"
+  - "inspeccion en terreno"
+  - "inspección en terreno"
+  - "reunion presencial"
+  - "reunión presencial"
+  - "presencia fisica"
+  - "presencia física"

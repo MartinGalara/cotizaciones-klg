@@ -45,22 +45,48 @@ prefijos_cold:
   - "43231500"
 
 # Palabras que promueven una WARM a HOT si aparecen en Descripcion o Nombre.
+# Lista ampliada tras observar 9 WARM reales del 2026-12-15 (5 debian ser HOT).
 palabras_desarrollo:
+  # desarrollo generico
   - "desarrollo de software"
   - "desarrollo de sistema"
+  - "desarrollo web"
   - "sistema a medida"
+  - "software a medida"
+  # plataformas y portales (usualmente custom)
   - "plataforma web"
   - "plataforma digital"
   - "aplicacion web"
   - "aplicación web"
   - "portal web"
+  - "portal institucional"
+  - "portal de empleo"
+  - "sitio web"
+  - "intranet"
+  # implementacion de sistema (muy comun en pliegos KLG)
+  - "implementacion de un sistema"
+  - "implementación de un sistema"
+  - "implementacion de sistema"
+  - "implementación de sistema"
+  - "implementacion, mantencion y soporte"
+  - "implementación, mantención y soporte"
+  # redesarrollo / rediseño
+  - "rediseño web"
+  - "rediseno web"
+  - "desarrollo y rediseño"
+  - "desarrollo y rediseno"
+  # integracion y ciclo de vida
   - "integracion de sistemas"
   - "integración de sistemas"
+  - "puesta en produccion"
+  - "puesta en producción"
+  # tecnologias que casi siempre implican desarrollo custom
   - "programacion"
   - "programación"
   - "api"
   - "backend"
   - "frontend"
+  - "microservicios"
 
 # Palabras que marcan como presencial (regla descarte KLG 100% remoto).
 palabras_presencial:

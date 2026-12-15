@@ -43,6 +43,7 @@ def _parse_args():
     p.add_argument("--dias", type=int, help="Ultimos N dias (sobreescribe --desde/--hasta).")
     p.add_argument("--include-cold", action="store_true", help="Incluir COLD (licencias) en el output.")
     p.add_argument("--no-cache", action="store_true", help="Ignorar cache de dedupe.")
+    p.add_argument("--incluir-cerradas", action="store_true", help="Incluir licitaciones con fecha de cierre pasada.")
     return p.parse_args()
 
 
@@ -86,10 +87,11 @@ def _render_markdown(resultado, desde, hasta, include_cold: bool) -> str:
     out.append(f"# Escaneo Mercado Publico {desde} -> {hasta}\n\n")
     out.append(f"Generado: {dt.datetime.now().isoformat(timespec='seconds')}\n\n")
     out.append("## Resumen diario\n\n")
-    out.append("| Fecha | Publicadas | Pasa KW | Nuevas candidatas |\n")
-    out.append("|---|---:|---:|---:|\n")
+    out.append("| Fecha | Publicadas | Pasa KW | Vigentes | Nuevas |\n")
+    out.append("|---|---:|---:|---:|---:|\n")
     for s in resultado.stats_por_dia:
-        out.append(f"| {s['fecha']} | {s['publicadas']} | {s['kw_pass']} | {s['nuevas']} |\n")
+        vig = s.get("vigentes", s["kw_pass"])
+        out.append(f"| {s['fecha']} | {s['publicadas']} | {s['kw_pass']} | {vig} | {s['nuevas']} |\n")
     out.append(f"\nTotales: HOT={len(hot)}  WARM={len(warm)}  COLD={len(cold)}\n")
 
     out.append(f"\n## HOT ({len(hot)})\n\n")
@@ -125,14 +127,19 @@ def main():
     print(f"Config: {len(config.palabras_clave)} KW, HOT={config.prefijos_hot}, WARM={config.prefijos_warm}")
     print()
 
-    resultado = scan_range(desde, hasta, ticket, config, cache_previa=cache)
+    resultado = scan_range(
+        desde, hasta, ticket, config,
+        cache_previa=cache,
+        solo_vigentes=not args.incluir_cerradas,
+    )
 
     hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
     warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
     cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
 
     for s in resultado.stats_por_dia:
-        print(f"  {s['fecha']}: {s['publicadas']} publicadas, {s['kw_pass']} KW, {s['nuevas']} nuevas")
+        vig = s.get("vigentes", s["kw_pass"])
+        print(f"  {s['fecha']}: {s['publicadas']} publicadas, {s['kw_pass']} KW, {vig} vigentes, {s['nuevas']} nuevas")
     print()
     print(f"HOT:  {len(hot)}")
     print(f"WARM: {len(warm)}")

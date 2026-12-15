@@ -130,11 +130,34 @@ def test_load_config_del_repo_es_valida():
 from datetime import date
 from scripts.lib.mercado_publico import BASE_URL
 from scripts.lib.scanner import (
+    esta_vigente,
     load_cache,
     save_cache,
     scan_range,
     url_ficha,
 )
+
+
+# --- esta_vigente ---
+
+def test_vigente_cuando_cierre_es_futuro():
+    assert esta_vigente("2026-12-20T15:00:00", date(2026, 12, 15)) is True
+
+
+def test_no_vigente_cuando_cierre_es_pasado():
+    assert esta_vigente("2026-12-10T15:00:00", date(2026, 12, 15)) is False
+
+
+def test_vigente_cuando_cierre_es_hoy():
+    assert esta_vigente("2026-12-15T23:59:00", date(2026, 12, 15)) is True
+
+
+def test_vigente_cuando_fecha_cierre_es_none():
+    assert esta_vigente(None, date(2026, 12, 15)) is True
+
+
+def test_vigente_cuando_fecha_cierre_formato_invalido():
+    assert esta_vigente("fecha-invalida", date(2026, 12, 15)) is True
 
 
 def test_url_ficha():
@@ -169,8 +192,8 @@ def _canned_http(listados: dict, detalles: dict):
     return _http
 
 
-def _item_listado(codigo, nombre):
-    return {"CodigoExterno": codigo, "Nombre": nombre, "CodigoEstado": 5, "FechaCierre": "2027-01-01T12:00:00"}
+def _item_listado(codigo, nombre, cierre="2027-01-01T12:00:00"):
+    return {"CodigoExterno": codigo, "Nombre": nombre, "CodigoEstado": 5, "FechaCierre": cierre}
 
 
 def _item_detalle(codigo, nombre, cats, descripcion="", visita=""):
@@ -197,13 +220,13 @@ def test_scan_range_un_dia_filtra_kw_y_clasifica():
     }
     http = _canned_http(listados, detalles)
 
-    res = scan_range(date(2026, 12, 14), date(2026, 12, 14), "T", CFG, http_get=http)
+    res = scan_range(date(2026, 12, 14), date(2026, 12, 14), "T", CFG, http_get=http, hoy=date(2026, 12, 14))
 
     assert len(res.candidatas) == 1
     assert res.candidatas[0].detalle.codigo == "A-1-LE26"
     assert res.candidatas[0].clasificacion == HOT
     assert res.stats_por_dia[0] == {
-        "fecha": "2026-12-14", "publicadas": 3, "kw_pass": 2, "nuevas": 1,
+        "fecha": "2026-12-14", "publicadas": 3, "kw_pass": 2, "vigentes": 2, "nuevas": 1,
     }
     assert "A-1-LE26" in res.cache_actualizada
 
@@ -217,11 +240,49 @@ def test_scan_range_respeta_cache_previa():
 
     res = scan_range(
         date(2026, 12, 14), date(2026, 12, 14), "T", CFG,
-        cache_previa={"A-1-LE26"}, http_get=http,
+        cache_previa={"A-1-LE26"}, http_get=http, hoy=date(2026, 12, 14),
     )
 
     assert res.candidatas == ()
     assert res.stats_por_dia[0]["nuevas"] == 0
+
+
+def test_scan_range_filtra_cerradas_por_default():
+    listados = {
+        "14122026": [
+            _item_listado("A-1", "Desarrollo software", cierre="2026-12-20T15:00:00"),
+            _item_listado("B-2", "Sistema cerrado", cierre="2026-12-10T15:00:00"),
+        ],
+    }
+    detalles = {"A-1": _item_detalle("A-1", "Desarrollo", ["81111800"])}
+    http = _canned_http(listados, detalles)
+
+    res = scan_range(
+        date(2026, 12, 14), date(2026, 12, 14), "T", CFG,
+        http_get=http, hoy=date(2026, 12, 15),
+    )
+
+    assert len(res.candidatas) == 1
+    assert res.candidatas[0].detalle.codigo == "A-1"
+    assert res.stats_por_dia[0]["vigentes"] == 1
+    assert res.stats_por_dia[0]["kw_pass"] == 2
+
+
+def test_scan_range_incluye_cerradas_si_solo_vigentes_false():
+    listados = {
+        "14122026": [
+            _item_listado("A-1", "sistema alpha cerrado", cierre="2026-12-10T15:00:00"),
+        ],
+    }
+    detalles = {"A-1": _item_detalle("A-1", "alpha", ["81111800"])}
+    http = _canned_http(listados, detalles)
+
+    res = scan_range(
+        date(2026, 12, 14), date(2026, 12, 14), "T", CFG,
+        http_get=http, hoy=date(2026, 12, 15), solo_vigentes=False,
+    )
+
+    assert len(res.candidatas) == 1
 
 
 def test_scan_range_multidia():
@@ -235,7 +296,7 @@ def test_scan_range_multidia():
     }
     http = _canned_http(listados, detalles)
 
-    res = scan_range(date(2026, 12, 13), date(2026, 12, 14), "T", CFG, http_get=http)
+    res = scan_range(date(2026, 12, 13), date(2026, 12, 14), "T", CFG, http_get=http, hoy=date(2026, 12, 13))
 
     assert len(res.candidatas) == 2
     assert len(res.stats_por_dia) == 2

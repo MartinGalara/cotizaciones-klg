@@ -148,6 +148,22 @@ def _dias_en_rango(desde: date, hasta: date) -> Iterable[date]:
         d = d + timedelta(days=1)
 
 
+def esta_vigente(fecha_cierre_iso: str | None, hoy: date) -> bool:
+    """Devuelve True si la licitacion sigue abierta (cierre > hoy).
+
+    - None o cadena vacia: True (dar beneficio de la duda).
+    - Formato invalido: True (no descartar por fallo de parseo).
+    - Cierre pasado: False.
+    """
+    if not fecha_cierre_iso:
+        return True
+    try:
+        fecha_cierre = date.fromisoformat(fecha_cierre_iso[:10])
+    except ValueError:
+        return True
+    return fecha_cierre >= hoy
+
+
 @dataclass(frozen=True)
 class ScanResultado:
     candidatas: tuple[Candidata, ...]
@@ -162,14 +178,21 @@ def scan_range(
     config: ScannerConfig,
     cache_previa: set[str] | None = None,
     http_get=None,
+    solo_vigentes: bool = True,
+    hoy: date | None = None,
 ) -> ScanResultado:
     """Barre el rango de fechas, aplica KW + detalle + clasificacion + dedupe.
 
     - cache_previa: codigos ya vistos (no se devuelven como candidatos).
     - http_get: inyectable para tests; default pega a la API real.
+    - solo_vigentes: si True (default), descarta las que ya cerraron. Ahorra
+      requests porque el filtro se aplica sobre el resumen (antes del detalle).
+    - hoy: fecha de referencia para la vigencia. Default: date.today().
     """
     if http_get is None:
         http_get = _default_http_get
+    if hoy is None:
+        hoy = date.today()
     vistos = set(cache_previa or set())
     candidatas: list[Candidata] = []
     stats: list[dict] = []
@@ -178,8 +201,13 @@ def scan_range(
         resumenes = list_by_date(dia, ticket, http_get=http_get)
         kw_pass = [r for r in resumenes if pasa_prefiltro_kw(r.nombre, config)]
 
+        vigentes = (
+            [r for r in kw_pass if esta_vigente(r.fecha_cierre, hoy)]
+            if solo_vigentes else kw_pass
+        )
+
         nuevas_dia = 0
-        for resumen in kw_pass:
+        for resumen in vigentes:
             if resumen.codigo in vistos:
                 continue
             detalle = get_by_codigo(resumen.codigo, ticket, http_get=http_get)
@@ -195,6 +223,7 @@ def scan_range(
             "fecha": dia.isoformat(),
             "publicadas": len(resumenes),
             "kw_pass": len(kw_pass),
+            "vigentes": len(vigentes),
             "nuevas": nuevas_dia,
         })
 

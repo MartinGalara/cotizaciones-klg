@@ -25,11 +25,11 @@ def _cand(codigo: str, nombre: str = "Sistema X", es_presencial: bool = False, c
 
 def test_carpeta_destino_formato():
     p = cli._carpeta_destino(dt.date(2026, 12, 16), 3, "1002-108-LE26")
-    assert p == cli.INBOX_DIR / "2026-12-16" / "3-1002-108-LE26"
+    assert p == cli.INBOX_DIR / "mp-2026-12-16" / "3-1002-108-LE26"
 
 
 def test_crear_carpetas_inbox_crea_una_por_hot_numeradas(tmp_path, monkeypatch):
-    monkeypatch.setattr(cli, "INBOX_DIR", tmp_path / "inbox" / "mp")
+    monkeypatch.setattr(cli, "INBOX_DIR", tmp_path / "inbox")
     hot = [_cand("A-1-LE26"), _cand("B-2-LP26"), _cand("C-3-L126")]
     paths = cli._crear_carpetas_inbox(hot, dt.date(2026, 12, 16))
 
@@ -39,11 +39,21 @@ def test_crear_carpetas_inbox_crea_una_por_hot_numeradas(tmp_path, monkeypatch):
     assert paths[2].name == "3-C-3-L126"
     for p in paths:
         assert p.is_dir()
-        assert p.parent.name == "2026-12-16"
+        assert p.parent.name == "mp-2026-12-16"
+
+
+def test_estructura_es_dos_niveles_para_estimar():
+    """La estructura inbox/mp-<fecha>/<N>-<codigo>/ debe tener exactamente 2 niveles bajo inbox/.
+    Esto permite que /estimar la trate como inbox/<cliente>/<slug>/ sin ajuste."""
+    p = cli._carpeta_destino(dt.date(2026, 12, 16), 1, "A-1-LE26")
+    partes_bajo_inbox = p.relative_to(cli.INBOX_DIR).parts
+    assert len(partes_bajo_inbox) == 2
+    assert partes_bajo_inbox[0] == "mp-2026-12-16"  # <cliente>
+    assert partes_bajo_inbox[1] == "1-A-1-LE26"     # <slug>
 
 
 def test_crear_carpetas_idempotente(tmp_path, monkeypatch):
-    monkeypatch.setattr(cli, "INBOX_DIR", tmp_path / "inbox" / "mp")
+    monkeypatch.setattr(cli, "INBOX_DIR", tmp_path / "inbox")
     hot = [_cand("A-1-LE26")]
     cli._crear_carpetas_inbox(hot, dt.date(2026, 12, 16))
     cli._crear_carpetas_inbox(hot, dt.date(2026, 12, 16))  # segundo run no debe fallar

@@ -44,7 +44,8 @@ from scripts.lib.secrets import get_mercado_publico_ticket, mask_ticket
 
 
 OUTPUT_DIR = Path("estimaciones/scanner")
-INBOX_DIR = Path("inbox/mercadopublico")
+INBOX_DIR = Path("inbox")
+INBOX_CLIENTE_PREFIX = "mp-"  # cada scan genera inbox/mp-<YYYY-MM-DD>/ para que /estimar lo trate como un cliente
 
 
 def _parse_args():
@@ -97,8 +98,8 @@ def _fmt_monto(monto: float | None, moneda: str) -> str:
 
 
 def _carpeta_destino(hoy: dt.date, num: int, codigo: str) -> Path:
-    """inbox/mercadopublico/<YYYY-MM-DD>/<N>-<CODIGO>/"""
-    return INBOX_DIR / hoy.isoformat() / f"{num}-{codigo}"
+    """inbox/mp-<YYYY-MM-DD>/<N>-<CODIGO>/  (2 niveles: compatible con /estimar)"""
+    return INBOX_DIR / f"{INBOX_CLIENTE_PREFIX}{hoy.isoformat()}" / f"{num}-{codigo}"
 
 
 def _crear_carpetas_inbox(hot_candidatas, hoy: dt.date) -> list[Path]:
@@ -147,7 +148,7 @@ def _render_markdown(resultado, desde, hasta, include_cold: bool, hoy: dt.date, 
     out.append(f"\nTotales: HOT={len(hot)}  WARM={len(warm)}  COLD={len(cold)}  PRESENCIAL={len(presencial)}\n")
 
     if hot:
-        out.append(f"\n## HOT ({len(hot)}) - bajar adjuntos a `inbox/mercadopublico/{hoy}/<N>-<CODIGO>/`\n\n")
+        out.append(f"\n## HOT ({len(hot)}) - bajar adjuntos a `inbox/{INBOX_CLIENTE_PREFIX}{hoy}/<N>-<CODIGO>/`, luego `/estimar <carpeta>`\n\n")
         for i, c in enumerate(hot, start=1):
             out.append(_render_candidata_md(c, num=i, destino=destinos_hot[i-1]))
             out.append("\n")
@@ -394,7 +395,7 @@ def main():
     print(f"\nMarkdown: {md_path}")
     print(f"HTML:     {html_path}  (abrir en navegador para click-and-go)")
     if hot:
-        print(f"Inbox:    {INBOX_DIR / hoy.isoformat()}/  ({len(hot)} carpetas pre-creadas)")
+        print(f"Inbox:    {INBOX_DIR / (INBOX_CLIENTE_PREFIX + hoy.isoformat())}/  ({len(hot)} carpetas pre-creadas)")
     print(f"Cache:    {DEFAULT_CACHE_PATH} ({len(merged)} codigos, ultimo_scan={hasta})")
     print(f"Estados:  {breakdown}")
     return 0

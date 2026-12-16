@@ -34,9 +34,9 @@ Capturar stdout completo. Si exit != 0, mostrar el error y detener.
 - Mostrar el breakdown final: cuantos HOT / WARM / COLD / PRESENCIAL aparecieron.
 - Si hay HOT, listar los codigos y nombres (truncados a 70 chars) con su numero (#1, #2, ...).
 - Dar los paths de ambos entregables: `estimaciones/scanner/<timestamp>.html` (para abrir en navegador con click-and-go) y `.md` (para visores de texto).
-- Si hay HOT, mencionar la carpeta `inbox/mercadopublico/<YYYY-MM-DD>/` donde quedaron pre-creadas las subcarpetas numeradas listas para pegar los adjuntos bajados a mano.
+- Si hay HOT, mencionar la carpeta `inbox/mp-<YYYY-MM-DD>/` donde quedaron pre-creadas las subcarpetas numeradas listas para pegar los adjuntos bajados a mano.
 - Mostrar la linea `Estados: ...` para que el usuario vea el estado del cache.
-- Sugerir el siguiente paso solo si hay HOT: abrir el HTML, bajar los pliegos a la carpeta numerada correspondiente, y luego correr `/estimar inbox/mercadopublico/<FECHA>/<N>-<CODIGO>`. Mencionar que para marcar una como `en_estudio`: /escanear marcar CODIGO en_estudio.
+- Sugerir el siguiente paso solo si hay HOT: abrir el HTML, bajar los pliegos a la carpeta numerada correspondiente, y luego correr `/estimar inbox/mp-<FECHA>/<N>-<CODIGO>`. Mencionar que para marcar una como `en_estudio`: /escanear marcar CODIGO en_estudio.
 
 ### Si fue `marcar`
 

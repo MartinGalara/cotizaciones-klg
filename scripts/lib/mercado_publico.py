@@ -137,6 +137,6 @@ def get_by_codigo(
         direccion_visita=(det.get("DireccionVisita") or "").strip(),
         categorias_unspsc=cats,
         comprador=comprador,
-        fecha_cierre=det.get("FechaCierre"),
+        fecha_cierre=(det.get("Fechas") or {}).get("FechaCierre") or det.get("FechaCierre"),
         raw=det,
     )

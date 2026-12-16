@@ -186,13 +186,23 @@ def test_load_config_del_repo_es_valida():
 
 # --- cache ---
 
+import json
 from datetime import date
 from scripts.lib.mercado_publico import BASE_URL
 from scripts.lib.scanner import (
+    ESTADO_DESCARTADA,
+    ESTADO_EN_ESTUDIO,
+    ESTADO_NUEVA,
+    ESTADOS_VALIDOS,
+    LicitacionCache,
     esta_vigente,
+    listar_por_estado,
     load_cache,
+    load_cache_entries,
     load_ultimo_scan,
+    marcar_estado,
     save_cache,
+    save_cache_entries,
     scan_range,
     url_ficha,
 )
@@ -371,6 +381,142 @@ def test_scan_range_incluye_cerradas_si_solo_vigentes_false():
 
     assert len(res.candidatas) == 1
 
+
+# --- cache con estados ---
+
+def test_estados_validos_contiene_los_seis():
+    assert ESTADOS_VALIDOS == frozenset({
+        "nueva", "descartada", "en_estudio", "ofertada", "ganada", "perdida",
+    })
+
+
+def test_load_cache_entries_devuelve_vacio_si_no_existe(tmp_path):
+    assert load_cache_entries(tmp_path / "no-existe.json") == {}
+
+
+def test_backward_compat_formato_viejo_migra_a_entries(tmp_path):
+    """Formato viejo {codigos_vistos: [...]} se migra a entries estado=nueva."""
+    path = tmp_path / "cache.json"
+    path.write_text(
+        '{"codigos_vistos": ["A-1", "B-2"], "ultimo_scan_fecha": "2026-12-15"}',
+        encoding="utf-8",
+    )
+    entries = load_cache_entries(path)
+    assert set(entries.keys()) == {"A-1", "B-2"}
+    assert all(e.estado == ESTADO_NUEVA for e in entries.values())
+    assert all(e.primero_visto is None for e in entries.values())
+    # load_cache sigue devolviendo las keys
+    assert load_cache(path) == {"A-1", "B-2"}
+
+
+def test_save_cache_entries_roundtrip(tmp_path):
+    path = tmp_path / "cache.json"
+    entries = {
+        "A-1": LicitacionCache(
+            estado=ESTADO_EN_ESTUDIO,
+            primero_visto=date(2026, 12, 10),
+            ultima_clasificacion="HOT",
+        ),
+        "B-2": LicitacionCache(estado=ESTADO_NUEVA, primero_visto=date(2026, 12, 15)),
+    }
+    save_cache_entries(entries, path=path, ultimo_scan=date(2026, 12, 16))
+
+    reloaded = load_cache_entries(path)
+    assert reloaded["A-1"].estado == ESTADO_EN_ESTUDIO
+    assert reloaded["A-1"].primero_visto == date(2026, 12, 10)
+    assert reloaded["A-1"].ultima_clasificacion == "HOT"
+    assert reloaded["B-2"].primero_visto == date(2026, 12, 15)
+    assert load_ultimo_scan(path) == date(2026, 12, 16)
+
+
+def test_save_cache_wrapper_preserva_estado_de_entries_existentes(tmp_path):
+    """El wrapper viejo save_cache(set) no debe pisar el estado de entries ya marcadas."""
+    path = tmp_path / "cache.json"
+    save_cache_entries({
+        "A-1": LicitacionCache(estado=ESTADO_DESCARTADA, primero_visto=date(2026, 12, 10)),
+    }, path=path)
+
+    # Usuario corre scan: A-1 ya estaba, B-2 es nueva
+    save_cache({"A-1", "B-2"}, path=path, ultimo_scan=date(2026, 12, 16))
+
+    reloaded = load_cache_entries(path)
+    assert reloaded["A-1"].estado == ESTADO_DESCARTADA  # preservado
+    assert reloaded["A-1"].primero_visto == date(2026, 12, 10)  # preservado
+    assert reloaded["B-2"].estado == ESTADO_NUEVA  # default
+
+
+def test_marcar_estado_cambia_el_estado(tmp_path):
+    path = tmp_path / "cache.json"
+    save_cache_entries({
+        "A-1": LicitacionCache(
+            estado=ESTADO_NUEVA,
+            primero_visto=date(2026, 12, 10),
+            ultima_clasificacion="HOT",
+        ),
+    }, path=path)
+
+    resultado = marcar_estado("A-1", ESTADO_EN_ESTUDIO, path=path)
+    assert resultado.estado == ESTADO_EN_ESTUDIO
+    assert resultado.primero_visto == date(2026, 12, 10)  # preservado
+    assert resultado.ultima_clasificacion == "HOT"  # preservado
+
+    reloaded = load_cache_entries(path)
+    assert reloaded["A-1"].estado == ESTADO_EN_ESTUDIO
+
+
+def test_marcar_estado_crea_entry_si_no_existe(tmp_path):
+    path = tmp_path / "cache.json"
+    resultado = marcar_estado("NEW-1", ESTADO_DESCARTADA, path=path)
+    assert resultado.estado == ESTADO_DESCARTADA
+    assert load_cache_entries(path)["NEW-1"].estado == ESTADO_DESCARTADA
+
+
+def test_marcar_estado_rechaza_estado_invalido(tmp_path):
+    import pytest
+    with pytest.raises(ValueError, match="invalido"):
+        marcar_estado("A-1", "fulano", path=tmp_path / "cache.json")
+
+
+def test_marcar_estado_preserva_ultimo_scan(tmp_path):
+    path = tmp_path / "cache.json"
+    save_cache_entries({}, path=path, ultimo_scan=date(2026, 12, 15))
+    marcar_estado("A-1", ESTADO_EN_ESTUDIO, path=path)
+    assert load_ultimo_scan(path) == date(2026, 12, 15)
+
+
+def test_listar_por_estado_filtra(tmp_path):
+    path = tmp_path / "cache.json"
+    save_cache_entries({
+        "A-1": LicitacionCache(estado=ESTADO_EN_ESTUDIO),
+        "B-2": LicitacionCache(estado=ESTADO_NUEVA),
+        "C-3": LicitacionCache(estado=ESTADO_EN_ESTUDIO),
+    }, path=path)
+
+    assert listar_por_estado(ESTADO_EN_ESTUDIO, path=path) == ["A-1", "C-3"]
+    assert listar_por_estado(ESTADO_DESCARTADA, path=path) == []
+
+
+def test_formato_nuevo_en_disco_tiene_estructura_esperada(tmp_path):
+    path = tmp_path / "cache.json"
+    save_cache_entries({
+        "A-1": LicitacionCache(
+            estado=ESTADO_EN_ESTUDIO,
+            primero_visto=date(2026, 12, 10),
+            ultima_clasificacion="HOT",
+        ),
+    }, path=path, ultimo_scan=date(2026, 12, 16))
+
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert "codigos" in data
+    assert data["codigos"]["A-1"] == {
+        "estado": "en_estudio",
+        "primero_visto": "2026-12-10",
+        "ultima_clasificacion": "HOT",
+    }
+    assert data["ultimo_scan_fecha"] == "2026-12-16"
+
+
+# --- resto scan_range ---
 
 def test_scan_range_multidia():
     listados = {

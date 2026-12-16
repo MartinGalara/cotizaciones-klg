@@ -24,10 +24,16 @@ from scripts.lib.scanner import (
     HOT,
     WARM,
     DEFAULT_CACHE_PATH,
+    ESTADO_NUEVA,
+    ESTADOS_VALIDOS,
+    LicitacionCache,
+    listar_por_estado,
     load_cache,
+    load_cache_entries,
     load_config,
     load_ultimo_scan,
-    save_cache,
+    marcar_estado,
+    save_cache_entries,
     scan_range,
     url_ficha,
 )
@@ -50,6 +56,14 @@ def _parse_args():
     p.add_argument(
         "--desde-ultimo-scan", action="store_true",
         help=f"Rango automatico desde el ultimo scan (solape de 1 dia). Primera vez: ultimos {BARRIDO_INICIAL_DIAS} dias.",
+    )
+    p.add_argument(
+        "--marcar", nargs=2, metavar=("CODIGO", "ESTADO"),
+        help=f"Marca estado de una licitacion. Estados: {sorted(ESTADOS_VALIDOS)}",
+    )
+    p.add_argument(
+        "--listar", metavar="ESTADO",
+        help=f"Lista codigos con el estado dado y sale. Estados: {sorted(ESTADOS_VALIDOS)}",
     )
     return p.parse_args()
 
@@ -129,8 +143,34 @@ def _render_markdown(resultado, desde, hasta, include_cold: bool) -> str:
     return "".join(out)
 
 
+def _cmd_marcar(codigo: str, estado: str) -> int:
+    if estado not in ESTADOS_VALIDOS:
+        print(f"ERROR: estado invalido '{estado}'. Validos: {sorted(ESTADOS_VALIDOS)}")
+        return 2
+    nueva = marcar_estado(codigo, estado)
+    print(f"OK: {codigo} -> estado={nueva.estado} (clasif previa: {nueva.ultima_clasificacion})")
+    return 0
+
+
+def _cmd_listar(estado: str) -> int:
+    if estado not in ESTADOS_VALIDOS:
+        print(f"ERROR: estado invalido '{estado}'. Validos: {sorted(ESTADOS_VALIDOS)}")
+        return 2
+    codigos = listar_por_estado(estado)
+    print(f"Codigos en estado '{estado}' ({len(codigos)}):")
+    for cod in codigos:
+        print(f"  {cod}")
+    return 0
+
+
 def main():
     args = _parse_args()
+
+    if args.marcar:
+        return _cmd_marcar(args.marcar[0], args.marcar[1])
+    if args.listar:
+        return _cmd_listar(args.listar)
+
     desde, hasta = _rango_fechas(args)
 
     ticket = get_mercado_publico_ticket()
@@ -175,11 +215,38 @@ def main():
         encoding="utf-8",
     )
 
-    save_cache(set(resultado.cache_actualizada), ultimo_scan=hasta)
+    # Persistencia con metadata: preserva estados existentes, marca nuevas con primero_visto=hoy
+    actuales = load_cache_entries()
+    hoy = dt.date.today()
+    clasif_por_codigo = {c.detalle.codigo: c.clasificacion for c in resultado.candidatas}
+    merged: dict[str, LicitacionCache] = {}
+    for cod in resultado.cache_actualizada:
+        if cod in actuales:
+            # Actualiza solo la ultima_clasificacion si volvio a aparecer como candidata
+            prev = actuales[cod]
+            merged[cod] = LicitacionCache(
+                estado=prev.estado,
+                primero_visto=prev.primero_visto,
+                ultima_clasificacion=clasif_por_codigo.get(cod, prev.ultima_clasificacion),
+            )
+        else:
+            merged[cod] = LicitacionCache(
+                estado=ESTADO_NUEVA,
+                primero_visto=hoy,
+                ultima_clasificacion=clasif_por_codigo.get(cod),
+            )
+    save_cache_entries(merged, ultimo_scan=hasta)
+
+    # Breakdown por estado
+    from collections import Counter
+    counts = Counter(e.estado for e in merged.values())
+    breakdown = "  ".join(f"{k}={v}" for k, v in sorted(counts.items()))
 
     print(f"\nMarkdown: {md_path}")
-    print(f"Cache:    {DEFAULT_CACHE_PATH} ({len(resultado.cache_actualizada)} codigos, ultimo_scan={hasta})")
+    print(f"Cache:    {DEFAULT_CACHE_PATH} ({len(merged)} codigos, ultimo_scan={hasta})")
+    print(f"Estados:  {breakdown}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)

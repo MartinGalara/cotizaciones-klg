@@ -121,21 +121,69 @@ def clasificar(detalle: LicitacionDetalle, config: ScannerConfig) -> Candidata:
     )
 
 
-# --- Dedupe cache ---
+# --- Dedupe cache con estados ---
+
+ESTADO_NUEVA = "nueva"
+ESTADO_DESCARTADA = "descartada"
+ESTADO_EN_ESTUDIO = "en_estudio"
+ESTADO_OFERTADA = "ofertada"
+ESTADO_GANADA = "ganada"
+ESTADO_PERDIDA = "perdida"
+
+ESTADOS_VALIDOS: frozenset[str] = frozenset({
+    ESTADO_NUEVA, ESTADO_DESCARTADA, ESTADO_EN_ESTUDIO,
+    ESTADO_OFERTADA, ESTADO_GANADA, ESTADO_PERDIDA,
+})
+
+
+@dataclass(frozen=True)
+class LicitacionCache:
+    """Entrada del cache: estado + metadata."""
+    estado: str = ESTADO_NUEVA
+    primero_visto: date | None = None
+    ultima_clasificacion: str | None = None
+
+
+def _read_cache_file(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _parse_entry(raw: dict) -> LicitacionCache:
+    pv_raw = raw.get("primero_visto")
+    try:
+        primero_visto = date.fromisoformat(pv_raw) if pv_raw else None
+    except (ValueError, TypeError):
+        primero_visto = None
+    return LicitacionCache(
+        estado=raw.get("estado") or ESTADO_NUEVA,
+        primero_visto=primero_visto,
+        ultima_clasificacion=raw.get("ultima_clasificacion"),
+    )
+
+
+def load_cache_entries(path: Path = DEFAULT_CACHE_PATH) -> dict[str, LicitacionCache]:
+    """Carga el cache completo (con estados). Migra on-read del formato viejo."""
+    data = _read_cache_file(path)
+    if not data:
+        return {}
+    if "codigos" in data and isinstance(data["codigos"], dict):
+        return {cod: _parse_entry(entry) for cod, entry in data["codigos"].items()}
+    # Backward-compat: formato viejo {codigos_vistos: [...]}
+    viejos = data.get("codigos_vistos") or []
+    return {cod: LicitacionCache() for cod in viejos}
+
 
 def load_cache(path: Path = DEFAULT_CACHE_PATH) -> set[str]:
-    if not path.exists():
-        return set()
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return set(data.get("codigos_vistos") or [])
+    """Compat: devuelve solo las keys (codigos ya vistos) para dedupe."""
+    return set(load_cache_entries(path).keys())
 
 
 def load_ultimo_scan(path: Path = DEFAULT_CACHE_PATH) -> date | None:
     """Fecha del hasta= del ultimo scan ejecutado, o None si no existe."""
-    if not path.exists():
-        return None
-    data = json.loads(path.read_text(encoding="utf-8"))
-    raw = data.get("ultimo_scan_fecha")
+    data = _read_cache_file(path)
+    raw = data.get("ultimo_scan_fecha") if data else None
     if not raw:
         return None
     try:
@@ -144,19 +192,74 @@ def load_ultimo_scan(path: Path = DEFAULT_CACHE_PATH) -> date | None:
         return None
 
 
-def save_cache(
-    codigos_vistos: set[str],
+def save_cache_entries(
+    entries: dict[str, LicitacionCache],
     path: Path = DEFAULT_CACHE_PATH,
     ultimo_scan: date | None = None,
 ) -> None:
+    """Persiste el cache en el formato nuevo (codigos: {codigo: {estado, ...}})."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload: dict = {"codigos_vistos": sorted(codigos_vistos)}
+    codigos_serializables = {
+        cod: {
+            "estado": e.estado,
+            "primero_visto": e.primero_visto.isoformat() if e.primero_visto else None,
+            "ultima_clasificacion": e.ultima_clasificacion,
+        }
+        for cod, e in sorted(entries.items())
+    }
+    payload: dict = {"codigos": codigos_serializables}
     if ultimo_scan is not None:
         payload["ultimo_scan_fecha"] = ultimo_scan.isoformat()
     path.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
+
+
+def save_cache(
+    codigos_vistos: set[str],
+    path: Path = DEFAULT_CACHE_PATH,
+    ultimo_scan: date | None = None,
+) -> None:
+    """Compat: guarda un set de codigos preservando estados existentes.
+
+    Usa las entries actuales en disco; agrega las nuevas con estado=nueva;
+    conserva estado/metadata de las que ya estaban.
+    """
+    actuales = load_cache_entries(path)
+    nuevas = {cod: LicitacionCache() for cod in codigos_vistos if cod not in actuales}
+    merged = {**actuales, **nuevas}
+    merged = {cod: e for cod, e in merged.items() if cod in codigos_vistos}
+    save_cache_entries(merged, path=path, ultimo_scan=ultimo_scan)
+
+
+def marcar_estado(
+    codigo: str,
+    estado: str,
+    path: Path = DEFAULT_CACHE_PATH,
+) -> LicitacionCache:
+    """Cambia el estado de una entrada del cache. La crea si no existe."""
+    if estado not in ESTADOS_VALIDOS:
+        raise ValueError(f"Estado invalido '{estado}'. Validos: {sorted(ESTADOS_VALIDOS)}")
+    entries = load_cache_entries(path)
+    actual = entries.get(codigo, LicitacionCache())
+    nueva = LicitacionCache(
+        estado=estado,
+        primero_visto=actual.primero_visto,
+        ultima_clasificacion=actual.ultima_clasificacion,
+    )
+    entries[codigo] = nueva
+    save_cache_entries(entries, path=path, ultimo_scan=load_ultimo_scan(path))
+    return nueva
+
+
+def listar_por_estado(
+    estado: str,
+    path: Path = DEFAULT_CACHE_PATH,
+) -> list[str]:
+    """Devuelve los codigos cuyo estado matchea (ordenados)."""
+    entries = load_cache_entries(path)
+    return sorted(cod for cod, e in entries.items() if e.estado == estado)
 
 
 # --- URLs ---

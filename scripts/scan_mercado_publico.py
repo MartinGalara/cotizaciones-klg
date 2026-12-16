@@ -44,6 +44,7 @@ from scripts.lib.secrets import get_mercado_publico_ticket, mask_ticket
 
 
 OUTPUT_DIR = Path("estimaciones/scanner")
+INBOX_DIR = Path("inbox/mercadopublico")
 
 
 def _parse_args():
@@ -95,21 +96,40 @@ def _fmt_monto(monto: float | None, moneda: str) -> str:
     return f"{monto:,.0f} {moneda}"
 
 
-def _render_candidata_md(c) -> str:
+def _carpeta_destino(hoy: dt.date, num: int, codigo: str) -> Path:
+    """inbox/mercadopublico/<YYYY-MM-DD>/<N>-<CODIGO>/"""
+    return INBOX_DIR / hoy.isoformat() / f"{num}-{codigo}"
+
+
+def _crear_carpetas_inbox(hot_candidatas, hoy: dt.date) -> list[Path]:
+    """Pre-crea carpetas vacias para que el usuario pegue los adjuntos bajados a mano."""
+    paths: list[Path] = []
+    for i, c in enumerate(hot_candidatas, start=1):
+        dest = _carpeta_destino(hoy, i, c.detalle.codigo)
+        dest.mkdir(parents=True, exist_ok=True)
+        paths.append(dest)
+    return paths
+
+
+def _render_candidata_md(c, num: int | None = None, destino: Path | None = None) -> str:
     d = c.detalle
     pres = " [PRESENCIAL - KLG no viable]" if c.es_presencial else ""
-    return (
-        f"### [{d.codigo}] {d.nombre}\n\n"
-        f"- Comprador: {d.comprador}\n"
-        f"- Tipo: {d.tipo} | Moneda: {d.moneda} | Monto: {_fmt_monto(d.monto_estimado, d.moneda)}\n"
-        f"- UNSPSC: {', '.join(d.categorias_unspsc)}\n"
-        f"- Ficha: {url_ficha(d.codigo)}\n"
-        f"- Flags:{pres}\n"
-        f"\n**Descripcion:** {d.descripcion[:300]}{'...' if len(d.descripcion) > 300 else ''}\n"
-    )
+    titulo = f"### [{num}] [{d.codigo}] {d.nombre}" if num is not None else f"### [{d.codigo}] {d.nombre}"
+    partes = [
+        f"{titulo}\n\n",
+        f"- Comprador: {d.comprador}\n",
+        f"- Tipo: {d.tipo} | Moneda: {d.moneda} | Monto: {_fmt_monto(d.monto_estimado, d.moneda)}\n",
+        f"- UNSPSC: {', '.join(d.categorias_unspsc)}\n",
+        f"- Ficha: {url_ficha(d.codigo)}\n",
+    ]
+    if destino is not None:
+        partes.append(f"- Pegar adjuntos en: `{destino}`\n")
+    partes.append(f"- Flags:{pres}\n")
+    partes.append(f"\n**Descripcion:** {d.descripcion[:300]}{'...' if len(d.descripcion) > 300 else ''}\n")
+    return "".join(partes)
 
 
-def _render_markdown(resultado, desde, hasta, include_cold: bool) -> str:
+def _render_markdown(resultado, desde, hasta, include_cold: bool, hoy: dt.date, destinos_hot: list[Path]) -> str:
     hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
     warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
     cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
@@ -126,28 +146,139 @@ def _render_markdown(resultado, desde, hasta, include_cold: bool) -> str:
         out.append(f"| {s['fecha']} | {s['publicadas']} | {s['kw_pass']} | {vig} | {s['nuevas']} |\n")
     out.append(f"\nTotales: HOT={len(hot)}  WARM={len(warm)}  COLD={len(cold)}  PRESENCIAL={len(presencial)}\n")
 
-    out.append(f"\n## HOT ({len(hot)})\n\n")
-    for c in hot:
-        out.append(_render_candidata_md(c))
-        out.append("\n")
+    if hot:
+        out.append(f"\n## HOT ({len(hot)}) - bajar adjuntos a `inbox/mercadopublico/{hoy}/<N>-<CODIGO>/`\n\n")
+        for i, c in enumerate(hot, start=1):
+            out.append(_render_candidata_md(c, num=i, destino=destinos_hot[i-1]))
+            out.append("\n")
 
-    out.append(f"\n## WARM ({len(warm)})\n\n")
-    for c in warm:
-        out.append(_render_candidata_md(c))
-        out.append("\n")
+    if warm:
+        out.append(f"\n## WARM ({len(warm)})\n\n")
+        for c in warm:
+            out.append(_render_candidata_md(c))
+            out.append("\n")
 
-    out.append(f"\n## PRESENCIAL ({len(presencial)}) - fuera de scope KLG (remoto), listadas por si se puede negociar\n\n")
-    for c in presencial:
-        out.append(_render_candidata_md(c))
-        out.append("\n")
+    if presencial:
+        out.append(f"\n## PRESENCIAL ({len(presencial)}) - fuera de scope KLG (remoto), listadas por si se puede negociar\n\n")
+        for c in presencial:
+            out.append(_render_candidata_md(c))
+            out.append("\n")
 
-    if include_cold:
+    if include_cold and cold:
         out.append(f"\n## COLD ({len(cold)}) - licencias prefabricadas\n\n")
         for c in cold:
             out.append(_render_candidata_md(c))
             out.append("\n")
 
     return "".join(out)
+
+
+def _escape_html(s: str) -> str:
+    return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+_HTML_STYLES = """
+body { font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif; max-width: 980px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+h1 { border-bottom: 2px solid #333; padding-bottom: .4rem; }
+h2 { margin-top: 2rem; border-bottom: 1px solid #ccc; padding-bottom: .3rem; }
+table { border-collapse: collapse; margin: 1rem 0; }
+th, td { border: 1px solid #ccc; padding: .3rem .6rem; text-align: right; }
+th { background: #f0f0f0; }
+.card { border: 1px solid #ddd; border-left: 6px solid #d9534f; padding: 1rem 1.2rem; margin: 1rem 0; border-radius: 6px; background: #fcfcfc; }
+.card.warm { border-left-color: #f0ad4e; }
+.card.cold { border-left-color: #777; }
+.card.presencial { border-left-color: #9b59b6; }
+.num { display: inline-block; background: #d9534f; color: white; font-weight: bold; padding: .15rem .55rem; border-radius: 4px; margin-right: .5rem; font-size: 1.1rem; }
+.card.warm .num { background: #f0ad4e; }
+.card.cold .num { background: #777; }
+.card.presencial .num { background: #9b59b6; }
+.ficha-btn { display: inline-block; background: #0366d6; color: white; padding: .4rem .8rem; border-radius: 4px; text-decoration: none; margin-right: .5rem; }
+.ficha-btn:hover { background: #0256b8; }
+.destino { background: #f6f8fa; padding: .5rem .8rem; border-radius: 4px; font-family: Consolas, Monaco, monospace; font-size: .95rem; margin: .5rem 0; display: flex; align-items: center; gap: .5rem; }
+.copy-btn { background: #28a745; color: white; border: none; padding: .3rem .7rem; border-radius: 4px; cursor: pointer; font-size: .85rem; }
+.copy-btn:hover { background: #22863a; }
+.meta { color: #555; font-size: .95rem; margin: .4rem 0; }
+.desc { background: #fafafa; padding: .6rem; border-left: 3px solid #ccc; margin-top: .6rem; color: #333; }
+.flag-presencial { color: #9b59b6; font-weight: bold; }
+"""
+
+
+_COPY_JS = """
+function copyPath(el) {
+  const txt = el.previousElementSibling.textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const orig = el.textContent;
+    el.textContent = 'Copiado';
+    setTimeout(() => el.textContent = orig, 1200);
+  });
+}
+"""
+
+
+def _card_html(c, num: int | None = None, destino: Path | None = None, cls: str = "") -> str:
+    d = c.detalle
+    pres = '<span class="flag-presencial"> [PRESENCIAL - KLG no viable]</span>' if c.es_presencial else ""
+    num_html = f'<span class="num">#{num}</span>' if num is not None else ''
+    destino_html = ""
+    if destino is not None:
+        destino_html = (
+            f'<div class="destino"><span>{_escape_html(str(destino))}</span>'
+            f'<button class="copy-btn" onclick="copyPath(this)">Copiar path</button></div>'
+        )
+    descripcion = _escape_html(d.descripcion[:500] + ('...' if len(d.descripcion) > 500 else ''))
+    return (
+        f'<div class="card {cls}">'
+        f'<h3>{num_html}[{_escape_html(d.codigo)}] {_escape_html(d.nombre)}{pres}</h3>'
+        f'<a class="ficha-btn" href="{_escape_html(url_ficha(d.codigo))}" target="_blank" rel="noopener">Abrir ficha en Mercado Publico</a>'
+        f'{destino_html}'
+        f'<div class="meta">Comprador: {_escape_html(d.comprador)}</div>'
+        f'<div class="meta">Tipo: {d.tipo} &middot; Moneda: {d.moneda} &middot; Monto: {_escape_html(_fmt_monto(d.monto_estimado, d.moneda))}</div>'
+        f'<div class="meta">UNSPSC: {_escape_html(", ".join(d.categorias_unspsc))}</div>'
+        f'<div class="desc">{descripcion}</div>'
+        f'</div>'
+    )
+
+
+def _render_html(resultado, desde, hasta, include_cold: bool, hoy: dt.date, destinos_hot: list[Path]) -> str:
+    hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
+    warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
+    cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
+    presencial = [c for c in resultado.candidatas if c.clasificacion == PRESENCIAL]
+
+    parts = [
+        '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">',
+        f'<title>Escaneo MP {desde} -> {hasta}</title>',
+        f'<style>{_HTML_STYLES}</style></head><body>',
+        f'<h1>Escaneo Mercado Publico {desde} &rarr; {hasta}</h1>',
+        f'<p>Generado: {dt.datetime.now().isoformat(timespec="seconds")}</p>',
+        '<h2>Resumen diario</h2>',
+        '<table><thead><tr><th>Fecha</th><th>Publicadas</th><th>Pasa KW</th><th>Vigentes</th><th>Nuevas</th></tr></thead><tbody>',
+    ]
+    for s in resultado.stats_por_dia:
+        vig = s.get("vigentes", s["kw_pass"])
+        parts.append(f'<tr><td style="text-align:left">{s["fecha"]}</td><td>{s["publicadas"]}</td><td>{s["kw_pass"]}</td><td>{vig}</td><td>{s["nuevas"]}</td></tr>')
+    parts.append('</tbody></table>')
+    parts.append(f'<p><strong>Totales:</strong> HOT={len(hot)} &middot; WARM={len(warm)} &middot; COLD={len(cold)} &middot; PRESENCIAL={len(presencial)}</p>')
+
+    if hot:
+        parts.append(f'<h2>HOT ({len(hot)}) - bajar adjuntos a las carpetas pre-creadas</h2>')
+        for i, c in enumerate(hot, start=1):
+            parts.append(_card_html(c, num=i, destino=destinos_hot[i-1]))
+    if warm:
+        parts.append(f'<h2>WARM ({len(warm)})</h2>')
+        for c in warm:
+            parts.append(_card_html(c, cls="warm"))
+    if presencial:
+        parts.append(f'<h2>PRESENCIAL ({len(presencial)}) &mdash; fuera de scope KLG (remoto)</h2>')
+        for c in presencial:
+            parts.append(_card_html(c, cls="presencial"))
+    if include_cold and cold:
+        parts.append(f'<h2>COLD ({len(cold)}) &mdash; licencias prefabricadas</h2>')
+        for c in cold:
+            parts.append(_card_html(c, cls="cold"))
+
+    parts.append(f'<script>{_COPY_JS}</script></body></html>')
+    return "".join(parts)
 
 
 def _cmd_marcar(codigo: str, estado: str) -> int:
@@ -219,8 +350,17 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M")
     md_path = OUTPUT_DIR / f"{stamp}.md"
+    html_path = OUTPUT_DIR / f"{stamp}.html"
+
+    hoy = dt.date.today()
+    destinos_hot = _crear_carpetas_inbox(hot, hoy)
+
     md_path.write_text(
-        _render_markdown(resultado, desde, hasta, args.include_cold),
+        _render_markdown(resultado, desde, hasta, args.include_cold, hoy, destinos_hot),
+        encoding="utf-8",
+    )
+    html_path.write_text(
+        _render_html(resultado, desde, hasta, args.include_cold, hoy, destinos_hot),
         encoding="utf-8",
     )
 
@@ -252,6 +392,9 @@ def main():
     breakdown = "  ".join(f"{k}={v}" for k, v in sorted(counts.items()))
 
     print(f"\nMarkdown: {md_path}")
+    print(f"HTML:     {html_path}  (abrir en navegador para click-and-go)")
+    if hot:
+        print(f"Inbox:    {INBOX_DIR / hoy.isoformat()}/  ({len(hot)} carpetas pre-creadas)")
     print(f"Cache:    {DEFAULT_CACHE_PATH} ({len(merged)} codigos, ultimo_scan={hasta})")
     print(f"Estados:  {breakdown}")
     return 0

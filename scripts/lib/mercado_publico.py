@@ -10,7 +10,7 @@ https://www.chilecompra.gob.cl/wp-content/uploads/2026/03/Documentacion-API-Merc
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Callable
 
@@ -81,7 +81,8 @@ class LicitacionDetalle:
     direccion_visita: str
     categorias_unspsc: tuple[str, ...]
     comprador: str
-    raw: dict
+    fecha_cierre: str | None = None
+    raw: dict = field(default_factory=dict)
 
 
 def list_by_date(
@@ -136,5 +137,6 @@ def get_by_codigo(
         direccion_visita=(det.get("DireccionVisita") or "").strip(),
         categorias_unspsc=cats,
         comprador=comprador,
+        fecha_cierre=det.get("FechaCierre"),
         raw=det,
     )

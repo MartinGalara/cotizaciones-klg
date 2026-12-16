@@ -97,32 +97,73 @@ def _fmt_monto(monto: float | None, moneda: str) -> str:
     return f"{monto:,.0f} {moneda}"
 
 
-def _carpeta_destino(hoy: dt.date, num: int) -> Path:
-    """inbox/mp-<YYYY-MM-DD>/<N>/  (2 niveles: compatible con /estimar).
+def _nombre_lote(stamp: str) -> str:
+    """Nombre de carpeta base para un lote de scan: mp-<YYYY-MM-DD>_<HHMM>.
+
+    Incluye el timestamp del scan (no solo la fecha) para que dos scans
+    el mismo dia generen lotes distintos sin pisarse.
+    """
+    return f"{INBOX_CLIENTE_PREFIX}{stamp}"
+
+
+def _carpeta_destino(stamp: str, num: int) -> Path:
+    """inbox/mp-<YYYY-MM-DD>_<HHMM>/<N>/  (2 niveles: compatible con /estimar).
 
     El nombre es solo el numero; el codigo de licitacion queda en el reporte.
     Carpeta vacia tras el flujo manual = licitacion descartada por el usuario.
     """
-    return INBOX_DIR / f"{INBOX_CLIENTE_PREFIX}{hoy.isoformat()}" / str(num)
+    return INBOX_DIR / _nombre_lote(stamp) / str(num)
 
 
-def _crear_carpetas_inbox(candidatas, hoy: dt.date) -> list[Path]:
+def _crear_carpetas_inbox(candidatas, stamp: str) -> list[Path]:
     """Pre-crea carpetas vacias (una por candidata, numeracion continua 1..N)."""
     paths: list[Path] = []
     for i, _ in enumerate(candidatas, start=1):
-        dest = _carpeta_destino(hoy, i)
+        dest = _carpeta_destino(stamp, i)
         dest.mkdir(parents=True, exist_ok=True)
         paths.append(dest)
     return paths
 
 
-def _render_candidata_md(c, num: int | None = None, destino: Path | None = None) -> str:
+def _fecha_cierre_date(detalle) -> dt.date | None:
+    fc = getattr(detalle, "fecha_cierre", None)
+    if not fc:
+        return None
+    try:
+        return dt.date.fromisoformat(str(fc)[:10])
+    except ValueError:
+        return None
+
+
+def _fmt_cierre(detalle, hoy: dt.date) -> str:
+    fc = _fecha_cierre_date(detalle)
+    if fc is None:
+        return "sin fecha"
+    dias = (fc - hoy).days
+    if dias < 0:
+        return f"{fc.isoformat()} (vencida)"
+    if dias == 0:
+        return f"{fc.isoformat()} (cierra HOY)"
+    if dias == 1:
+        return f"{fc.isoformat()} (cierra manana)"
+    return f"{fc.isoformat()} ({dias} dias)"
+
+
+def _ordenar_por_urgencia(candidatas: list) -> list:
+    """Ordena por fecha_cierre asc; los sin fecha quedan al final."""
+    FUTURO_LEJANO = dt.date(9999, 12, 31)
+    return sorted(candidatas, key=lambda c: _fecha_cierre_date(c.detalle) or FUTURO_LEJANO)
+
+
+def _render_candidata_md(c, num: int | None = None, destino: Path | None = None, hoy: dt.date | None = None) -> str:
     d = c.detalle
     pres = " [PRESENCIAL - KLG no viable]" if c.es_presencial else ""
     titulo = f"### [{num}] [{d.codigo}] {d.nombre}" if num is not None else f"### [{d.codigo}] {d.nombre}"
+    cierre = _fmt_cierre(d, hoy or dt.date.today())
     partes = [
         f"{titulo}\n\n",
         f"- Comprador: {d.comprador}\n",
+        f"- **Cierre: {cierre}**\n",
         f"- Tipo: {d.tipo} | Moneda: {d.moneda} | Monto: {_fmt_monto(d.monto_estimado, d.moneda)}\n",
         f"- UNSPSC: {', '.join(d.categorias_unspsc)}\n",
         f"- Ficha: {url_ficha(d.codigo)}\n",
@@ -135,13 +176,17 @@ def _render_candidata_md(c, num: int | None = None, destino: Path | None = None)
 
 
 def _render_markdown(resultado, desde, hasta, include_cold: bool, hoy: dt.date,
-                     numeradas: list, destinos: list[Path]) -> str:
-    """numeradas y destinos son listas paralelas ordenadas: primero HOT, despues WARM.
+                     numeradas: list, destinos: list[Path], lote_name: str) -> str:
+    """numeradas y destinos son listas paralelas ordenadas por urgencia de cierre.
     numeradas[i] es la candidata #i+1 y destinos[i] su carpeta pre-creada."""
-    hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
-    warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
+    hot_set = {c.detalle.codigo for c in resultado.candidatas if c.clasificacion == HOT}
+    warm_set = {c.detalle.codigo for c in resultado.candidatas if c.clasificacion == WARM}
     cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
     presencial = [c for c in resultado.candidatas if c.clasificacion == PRESENCIAL]
+
+    # Preservar el orden de `numeradas` (por urgencia) dentro de cada categoria
+    hot_ord = [c for c in numeradas if c.detalle.codigo in hot_set]
+    warm_ord = [c for c in numeradas if c.detalle.codigo in warm_set]
 
     # Mapa codigo -> (num, destino) para lookup rapido por categoria
     info = {c.detalle.codigo: (i+1, destinos[i]) for i, c in enumerate(numeradas)}
@@ -155,36 +200,37 @@ def _render_markdown(resultado, desde, hasta, include_cold: bool, hoy: dt.date,
     for s in resultado.stats_por_dia:
         vig = s.get("vigentes", s["kw_pass"])
         out.append(f"| {s['fecha']} | {s['publicadas']} | {s['kw_pass']} | {vig} | {s['nuevas']} |\n")
-    out.append(f"\nTotales: HOT={len(hot)}  WARM={len(warm)}  COLD={len(cold)}  PRESENCIAL={len(presencial)}\n")
+    out.append(f"\nTotales: HOT={len(hot_set)}  WARM={len(warm_set)}  COLD={len(cold)}  PRESENCIAL={len(presencial)}\n")
     if numeradas:
-        out.append(f"\n**Flujo manual:** `inbox/{INBOX_CLIENTE_PREFIX}{hoy}/<N>/` esta pre-creada para cada HOT y WARM. ")
+        out.append(f"\n**Flujo manual:** `inbox/{lote_name}/<N>/` esta pre-creada para cada HOT y WARM. ")
         out.append("Bajar los adjuntos y pegarlos en la carpeta correspondiente; si la dejas vacia = licitacion descartada. ")
-        out.append("Luego: `/estimar inbox/" + f"{INBOX_CLIENTE_PREFIX}{hoy}/<N>`\n")
+        out.append(f"Luego: `/estimar-lote inbox/{lote_name}/` o `/estimar inbox/{lote_name}/<N>`\n")
+        out.append("\n> Numeracion ordenada por urgencia de cierre: #1 es la mas urgente.\n")
 
-    if hot:
-        out.append(f"\n## HOT ({len(hot)})\n\n")
-        for c in hot:
+    if hot_ord:
+        out.append(f"\n## HOT ({len(hot_ord)})\n\n")
+        for c in hot_ord:
             num, dest = info[c.detalle.codigo]
-            out.append(_render_candidata_md(c, num=num, destino=dest))
+            out.append(_render_candidata_md(c, num=num, destino=dest, hoy=hoy))
             out.append("\n")
 
-    if warm:
-        out.append(f"\n## WARM ({len(warm)})\n\n")
-        for c in warm:
+    if warm_ord:
+        out.append(f"\n## WARM ({len(warm_ord)})\n\n")
+        for c in warm_ord:
             num, dest = info[c.detalle.codigo]
-            out.append(_render_candidata_md(c, num=num, destino=dest))
+            out.append(_render_candidata_md(c, num=num, destino=dest, hoy=hoy))
             out.append("\n")
 
     if presencial:
         out.append(f"\n## PRESENCIAL ({len(presencial)}) - fuera de scope KLG (remoto), listadas por si se puede negociar\n\n")
         for c in presencial:
-            out.append(_render_candidata_md(c))
+            out.append(_render_candidata_md(c, hoy=hoy))
             out.append("\n")
 
     if include_cold and cold:
         out.append(f"\n## COLD ({len(cold)}) - licencias prefabricadas\n\n")
         for c in cold:
-            out.append(_render_candidata_md(c))
+            out.append(_render_candidata_md(c, hoy=hoy))
             out.append("\n")
 
     return "".join(out)
@@ -217,6 +263,8 @@ th { background: #f0f0f0; }
 .meta { color: #555; font-size: .95rem; margin: .4rem 0; }
 .desc { background: #fafafa; padding: .6rem; border-left: 3px solid #ccc; margin-top: .6rem; color: #333; }
 .flag-presencial { color: #9b59b6; font-weight: bold; }
+.cierre.urgente { color: #c0392b; font-weight: bold; }
+.cierre.proximo { color: #d35400; font-weight: bold; }
 """
 
 
@@ -232,7 +280,7 @@ function copyPath(el) {
 """
 
 
-def _card_html(c, num: int | None = None, destino: Path | None = None, cls: str = "") -> str:
+def _card_html(c, num: int | None = None, destino: Path | None = None, cls: str = "", hoy: dt.date | None = None) -> str:
     d = c.detalle
     pres = '<span class="flag-presencial"> [PRESENCIAL - KLG no viable]</span>' if c.es_presencial else ""
     num_html = f'<span class="num">#{num}</span>' if num is not None else ''
@@ -243,12 +291,22 @@ def _card_html(c, num: int | None = None, destino: Path | None = None, cls: str 
             f'<button class="copy-btn" onclick="copyPath(this)">Copiar path</button></div>'
         )
     descripcion = _escape_html(d.descripcion[:500] + ('...' if len(d.descripcion) > 500 else ''))
+    cierre_txt = _fmt_cierre(d, hoy or dt.date.today())
+    cierre_cls = "cierre"
+    fc = _fecha_cierre_date(d)
+    if fc is not None and hoy is not None:
+        dias = (fc - hoy).days
+        if dias <= 3:
+            cierre_cls = "cierre urgente"
+        elif dias <= 7:
+            cierre_cls = "cierre proximo"
     return (
         f'<div class="card {cls}">'
         f'<h3>{num_html}[{_escape_html(d.codigo)}] {_escape_html(d.nombre)}{pres}</h3>'
         f'<a class="ficha-btn" href="{_escape_html(url_ficha(d.codigo))}" target="_blank" rel="noopener">Abrir ficha en Mercado Publico</a>'
         f'{destino_html}'
         f'<div class="meta">Comprador: {_escape_html(d.comprador)}</div>'
+        f'<div class="meta {cierre_cls}"><strong>Cierre:</strong> {_escape_html(cierre_txt)}</div>'
         f'<div class="meta">Tipo: {d.tipo} &middot; Moneda: {d.moneda} &middot; Monto: {_escape_html(_fmt_monto(d.monto_estimado, d.moneda))}</div>'
         f'<div class="meta">UNSPSC: {_escape_html(", ".join(d.categorias_unspsc))}</div>'
         f'<div class="desc">{descripcion}</div>'
@@ -257,11 +315,14 @@ def _card_html(c, num: int | None = None, destino: Path | None = None, cls: str 
 
 
 def _render_html(resultado, desde, hasta, include_cold: bool, hoy: dt.date,
-                 numeradas: list, destinos: list[Path]) -> str:
-    hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
-    warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
+                 numeradas: list, destinos: list[Path], lote_name: str) -> str:
+    hot_set = {c.detalle.codigo for c in resultado.candidatas if c.clasificacion == HOT}
+    warm_set = {c.detalle.codigo for c in resultado.candidatas if c.clasificacion == WARM}
     cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
     presencial = [c for c in resultado.candidatas if c.clasificacion == PRESENCIAL]
+
+    hot_ord = [c for c in numeradas if c.detalle.codigo in hot_set]
+    warm_ord = [c for c in numeradas if c.detalle.codigo in warm_set]
 
     info = {c.detalle.codigo: (i+1, destinos[i]) for i, c in enumerate(numeradas)}
 
@@ -278,34 +339,36 @@ def _render_html(resultado, desde, hasta, include_cold: bool, hoy: dt.date,
         vig = s.get("vigentes", s["kw_pass"])
         parts.append(f'<tr><td style="text-align:left">{s["fecha"]}</td><td>{s["publicadas"]}</td><td>{s["kw_pass"]}</td><td>{vig}</td><td>{s["nuevas"]}</td></tr>')
     parts.append('</tbody></table>')
-    parts.append(f'<p><strong>Totales:</strong> HOT={len(hot)} &middot; WARM={len(warm)} &middot; COLD={len(cold)} &middot; PRESENCIAL={len(presencial)}</p>')
+    parts.append(f'<p><strong>Totales:</strong> HOT={len(hot_set)} &middot; WARM={len(warm_set)} &middot; COLD={len(cold)} &middot; PRESENCIAL={len(presencial)}</p>')
     if numeradas:
         parts.append(
             f'<p><strong>Flujo manual:</strong> por cada HOT/WARM hay una carpeta pre-creada '
-            f'<code>inbox/{INBOX_CLIENTE_PREFIX}{hoy}/&lt;N&gt;/</code>. '
+            f'<code>inbox/{lote_name}/&lt;N&gt;/</code>. '
             f'Baja los adjuntos y pegalos en la carpeta correspondiente. '
             f'<strong>Si la dejas vacia = licitacion descartada.</strong> '
-            f'Luego: <code>/estimar inbox/{INBOX_CLIENTE_PREFIX}{hoy}/&lt;N&gt;</code></p>'
+            f'Luego: <code>/estimar-lote inbox/{lote_name}/</code> '
+            f'o <code>/estimar inbox/{lote_name}/&lt;N&gt;</code>. '
+            f'<em>Numeracion ordenada por urgencia de cierre: #1 es la mas urgente.</em></p>'
         )
 
-    if hot:
-        parts.append(f'<h2>HOT ({len(hot)})</h2>')
-        for c in hot:
+    if hot_ord:
+        parts.append(f'<h2>HOT ({len(hot_ord)})</h2>')
+        for c in hot_ord:
             num, dest = info[c.detalle.codigo]
-            parts.append(_card_html(c, num=num, destino=dest))
-    if warm:
-        parts.append(f'<h2>WARM ({len(warm)})</h2>')
-        for c in warm:
+            parts.append(_card_html(c, num=num, destino=dest, hoy=hoy))
+    if warm_ord:
+        parts.append(f'<h2>WARM ({len(warm_ord)})</h2>')
+        for c in warm_ord:
             num, dest = info[c.detalle.codigo]
-            parts.append(_card_html(c, num=num, destino=dest, cls="warm"))
+            parts.append(_card_html(c, num=num, destino=dest, cls="warm", hoy=hoy))
     if presencial:
         parts.append(f'<h2>PRESENCIAL ({len(presencial)}) &mdash; fuera de scope KLG (remoto)</h2>')
         for c in presencial:
-            parts.append(_card_html(c, cls="presencial"))
+            parts.append(_card_html(c, cls="presencial", hoy=hoy))
     if include_cold and cold:
         parts.append(f'<h2>COLD ({len(cold)}) &mdash; licencias prefabricadas</h2>')
         for c in cold:
-            parts.append(_card_html(c, cls="cold"))
+            parts.append(_card_html(c, cls="cold", hoy=hoy))
 
     parts.append(f'<script>{_COPY_JS}</script></body></html>')
     return "".join(parts)
@@ -383,16 +446,17 @@ def main():
     html_path = OUTPUT_DIR / f"{stamp}.html"
 
     hoy = dt.date.today()
-    # Carpetas y numeracion continua: primero HOT, despues WARM.
-    numeradas = hot + warm
-    destinos = _crear_carpetas_inbox(numeradas, hoy)
+    lote_name = _nombre_lote(stamp)
+    # Numeracion continua ordenada por urgencia de cierre: primero HOT (urgentes), despues WARM (urgentes).
+    numeradas = _ordenar_por_urgencia(hot) + _ordenar_por_urgencia(warm)
+    destinos = _crear_carpetas_inbox(numeradas, stamp)
 
     md_path.write_text(
-        _render_markdown(resultado, desde, hasta, args.include_cold, hoy, numeradas, destinos),
+        _render_markdown(resultado, desde, hasta, args.include_cold, hoy, numeradas, destinos, lote_name),
         encoding="utf-8",
     )
     html_path.write_text(
-        _render_html(resultado, desde, hasta, args.include_cold, hoy, numeradas, destinos),
+        _render_html(resultado, desde, hasta, args.include_cold, hoy, numeradas, destinos, lote_name),
         encoding="utf-8",
     )
 
@@ -426,7 +490,7 @@ def main():
     print(f"\nMarkdown: {md_path}")
     print(f"HTML:     {html_path}  (abrir en navegador para click-and-go)")
     if numeradas:
-        print(f"Inbox:    {INBOX_DIR / (INBOX_CLIENTE_PREFIX + hoy.isoformat())}/  ({len(numeradas)} carpetas pre-creadas: {len(hot)} HOT + {len(warm)} WARM)")
+        print(f"Inbox:    {INBOX_DIR / lote_name}/  ({len(numeradas)} carpetas pre-creadas: {len(hot)} HOT + {len(warm)} WARM, ordenadas por urgencia de cierre)")
     print(f"Cache:    {DEFAULT_CACHE_PATH} ({len(merged)} codigos, ultimo_scan={hasta})")
     print(f"Estados:  {breakdown}")
     return 0

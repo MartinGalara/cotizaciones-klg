@@ -83,6 +83,23 @@ def test_get_by_codigo_extrae_campos_clave_y_categorias():
     assert det.direccion_visita == ""
     assert det.comprador == "SLEP Reloncavi"
     assert det.categorias_unspsc == ("43232900", "81111800")
+    assert det.fecha_cierre is None  # no vino en el payload
+
+
+def test_get_by_codigo_extrae_fecha_cierre():
+    response = {
+        "Listado": [{
+            "CodigoExterno": "FOO-1-LE26", "Nombre": "N", "Descripcion": "d",
+            "Tipo": "LE", "Moneda": "CLP", "MontoEstimado": None,
+            "DireccionVisita": "", "Comprador": {"NombreOrganismo": "Org"},
+            "Items": {"Listado": []},
+            "FechaCierre": "2027-01-04T15:30:00",
+        }],
+    }
+    http = _make_http_stub({"codigo": "FOO-1-LE26", "ticket": "T"}, response)
+    det = get_by_codigo("FOO-1-LE26", "T", http_get=http)
+    assert det is not None
+    assert det.fecha_cierre == "2027-01-04T15:30:00"
 
 
 def test_get_by_codigo_devuelve_none_si_listado_vacio():

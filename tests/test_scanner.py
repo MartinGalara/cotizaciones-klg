@@ -21,6 +21,7 @@ CFG = ScannerConfig(
     prefijos_cold=("43231500",),
     palabras_desarrollo=("desarrollo de software", "plataforma web"),
     palabras_presencial=("visita obligatoria", "reunion presencial"),
+    palabras_exclusion=("grupo electrogeno", "sd-wan", "cctv"),
 )
 
 
@@ -76,6 +77,64 @@ def test_clasificar_cold_para_licencia_prefabricada():
 def test_clasificar_excluida_si_cats_irrelevantes():
     d = _det(cats=("42152400", "25101900"))
     assert clasificar(d, CFG).clasificacion == EXCLUIDA
+
+
+def test_clasificar_excluida_por_palabra_exclusion_aunque_sea_hot():
+    # UNSPSC 8111 seria HOT, pero "grupo electrogeno" lo manda a EXCLUIDA
+    d = _det(
+        nombre="Mantencion grupo electrogeno sala servidores",
+        cats=("81111800",),
+    )
+    assert clasificar(d, CFG).clasificacion == EXCLUIDA
+
+
+def test_clasificar_excluida_por_palabra_exclusion_en_descripcion():
+    d = _det(
+        nombre="Servicio de soporte tecnico",
+        descripcion="Implementacion de red SD-WAN para 20 sedes",
+        cats=("81112100",),
+    )
+    assert clasificar(d, CFG).clasificacion == EXCLUIDA
+
+
+def test_clasificar_no_excluye_si_palabra_no_matchea():
+    d = _det(
+        nombre="Desarrollo plataforma web",
+        descripcion="Sistema de gestion documental",
+        cats=("81111800",),
+    )
+    assert clasificar(d, CFG).clasificacion == HOT
+
+
+def test_load_config_lee_palabras_exclusion(tmp_path):
+    cfg_file = tmp_path / "scanner-config.yaml"
+    cfg_file.write_text(
+        "palabras_clave: [software]\n"
+        "prefijos_hot: ['8111']\n"
+        "prefijos_warm: []\n"
+        "prefijos_cold: []\n"
+        "palabras_desarrollo: []\n"
+        "palabras_presencial: []\n"
+        "palabras_exclusion: ['grupo electrogeno', 'cctv']\n",
+        encoding="utf-8",
+    )
+    cfg = load_config(cfg_file)
+    assert cfg.palabras_exclusion == ("grupo electrogeno", "cctv")
+
+
+def test_load_config_sin_palabras_exclusion_devuelve_tupla_vacia(tmp_path):
+    cfg_file = tmp_path / "scanner-config.yaml"
+    cfg_file.write_text(
+        "palabras_clave: [software]\n"
+        "prefijos_hot: ['8111']\n"
+        "prefijos_warm: []\n"
+        "prefijos_cold: []\n"
+        "palabras_desarrollo: []\n"
+        "palabras_presencial: []\n",
+        encoding="utf-8",
+    )
+    cfg = load_config(cfg_file)
+    assert cfg.palabras_exclusion == ()
 
 
 def test_clasificar_hot_gana_sobre_cold():

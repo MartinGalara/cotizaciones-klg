@@ -34,6 +34,7 @@ class ScannerConfig:
     prefijos_cold: tuple[str, ...]
     palabras_desarrollo: tuple[str, ...]
     palabras_presencial: tuple[str, ...]
+    palabras_exclusion: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,7 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> ScannerConfig:
         prefijos_cold=tuple(str(p) for p in (raw.get("prefijos_cold") or [])),
         palabras_desarrollo=tuple(raw.get("palabras_desarrollo") or []),
         palabras_presencial=tuple(raw.get("palabras_presencial") or []),
+        palabras_exclusion=tuple(raw.get("palabras_exclusion") or []),
     )
 
 
@@ -81,6 +83,11 @@ def _matchea_desarrollo(detalle: LicitacionDetalle, config: ScannerConfig) -> bo
     return any(p.lower() in texto for p in config.palabras_desarrollo)
 
 
+def _matchea_exclusion(detalle: LicitacionDetalle, config: ScannerConfig) -> bool:
+    texto = _norm(detalle.nombre) + " " + _norm(detalle.descripcion)
+    return any(p.lower() in texto for p in config.palabras_exclusion)
+
+
 def clasificar(detalle: LicitacionDetalle, config: ScannerConfig) -> Candidata:
     """Clasifica un detalle en HOT/WARM/COLD/EXCLUIDA.
 
@@ -95,7 +102,9 @@ def clasificar(detalle: LicitacionDetalle, config: ScannerConfig) -> Candidata:
     es_presencial = detectar_presencial(detalle, config)
     matched_dev = _matchea_desarrollo(detalle, config)
 
-    if _matchea_prefijo(cats, config.prefijos_hot):
+    if _matchea_exclusion(detalle, config):
+        clasificacion = EXCLUIDA
+    elif _matchea_prefijo(cats, config.prefijos_hot):
         clasificacion = HOT
     elif _matchea_prefijo(cats, config.prefijos_warm):
         clasificacion = HOT if matched_dev else WARM

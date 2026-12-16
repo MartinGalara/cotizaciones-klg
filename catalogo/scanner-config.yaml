@@ -98,3 +98,54 @@ palabras_presencial:
   - "reunión presencial"
   - "presencia fisica"
   - "presencia física"
+
+# Palabras que descartan la licitacion aunque matchee UNSPSC HOT/WARM.
+# Ataca falsos positivos del prefijo 8111xxxx (servicios informaticos)
+# que en realidad son infra fisica, redes, hardware o licencias puras.
+palabras_exclusion:
+  # infraestructura fisica / electrica
+  - "grupo electrogeno"
+  - "grupo electrógeno"
+  - "ups"
+  - "aire acondicionado"
+  - "cableado estructurado"
+  - "fibra optica"
+  - "fibra óptica"
+  # redes / telco
+  - "sd-wan"
+  - "sd wan"
+  - "mpls"
+  - "enlace dedicado"
+  - "enlace de internet"
+  - "servicio de internet"
+  - "telefonia ip"
+  - "telefonía ip"
+  - "central telefonica"
+  - "central telefónica"
+  # seguridad fisica / cctv
+  - "cctv"
+  - "circuito cerrado de television"
+  - "circuito cerrado de televisión"
+  - "camaras de seguridad"
+  - "cámaras de seguridad"
+  - "control de acceso"
+  # hardware / equipos
+  - "notebook"
+  - "computador"
+  - "impresora"
+  - "servidor fisico"
+  - "servidor físico"
+  - "arriendo de equipos"
+  # licencias puras / SaaS de terceros
+  - "renovacion de licencias"
+  - "renovación de licencias"
+  - "suscripcion office"
+  - "suscripción office"
+  - "cloud credits"
+  - "creditos cloud"
+  - "créditos cloud"
+  # mantenciones no-software
+  - "mantencion de equipos"
+  - "mantención de equipos"
+  - "mantencion preventiva de"
+  - "mantención preventiva de"

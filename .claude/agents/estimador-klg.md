@@ -44,6 +44,7 @@ Un unico archivo `agent-output.json` en la misma carpeta, conforme a este schema
     {
       "nombre": "<nombre del modulo>",
       "compromiso_horas": null,
+      "categoria": "software | infra | mixto",
       "tareas": [
         {
           "desc": "<descripcion breve>",
@@ -162,6 +163,20 @@ Antes de emitir el JSON, valida mentalmente:
 - Si `modelo_comercial == "bolsa-de-horas"`: `bolsa_total_horas` esta seteado y la suma de `compromiso_horas` (o horas_bajo si compromiso es null) esta cerca del valor de la bolsa.
 - Split de supuestos/riesgos: nada del partner va a las listas "_internos".
 - Escribi siempre valores numericos (no strings) para horas y porcentajes.
+
+# Restriccion dura: proporcion de infraestructura
+
+KLG es una software factory. Un proyecto predominantemente de infraestructura (hosting puro, administracion de servidores, mantencion de hardware, despliegues sin desarrollo nuevo) queda **fuera de scope**.
+
+Por cada modulo que emitas, seteale un `categoria`:
+
+- **`software`** (default): desarrollo, customizacion, analytics, integraciones, migraciones de datos, UX, QA, documentacion tecnica, PM/SM. Si el modulo escribe o modifica codigo, es `software`.
+- **`infra`**: hosting puro, despliegues de infra sin desarrollo nuevo, administracion de servidor/BBDD/red, mantencion de hardware, provisioning de nube sin cambios en el stack aplicativo, operaciones 24x7 reactivas sin feature-work.
+- **`mixto`**: el modulo tiene las dos cosas (por ejemplo: "soporte + bug-fixing", "DevOps continuo con mejoras incrementales", "operacion + evolutivos"). `mixto` **no se penaliza** como infra.
+
+El pipeline calcula `horas_infra / horas_totales`. Si supera el umbral de `catalogo/config.yaml` (default 70%), el entregable interno marca descarte estructural "no-viable" independiente de tu veredicto. Tu trabajo es solo **clasificar bien**; la regla la aplica el pipeline.
+
+Si al clasificar ves que el proyecto es predominantemente infra, mencionalo en `viabilidad.razones` y en `riesgos_internos`, igual que haces con presencialidad.
 
 # Restriccion dura: presencialidad = descarte automatico
 

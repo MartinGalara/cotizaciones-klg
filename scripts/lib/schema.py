@@ -25,6 +25,10 @@ class Config(BaseModel):
     # Ratio del partner sobre lo que KLG cobra. Default 0.4286 = 30/70 (partner 30% del ingreso limpio,
     # KLG 70%, ratio partner/KLG = 30/70 ≈ 42.86%). Referencia: Excel de C.UNIX.
     partner_ratio_sobre_klg: float = Field(default=0.4286, ge=0, le=1)
+    # Si el porcentaje de horas de modulos categoria="infra" supera este umbral,
+    # el pipeline fuerza viabilidad "no-viable" (proyecto predominantemente infra,
+    # fuera de scope KLG). "mixto" no cuenta como infra.
+    infra_pura_umbral_pct: float = Field(default=0.70, ge=0, le=1)
     endpoints: dict[str, str]
     fx_cache_max_days: int = Field(ge=1)
     schema_version: int = Field(ge=1, le=MAX_SUPPORTED_SCHEMA_VERSION)
@@ -85,6 +89,12 @@ class Modulo(BaseModel):
     nombre: str = Field(min_length=1)
     tareas: list[Tarea] = Field(min_length=1)
     compromiso_horas: float | None = Field(default=None, gt=0)
+    # Categoria del modulo para la regla estructural de infra-pura.
+    # "software" = desarrollo/customizacion/analytics (default).
+    # "infra" = hosting puro, despliegues sin codigo nuevo, admin de servidor, mantencion de hardware.
+    # "mixto" = ambos (ej: DevOps continuo con mejoras, soporte+bug-fixing).
+    # Si suma(horas infra) / suma(horas totales) >= config.infra_pura_umbral_pct, el pipeline fuerza no-viable.
+    categoria: Literal["software", "infra", "mixto"] = "software"
 
 
 class Viabilidad(BaseModel):

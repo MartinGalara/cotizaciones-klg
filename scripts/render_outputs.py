@@ -135,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         monto_moneda_original_bajo=m_bajo,
         monto_moneda_original_alto=m_alto,
         montos_ars=montos_ars,
+        infra_umbral_pct=cfg.infra_pura_umbral_pct,
     )
     externo = env.get_template("output-externo.md.j2").render(**ctx)
     interno = env.get_template("output-interno.md.j2").render(**ctx)

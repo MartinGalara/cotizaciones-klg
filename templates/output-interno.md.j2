@@ -174,6 +174,10 @@ _Nota del estimador sobre SDD:_ {{ output.sdd_notas }}
 
 ## Viabilidad
 
+{% if totales.restriccion_estructural -%}
+> **DESCARTE ESTRUCTURAL — no-viable** · {{ totales.restriccion_estructural }}
+{% endif %}
+- **Horas infra / total:** {{ (totales.pct_horas_infra * 100)|round(1) }}% (umbral {{ (infra_umbral_pct * 100)|round(0)|int }}%)
 - **Numerica (rate vs costo):** {{ totales.viabilidad_numerica }}
 - **Cualitativa (subagent):** {{ output.viabilidad.veredicto }}
   - Razones: {{ output.viabilidad.razones }}

@@ -27,6 +27,11 @@ partner_residual_ideal: [0.15, 0.30]
 # Cambiar por partner si negocian otro reparto.
 partner_ratio_sobre_klg: 0.4286
 
+# Umbral de horas-infra sobre horas totales por encima del cual el pipeline
+# fuerza viabilidad "no-viable" (proyecto predominantemente de infraestructura,
+# fuera de scope KLG como software factory). "mixto" no cuenta como infra.
+infra_pura_umbral_pct: 0.70
+
 # Endpoints de FX
 endpoints:
   ars_dolarapi: "https://dolarapi.com/v1/dolares"

@@ -763,3 +763,86 @@ def test_sdd_margen_negativo_reporta_sanity_warning():
     a = calcular_analisis_competitivo_sdd(out, precio_total=1_000, moneda="USD", fx=fx, config=cfg)
     assert a.margen_competitivo_pct < 0
     assert a.sanity_warning is not None
+
+
+# --- restriccion estructural infra-pura ---
+
+def _output_modulos_por_categoria(categorias):
+    """Crea un output con N modulos, cada uno con 100h bajo, segun categorias dadas."""
+    return AgentOutput(
+        schema_version=1,
+        cliente="acme",
+        moneda_original="USD",
+        resumen_ejecutivo="test",
+        modulos=[
+            Modulo(
+                nombre=f"M{i}",
+                categoria=cat,
+                tareas=[
+                    Tarea(desc="t", perfil="backend-sr", horas_bajo=100, horas_alto=100,
+                          ai_agilizable_pct=0, ai_notas=""),
+                ],
+            )
+            for i, cat in enumerate(categorias)
+        ],
+        viabilidad=Viabilidad(veredicto="viable", razones="", sugerencias=""),
+    )
+
+
+def test_pct_infra_cero_cuando_no_hay_modulos_infra():
+    output = _output_modulos_por_categoria(["software", "software"])
+    totales = calcular_totales(output, _cfg())
+    assert totales.pct_horas_infra == 0.0
+    assert totales.restriccion_estructural is None
+
+
+def test_pct_infra_100_cuando_todo_es_infra():
+    output = _output_modulos_por_categoria(["infra", "infra"])
+    totales = calcular_totales(output, _cfg())
+    assert totales.pct_horas_infra == 1.0
+    assert totales.restriccion_estructural is not None
+    assert "infra-pura" in totales.restriccion_estructural
+
+
+def test_pct_infra_50_no_dispara_descarte_con_umbral_default_70():
+    output = _output_modulos_por_categoria(["software", "infra"])
+    totales = calcular_totales(output, _cfg())
+    assert totales.pct_horas_infra == 0.5
+    assert totales.restriccion_estructural is None
+
+
+def test_pct_infra_igual_al_umbral_dispara_descarte():
+    # 7 infra + 3 software = 70 0.000000e+00xacto
+    output = _output_modulos_por_categoria(["infra"]*7 + ["software"]*3)
+    totales = calcular_totales(output, _cfg())
+    assert totales.pct_horas_infra == 0.7
+    assert totales.restriccion_estructural is not None
+
+
+def test_mixto_no_cuenta_como_infra():
+    output = _output_modulos_por_categoria(["mixto", "mixto", "mixto"])
+    totales = calcular_totales(output, _cfg())
+    assert totales.pct_horas_infra == 0.0
+    assert totales.restriccion_estructural is None
+
+
+def test_umbral_configurable_mas_estricto():
+    cfg_estricto = _cfg().model_copy(update={"infra_pura_umbral_pct": 0.30})
+    output = _output_modulos_por_categoria(["software", "infra"])
+    totales = calcular_totales(output, cfg_estricto)
+    assert totales.restriccion_estructural is not None  # 50% >= 30%
+
+
+def test_modulo_sin_categoria_default_es_software():
+    # Backward-compat: outputs viejos sin categoria explicita
+    output = AgentOutput(
+        schema_version=1, cliente="acme", moneda_original="USD",
+        resumen_ejecutivo="t",
+        modulos=[Modulo(nombre="M1", tareas=[
+            Tarea(desc="t", perfil="backend-sr", horas_bajo=100, horas_alto=100,
+                  ai_agilizable_pct=0, ai_notas=""),
+        ])],
+        viabilidad=Viabilidad(veredicto="viable", razones="", sugerencias=""),
+    )
+    totales = calcular_totales(output, _cfg())
+    assert totales.pct_horas_infra == 0.0

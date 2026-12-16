@@ -165,6 +165,11 @@ class Totales:
     costo_bajo: float
     costo_alto: float
     viabilidad_numerica: str  # "viable" | "no-viable"
+    # Restriccion estructural KLG: suma(horas infra) / suma(horas totales).
+    # "mixto" no cuenta como infra. Si pct_horas_infra >= config.infra_pura_umbral_pct,
+    # restriccion_estructural toma el texto del motivo del descarte.
+    pct_horas_infra: float = 0.0
+    restriccion_estructural: str | None = None
     sugerencias_partner: list[SugerenciaPartner] = field(default_factory=list)
     viabilidad_reserva: ViabilidadReserva | None = None  # DEPRECADO
     descomposicion_residual: DescomposicionResidual | None = None  # DEPRECADO
@@ -271,10 +276,13 @@ def calcular_totales(output: AgentOutput, config: Config) -> Totales:
     horas_alto_total = 0.0
     horas_ia_bajo_total = 0.0
     horas_ia_alto_total = 0.0
+    horas_infra_bajo = 0.0
 
     for modulo in output.modulos:
         m_bajo = sum(t.horas_bajo for t in modulo.tareas)
         m_alto = sum(t.horas_alto for t in modulo.tareas)
+        if modulo.categoria == "infra":
+            horas_infra_bajo += m_bajo
         m_ia_bajo = sum(_horas_con_ia(t.horas_bajo, t.ai_agilizable_pct) for t in modulo.tareas)
         m_ia_alto = sum(_horas_con_ia(t.horas_alto, t.ai_agilizable_pct) for t in modulo.tareas)
         compromiso = modulo.compromiso_horas if modulo.compromiso_horas is not None else m_bajo
@@ -304,6 +312,15 @@ def calcular_totales(output: AgentOutput, config: Config) -> Totales:
     margen_real = (config.rate_klg_usd - config.costo_klg_usd) / config.rate_klg_usd
     viabilidad_num = "viable" if margen_real >= config.viabilidad_margen_min else "no-viable"
 
+    pct_infra = (horas_infra_bajo / horas_bajo_total) if horas_bajo_total > 0 else 0.0
+    restriccion_estructural: str | None = None
+    if pct_infra >= config.infra_pura_umbral_pct:
+        restriccion_estructural = (
+            f"infra-pura: {pct_infra:.0%} de las horas son infraestructura "
+            f"(umbral {config.infra_pura_umbral_pct:.0%}). "
+            "KLG es software factory; proyectos predominantemente infra quedan fuera de scope."
+        )
+
     sugerencias = [
         SugerenciaPartner(
             margen_pct=m,
@@ -324,6 +341,8 @@ def calcular_totales(output: AgentOutput, config: Config) -> Totales:
         costo_bajo=costo_bajo,
         costo_alto=costo_alto,
         viabilidad_numerica=viabilidad_num,
+        pct_horas_infra=pct_infra,
+        restriccion_estructural=restriccion_estructural,
         sugerencias_partner=sugerencias,
     )
 

@@ -23,6 +23,7 @@ inbox/
 !inbox/.gitkeep
 catalogo/fx-cache.json
 estimaciones/scanner/*.md
+estimaciones/scanner/*.html
 !estimaciones/scanner/.gitkeep
 
 # Secretos locales — NUNCA versionar

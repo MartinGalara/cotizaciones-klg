@@ -77,6 +77,22 @@ Del `estimacion-interna.md` extraer:
 
 Marcar la licitacion en el acumulador con status "OK" y los valores extraidos.
 
+## Paso 8b — Marcar estado en cache del scanner
+
+Para cerrar el loop con el scanner (que las procesadas no reaparezcan en el proximo scan), marcar el estado segun veredicto:
+
+- Veredicto `no-viable` o descarte estructural → `descartada`
+- Veredicto `viable` o `ajustado` → `en_estudio`
+- `ERROR_*` → no marcar (queda `nueva` para reintento)
+
+```bash
+python -m scripts.scan_mercado_publico --marcar <CODIGO> descartada
+# o:
+python -m scripts.scan_mercado_publico --marcar <CODIGO> en_estudio
+```
+
+El `<CODIGO>` viene del `agent-output.json.licitacion.codigo_mercado_publico` o del mapping del HTML del scanner. Si no se puede inferir, saltear este paso silenciosamente (no frena el lote).
+
 ## Paso 9 — Reporte final al usuario
 
 Al terminar el loop, imprimi UNA SOLA tabla markdown:

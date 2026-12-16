@@ -393,6 +393,27 @@ def test_scan_range_filtra_cerradas_por_default():
     assert res.stats_por_dia[0]["kw_pass"] == 2
 
 
+def test_scan_range_descarta_si_detalle_tiene_cierre_pasado_aunque_resumen_diga_vigente():
+    """Bug conocido: el resumen puede traer FechaCierre futura pero el detalle real estar vencido.
+    El fix hace un re-check de vigencia con la fecha_cierre del detalle tras el lookup."""
+    listados = {
+        "14122026": [
+            _item_listado("A-1", "Desarrollo software", cierre="2026-12-20T15:00:00"),  # resumen dice vigente
+        ],
+    }
+    detalle_vencido = _item_detalle("A-1", "Desarrollo", ["81111800"])
+    detalle_vencido["Fechas"] = {"FechaCierre": "2026-11-10T15:00:00"}  # detalle dice vencida
+    detalles = {"A-1": detalle_vencido}
+    http = _canned_http(listados, detalles)
+
+    res = scan_range(
+        date(2026, 12, 14), date(2026, 12, 14), "T", CFG,
+        http_get=http, hoy=date(2026, 12, 15),
+    )
+
+    assert res.candidatas == ()
+
+
 def test_scan_range_incluye_cerradas_si_solo_vigentes_false():
     listados = {
         "14122026": [

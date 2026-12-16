@@ -170,3 +170,41 @@ def test_card_html_presencial_marca_flag():
     html = cli._card_html(_cand("A-1-LE26", es_presencial=True, clasif=PRESENCIAL), cls="presencial")
     assert "PRESENCIAL - KLG no viable" in html
     assert 'class="card presencial"' in html
+
+
+# --- _cache_previa_filtrada (fix bug #2: procesadas no reaparecen) ---
+
+class _Args:
+    def __init__(self, no_cache=False, incluir_procesadas=False):
+        self.no_cache = no_cache
+        self.incluir_procesadas = incluir_procesadas
+
+
+def _mock_entries(entries):
+    """entries: {codigo: estado} -> dict de LicitacionCache fake (solo necesita .estado)."""
+    from scripts.lib.scanner import LicitacionCache
+    return {cod: LicitacionCache(estado=est) for cod, est in entries.items()}
+
+
+def test_cache_previa_filtrada_excluye_procesadas_por_default(monkeypatch):
+    monkeypatch.setattr(cli, "load_cache_entries", lambda: _mock_entries({
+        "A-NUEVA": "nueva",
+        "B-DESCARTADA": "descartada",
+        "C-ESTUDIO": "en_estudio",
+        "D-OFERTADA": "ofertada",
+    }))
+
+    excl = cli._cache_previa_filtrada(_Args())
+
+    assert excl == {"B-DESCARTADA", "C-ESTUDIO", "D-OFERTADA"}
+    assert "A-NUEVA" not in excl
+
+
+def test_cache_previa_filtrada_no_cache_devuelve_vacio(monkeypatch):
+    monkeypatch.setattr(cli, "load_cache_entries", lambda: _mock_entries({"B-DESCARTADA": "descartada"}))
+    assert cli._cache_previa_filtrada(_Args(no_cache=True)) == set()
+
+
+def test_cache_previa_filtrada_incluir_procesadas_devuelve_vacio(monkeypatch):
+    monkeypatch.setattr(cli, "load_cache_entries", lambda: _mock_entries({"B-DESCARTADA": "descartada"}))
+    assert cli._cache_previa_filtrada(_Args(incluir_procesadas=True)) == set()

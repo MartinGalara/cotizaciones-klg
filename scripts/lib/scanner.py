@@ -348,6 +348,10 @@ def scan_range(
             detalle = get_by_codigo(resumen.codigo, ticket, http_get=http_get)
             if detalle is None:
                 continue
+            # Re-chequeo de vigencia con fecha_cierre del detalle (puede diferir del resumen).
+            if solo_vigentes and not esta_vigente(getattr(detalle, "fecha_cierre", None), hoy):
+                vistos.add(resumen.codigo)
+                continue
             cand = clasificar(detalle, config)
             if cand.clasificacion != EXCLUIDA:
                 candidatas.append(cand)

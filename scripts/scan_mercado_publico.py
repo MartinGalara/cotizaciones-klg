@@ -39,6 +39,19 @@ from scripts.lib.scanner import (
     url_ficha,
 )
 
+
+def _cache_previa_filtrada(args) -> set[str]:
+    """Codigos a excluir del scan.
+
+    - --no-cache: set vacio (no excluir nada).
+    - --incluir-procesadas: set vacio (ver todo igual que --no-cache, pero preservando cache en disco).
+    - default: excluir solo codigos con estado != nueva (ya procesados / descartados / en_estudio).
+    """
+    if args.no_cache or getattr(args, "incluir_procesadas", False):
+        return set()
+    entries = load_cache_entries()
+    return {cod for cod, e in entries.items() if e.estado != ESTADO_NUEVA}
+
 BARRIDO_INICIAL_DIAS = 30
 from scripts.lib.secrets import get_mercado_publico_ticket, mask_ticket
 
@@ -54,7 +67,8 @@ def _parse_args():
     p.add_argument("--hasta", type=str, help="Fecha hasta (YYYY-MM-DD).")
     p.add_argument("--dias", type=int, help="Ultimos N dias (sobreescribe --desde/--hasta).")
     p.add_argument("--include-cold", action="store_true", help="Incluir COLD (licencias) en el output.")
-    p.add_argument("--no-cache", action="store_true", help="Ignorar cache de dedupe.")
+    p.add_argument("--no-cache", action="store_true", help="Ignorar cache de dedupe (muestra TODO).")
+    p.add_argument("--incluir-procesadas", action="store_true", help="Incluir en el reporte licitaciones ya marcadas como procesadas (descartada/en_estudio/ofertada/etc). Preserva el cache.")
     p.add_argument("--incluir-cerradas", action="store_true", help="Incluir licitaciones con fecha de cierre pasada.")
     p.add_argument(
         "--desde-ultimo-scan", action="store_true",
@@ -406,11 +420,11 @@ def main():
 
     ticket = get_mercado_publico_ticket()
     config = load_config()
-    cache = set() if args.no_cache else load_cache()
+    cache = _cache_previa_filtrada(args)
 
     print(f"Ticket: {mask_ticket(ticket)}")
     print(f"Rango:  {desde} -> {hasta}")
-    print(f"Cache:  {len(cache)} codigos vistos previamente")
+    print(f"Cache:  {len(cache)} codigos excluidos (ya procesados; usar --incluir-procesadas para verlos)")
     print(f"Config: {len(config.palabras_clave)} KW, HOT={config.prefijos_hot}, WARM={config.prefijos_warm}")
     print()
 

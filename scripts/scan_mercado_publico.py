@@ -22,6 +22,7 @@ sys.path.insert(0, ".")
 from scripts.lib.scanner import (
     COLD,
     HOT,
+    PRESENCIAL,
     WARM,
     DEFAULT_CACHE_PATH,
     ESTADO_NUEVA,
@@ -112,6 +113,7 @@ def _render_markdown(resultado, desde, hasta, include_cold: bool) -> str:
     hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
     warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
     cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
+    presencial = [c for c in resultado.candidatas if c.clasificacion == PRESENCIAL]
 
     out = []
     out.append(f"# Escaneo Mercado Publico {desde} -> {hasta}\n\n")
@@ -122,7 +124,7 @@ def _render_markdown(resultado, desde, hasta, include_cold: bool) -> str:
     for s in resultado.stats_por_dia:
         vig = s.get("vigentes", s["kw_pass"])
         out.append(f"| {s['fecha']} | {s['publicadas']} | {s['kw_pass']} | {vig} | {s['nuevas']} |\n")
-    out.append(f"\nTotales: HOT={len(hot)}  WARM={len(warm)}  COLD={len(cold)}\n")
+    out.append(f"\nTotales: HOT={len(hot)}  WARM={len(warm)}  COLD={len(cold)}  PRESENCIAL={len(presencial)}\n")
 
     out.append(f"\n## HOT ({len(hot)})\n\n")
     for c in hot:
@@ -131,6 +133,11 @@ def _render_markdown(resultado, desde, hasta, include_cold: bool) -> str:
 
     out.append(f"\n## WARM ({len(warm)})\n\n")
     for c in warm:
+        out.append(_render_candidata_md(c))
+        out.append("\n")
+
+    out.append(f"\n## PRESENCIAL ({len(presencial)}) - fuera de scope KLG (remoto), listadas por si se puede negociar\n\n")
+    for c in presencial:
         out.append(_render_candidata_md(c))
         out.append("\n")
 
@@ -192,14 +199,16 @@ def main():
     hot = [c for c in resultado.candidatas if c.clasificacion == HOT]
     warm = [c for c in resultado.candidatas if c.clasificacion == WARM]
     cold = [c for c in resultado.candidatas if c.clasificacion == COLD]
+    presencial = [c for c in resultado.candidatas if c.clasificacion == PRESENCIAL]
 
     for s in resultado.stats_por_dia:
         vig = s.get("vigentes", s["kw_pass"])
         print(f"  {s['fecha']}: {s['publicadas']} publicadas, {s['kw_pass']} KW, {vig} vigentes, {s['nuevas']} nuevas")
     print()
-    print(f"HOT:  {len(hot)}")
-    print(f"WARM: {len(warm)}")
-    print(f"COLD: {len(cold)}")
+    print(f"HOT:        {len(hot)}")
+    print(f"WARM:       {len(warm)}")
+    print(f"COLD:       {len(cold)}")
+    print(f"PRESENCIAL: {len(presencial)}  (fuera de scope KLG remoto)")
 
     if hot:
         print("\n--- HOT ---")

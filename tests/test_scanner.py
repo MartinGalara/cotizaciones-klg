@@ -6,6 +6,7 @@ from scripts.lib.scanner import (
     COLD,
     EXCLUIDA,
     HOT,
+    PRESENCIAL,
     WARM,
     ScannerConfig,
     clasificar,
@@ -148,17 +149,44 @@ def test_clasificar_sin_categorias_es_excluida():
 
 def test_presencial_por_direccion_visita():
     d = _det(cats=("81111800",), visita="Av. Siempreviva 742")
-    assert clasificar(d, CFG).es_presencial is True
+    c = clasificar(d, CFG)
+    assert c.es_presencial is True
+    assert c.clasificacion == PRESENCIAL  # degrada desde HOT
 
 
 def test_presencial_por_palabra_en_descripcion():
     d = _det(descripcion="Visita obligatoria el lunes", cats=("81111800",))
-    assert clasificar(d, CFG).es_presencial is True
+    c = clasificar(d, CFG)
+    assert c.es_presencial is True
+    assert c.clasificacion == PRESENCIAL
 
 
 def test_no_presencial_si_no_hay_visita_ni_palabras():
     d = _det(descripcion="100% remoto", cats=("81111800",))
-    assert clasificar(d, CFG).es_presencial is False
+    c = clasificar(d, CFG)
+    assert c.es_presencial is False
+    assert c.clasificacion == HOT
+
+
+def test_presencial_degrada_warm_tambien():
+    d = _det(nombre="ERP municipal", cats=("43232900",), visita="Oficina X")
+    assert clasificar(d, CFG).clasificacion == PRESENCIAL
+
+
+def test_presencial_no_rescata_excluida_por_unspsc_fuera_de_scope():
+    # UNSPSC fuera de prefijos HOT/WARM/COLD → EXCLUIDA, aunque sea presencial
+    d = _det(nombre="algo", cats=("42152400",), visita="Oficina X")
+    assert clasificar(d, CFG).clasificacion == EXCLUIDA
+
+
+def test_presencial_no_rescata_excluida_por_palabra_exclusion():
+    # Exclusion gana sobre presencialidad
+    d = _det(
+        nombre="Mantencion grupo electrogeno sala servidores",
+        cats=("81111800",),
+        visita="Oficina X",
+    )
+    assert clasificar(d, CFG).clasificacion == EXCLUIDA
 
 
 def test_load_config_lee_yaml(tmp_path):

@@ -23,6 +23,7 @@ FICHA_URL = "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquis
 HOT = "HOT"
 WARM = "WARM"
 COLD = "COLD"
+PRESENCIAL = "PRESENCIAL"
 EXCLUIDA = "EXCLUIDA"
 
 
@@ -112,6 +113,11 @@ def clasificar(detalle: LicitacionDetalle, config: ScannerConfig) -> Candidata:
         clasificacion = COLD
     else:
         clasificacion = EXCLUIDA
+
+    # Presencialidad degrada HOT/WARM/COLD a PRESENCIAL (KLG 100% remoto).
+    # EXCLUIDA no se "rescata": si no era de scope, sigue sin serlo.
+    if clasificacion != EXCLUIDA and es_presencial:
+        clasificacion = PRESENCIAL
 
     return Candidata(
         detalle=detalle,
